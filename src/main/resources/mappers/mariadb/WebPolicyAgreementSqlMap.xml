@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebPolicyAgreement">
+
+	<!--최신 약관 동의 체크-->
+	<select id="selectPolicyAgreementNewCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT SP.SB_POLICY_ID    AS "sbPolicyId"
+		      ,SP.NEW_POLICY_YN   AS "newPolicyYn"
+		  FROM (
+		      	SELECT SP.SB_POLICY_ID                                AS SB_POLICY_ID
+					  ,CASE
+					   WHEN SPA.SB_POLICY_AGREEMENT_ID IS NULL
+					   THEN 'Y'
+					   ELSE 'N'
+						END                                           AS NEW_POLICY_YN
+				  FROM (
+						SELECT SP.SB_POLICY_ID AS SB_POLICY_ID
+						  FROM SB_POLICY AS SP
+					INNER JOIN (
+								SELECT SP2.POLICY_TYPE  AS POLICY_TYPE
+									  ,MAX(SP2.VERSION) AS VERSION
+								  FROM SB_POLICY AS SP2
+								 WHERE SP2.USE_YN = 'Y'
+								   AND SP2.POLICY_TYPE = 'A'
+							   ) AS SP2
+							ON SP.POLICY_TYPE = SP2.POLICY_TYPE
+						   AND SP.VERSION = SP2.VERSION
+
+						UNION ALL
+
+						SELECT SP.SB_POLICY_ID AS SB_POLICY_ID
+						  FROM SB_POLICY AS SP
+					INNER JOIN (
+								SELECT SP2.POLICY_TYPE  AS POLICY_TYPE
+									  ,MAX(SP2.VERSION) AS VERSION
+								  FROM SB_POLICY AS SP2
+								 WHERE SP2.USE_YN = 'Y'
+								   AND SP2.POLICY_TYPE = 'B'
+							   ) AS SP2
+							ON SP.POLICY_TYPE = SP2.POLICY_TYPE
+						   AND SP.VERSION = SP2.VERSION
+				  ) AS SP
+				 LEFT JOIN SB_POLICY_AGREEMENT AS SPA
+						ON SP.SB_POLICY_ID = SPA.SB_POLICY_ID
+					   AND SPA.USE_YN = 'Y'
+					   AND SPA.SB_USER_ID = #{sbUserId}
+		  ) AS SP
+	  GROUP BY SP.SB_POLICY_ID
+	          ,SP.NEW_POLICY_YN
+	</select>
+
+	<!--약관 저장-->
+	<insert id="insertPolicyAgreement" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{id},LPAD((SELECT NEXTVAL(SB_POLICY_AGREEMENT_SEQ)), 10, 0))
+		</selectKey>
+		INSERT INTO SB_POLICY_AGREEMENT (
+					SB_POLICY_AGREEMENT_ID
+				   ,SB_POLICY_ID
+				   ,SB_USER_ID
+				   ,AGREEMENT_DATE
+				   ,WRITE_DATE
+				   ,CUD_FLAG
+				   ,USE_YN
+				   ,REG_ID
+				   ,REG_DATE
+				   ,MOD_ID
+				   ,MOD_DATE
+				   ,T_ID
+				   ,T_DATE
+		   )VALUES(
+					#{id}
+				   ,#{sbPolicyId, jdbcType=VARCHAR}
+				   ,#{sbUserId, jdbcType=VARCHAR}
+				   ,NOW()
+				   ,NOW()
+				   ,'C'
+				   ,'Y'
+				   ,#{regId}
+				   ,NOW()
+				   ,#{modId}
+				   ,NOW()
+				   ,#{tId}
+				   ,NOW()
+			)
+	</insert>
+	
+</mapper>

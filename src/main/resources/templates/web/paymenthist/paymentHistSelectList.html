@@ -1,0 +1,313 @@
+<!DOCTYPE html> 
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	  layout:decorate="~{/web/layout/layout2}">
+	<th:block layout:fragment="layout_css">
+		<link rel="stylesheet" href="/css/web/paymentHistSelectList.css?v1.3">
+	</th:block>
+
+<th:block layout:fragment="layout_top_script">
+<link rel="stylesheet" type="text/css" href="/js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.css" />
+<script src="/js/web/bootstrap-datetimepicker/moment-with-locales.min.js"></script>
+<script src="/js/web/bootstrap-datetimepicker/ko.js"></script>
+<script src="/js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.min.js"></script>
+<script src="/js/admin/jquery.twbsPagination.js" type="text/javascript"></script>
+<script>
+let start                = "[[${param.start}]]"==""?0:"[[${param.start}]]";
+let limit                = "[[${param.limit}]]"==""?10:"[[${param.limit}]]";
+let searchStatus         = "[[${param.searchStatus}]]"==""?"":"[[${param.searchStatus}]]";
+let searchStartDate      = "[[${param.searchStartDate}]]"==""?"":"[[${param.searchStartDate}]]";
+let searchEndDate        = "[[${param.searchEndDate}]]"==""?"":"[[${param.searchEndDate}]]";
+
+let currentPage  = 1;
+let totalCount   = 0;
+let totalPages   = 0;
+</script>
+</th:block>
+
+	<th:block layout:fragment="layout_content">
+		<p class="title">결제내역</p>
+
+		<div class="terms_wrap">
+			<div class="top_list_bar">
+				<div class="left_box">
+					<div class="select_icon_box">
+						<div class="select_box">
+							<button class="label" onclick="fn_toggleSelectBox(this)">
+								전체
+							</button>
+							<ul class="option_list">
+								<li class="option_item selected" data-value="" onclick="fn_selectSign(this)">전체</li>
+								<!--<li class="option_item" data-value="R" onclick="fn_selectSign(this)">결제대기</li>-->
+								<li class="option_item" data-value="G" onclick="fn_selectSign(this)">결제완료</li>
+								<li class="option_item" data-value="Y" onclick="fn_selectSign(this)">이용만료</li>
+								<!--<li class="option_item" data-value="N" onclick="fn_selectSign(this)">결제취소</li>-->
+								<li class="option_item" data-value="C" onclick="fn_selectSign(this)">환불</li>
+							</ul>
+						</div>
+
+						<div class="picker_box">
+							<div class="data_box">
+								<img src="/image/web/point_calendar_off.svg">
+								<input type="text" class="date_picker" id="searchStartDate">
+							</div>
+
+							<div class="data_box">
+								<img src="/image/web/point_calendar_off.svg">
+								<input type="text" class="date_picker" id="searchEndDate">
+							</div>
+						</div>
+
+						<button class="btn" onClick="fn_search()">조회</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="tableBox">
+				<table class="tabTable">
+					<thead>
+						<tr>
+							<th>번호</th>
+							<th>내용</th>
+							<th>구분</th>
+							<th>금액</th>
+							<th>결제일</th>
+							<th>이용기간</th>
+						</tr>
+					</thead>
+
+					<tbody id="list">
+					</tbody>
+				</table>
+				<p class="no_data" style="display:none;">조회 결과가 없습니다.</p>
+			</div>
+		</div>
+	</th:block>
+
+<th:block layout:fragment="layout_script">
+<script>
+
+$(function(){
+	// 날짜 datepicker
+	fn_searchDatePicker("#searchStartDate", "#searchEndDate");
+
+	if(!searchStartDate && !searchEndDate){
+		fn_setDate();
+	}
+
+	// 달력 포커스 이벤트
+	$(".date_picker").focus(function(){
+		$(this).siblings("img").attr("src", "/image/web/point_calendar_on.svg");
+	});
+
+	// 달력 블러 이벤트
+	$(".date_picker").blur(function(){
+		$(this).siblings("img").attr("src", "/image/web/point_calendar_off.svg");
+	});
+
+	fn_selectListPaymentHist();
+});
+
+/****************************************************************************
+* 검색 날짜 설정 (1개월)
+****************************************************************************/
+function fn_setDate(){
+	//1개월
+	let toDate = new Date();
+	let year  = toDate.getFullYear();
+	let month = toDate.getMonth() + 1;
+	let day   = toDate.getDate();
+
+	if(month < 10) month = "0" + month;
+	if(day < 10) day = "0" + day;
+
+	//한달 전
+	toDate.setMonth(toDate.getMonth()-1);
+	let startYear  = toDate.getFullYear();
+	let startMonth = toDate.getMonth() + 1;
+	let startDay   = toDate.getDate();
+
+	if(startMonth < 10) startMonth = "0" + startMonth;
+	if(startDay < 10) startDay = "0" + startDay;
+
+	searchStartDate = startYear+'-'+startMonth+'-'+startDay;
+	searchEndDate   = year+'-'+month+'-'+day;
+
+	$("#searchStartDate").val(searchStartDate);
+	$("#searchEndDate").val(searchEndDate);
+	$("#searchEndDate").data("DateTimePicker").minDate(searchStartDate);
+}
+
+/****************************************************************************
+* selectBox 이벤트
+****************************************************************************/
+function fn_toggleSelectBox(param){
+
+	let parent = $(param).parent();
+	if($(parent).hasClass("active")){
+		$(".select_box").removeClass("active");
+	}else{
+		$(".select_box").removeClass("active");
+		$(parent).addClass("active");
+	}
+}
+
+function fn_selectSign(param){
+
+	let text = $(param).text();
+
+	$(param).siblings().removeClass("selected");
+
+	$(param).addClass("selected");
+
+	let parent = $(param).parent().siblings(".label");
+	$(parent).text(text);
+
+	$(".select_box").removeClass("active");
+}
+
+/****************************************************************************
+* 포인트 이력 리스트 조회
+****************************************************************************/
+function fn_selectListPaymentHist(){
+
+	let formData = new FormData();
+	formData.append("searchStartDate", searchStartDate);
+	formData.append("searchEndDate", searchEndDate);
+	formData.append("searchStatus", searchStatus);
+	formData.append("start", start);
+	formData.append("limit", limit);
+
+	$.ajax({
+		url: encodeURI('/webpaymenthist/selectListPaymentHist.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: true,
+		success: function(data){
+			if(data.msgCode=='0'){
+				// 페이징 처리
+				totalCount = data.totalCount;
+				$("#txt_totalCount").text(fn_numberFormat(totalCount));
+				if(0 == totalCount){
+					$("#pageStart").text(fn_numberFormat(0));
+				}else{
+					$("#pageStart").text(fn_numberFormat(start+1));
+				}
+
+				if(totalCount < (limit*currentPage)){
+					$("#pageLimit").text(fn_numberFormat(totalCount));
+				}else{
+					$("#pageLimit").text(fn_numberFormat(limit*currentPage));
+				}
+
+				totalPages = Math.ceil(totalCount/limit);
+
+				// 리스트 조회
+				let listHTML = '';
+				if(data.rows.length>0){
+					$(".no_data").hide();
+					for(let i=0; i<data.rows.length; i++){
+						listHTML += '<tr>';
+						listHTML += '	<td>'+data.rows[i].rowNum+'</td>';
+						listHTML += '	<td class="left">'+data.rows[i].productName+'</td>';
+						listHTML += '	<td>'+data.rows[i].status+'</td>';
+						listHTML += '	<td class="right">'+fn_numberFormat(data.rows[i].amount)+'원</td>';
+						listHTML += '	<td>'+data.rows[i].writeDate+'</td>';
+						if(true == fn_emptyCheck(data.rows[i].startDate) && true == fn_emptyCheck(data.rows[i].endDate)){
+							listHTML += '	<td>'+data.rows[i].startDate+' ~ '+data.rows[i].endDate+'</td>';
+						}else{
+							listHTML += '	<td></td>';
+						}
+						listHTML += '</tr>';
+					}
+
+					$("#list").empty().html(listHTML).trigger("create");
+
+					//페이징 처리
+					window.pagObj = $('#pagination').twbsPagination({
+						startPage    : ((start/limit)+1),
+						totalPages   : (totalPages==0)?1:totalPages,
+						visiblePages : 10,
+						initiateStartPageClick: false,
+						prev         : '<img src="/image/web/pagination_arrow_left.svg">',
+						next         : '<img src="/image/web/pagination_arrow_right.svg">',
+						first        : false,
+						last         : false,
+						onPageClick: function (event, page) {
+							currentPage = page;
+							fn_pagination(page);
+						}
+					}).on('page', function (event, page) {
+						//console.info(page + ' (from event listening)');
+					});
+				}else{
+					$("#list").empty();
+					$(".no_data").show();
+				}
+
+			}else if(data.msgCode=='-2'){
+				modalEvent.danger("로그인 오류", data.msgDesc, function(){
+					fn_leftFormAction(data.returnUrl);
+				});
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 검색
+****************************************************************************/
+function fn_search(param){
+	fn_paginReset();
+
+	searchStartDate  = $("#searchStartDate").val();
+	searchEndDate    = $("#searchEndDate").val();
+	searchStatus     = $(".option_item.selected").data("value");
+
+	fn_selectListPaymentHist();
+}
+
+/****************************************************************************
+* 페이징 처리
+****************************************************************************/
+function fn_pagination(param){
+	start = (parseInt(param)-1)*limit;
+
+	fn_selectListPaymentHist();
+}
+
+/****************************************************************************
+* 페이징 리셋
+****************************************************************************/
+function fn_paginReset(){
+	searchStartDate = '';
+	searchEndDate   = '';
+	searchStatus    = '';
+
+	start        = 0;
+	limit        = 10;
+
+	//페이징 초기화
+	if($("#pagination").data("twbs-pagination")){
+		$("#pagination").twbsPagination("destroy");
+	}
+}
+
+</script>
+</th:block>
+</html>

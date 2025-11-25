@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+	<meta charset="utf-8" />
+
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="keyword" content="HTML, meta, tag, element, reference">
+	<meta name="description" content="HTML meta tag page">
+	<meta name="author" content="리얼스터디">
+	<meta name="description" content={props.description} data-react-helmet="true" />
+
+	<meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+	<meta http-equiv="Cache-Control" content="No-Cache" />
+	<meta http-equiv="pragma" content="No-cache" />
+	<meta http-equiv="expires" content="0" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+	<!-- sns미리보기 -->
+	<meta property="og:type" content="website">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://samhago.com/">
+	<meta property="og:image" content="">
+	<meta property="og:title" content="쌤하고">
+	<meta property="og:description" content="스스로 공부하는 아아를 만드는 최고의 서비스!">
+
+	<!-- 사이트등록및소유확인 -->
+	<meta name="naver-site-verification" content="" />
+
+	<title>쌤하고</title>
+
+	<!-- 파비콘 -->
+	<link rel="shortcut icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+	<link rel="icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+
+	<!-- 베이스css -->
+	<link rel="stylesheet" href="/bootstrap/bootstrap-3.4.1-dist/css/bootstrap.min.css">
+
+	<!-- 적용css -->
+	<link rel="stylesheet" href="/css/web/common.css?v1.2">
+	<link rel="stylesheet" href="/css/web/modal.css?v2.0">
+	<link rel="stylesheet" href="/css/web/jquery-ui.css">
+	<link rel="stylesheet" href="/css/web/loadingAnimations2.css">
+	<link rel="stylesheet" href="/css/web/login.css?v1.6">
+	<link rel="stylesheet" href="/css/web/login_style.css?v1.0">
+
+	<!-- 베이스script -->
+	<script src="/js/web/jquery.min.js"></script>
+	<script src="/bootstrap/bootstrap-3.4.1-dist/js/bootstrap.min.js"></script>
+
+	<!-- 적용script -->
+	<script src="/js/web/jquery-ui.js"></script>
+	<script src="/js/web/common.js"></script>
+
+	<th:block th:replace="/web/include/modal :: layout_modal"></th:block>
+	<div class="loading-image-layer" style="z-index:2000;background:#000;opacity:.2;position:fixed;width:100%;height:100%;display:none;">
+		<ul>
+			<li></li>
+			<li></li>
+			<li></li>
+			<li></li>
+			<li></li>
+		</ul>
+	</div>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7ZPTZJH7VX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-ZZBV5V5K1X');
+</script>
+<script type="text/javascript" src="/js/web/jquery.cookie.min_1.4.1.js"></script>
+<script>
+
+// 파라미터로 토큰을 받아올 경우 학샐 로그인으로 바로 이동
+let paramToken = "[[${param.token}]]";
+if(true == fn_emptyCheck(paramToken)){
+	location.href = fn_url()+"/weblogin/userLoginIntro.do?token="+paramToken;
+}
+
+let couponNumber = "[[${param.couponNumber}]]";
+let recommenderCode = "[[${param.recommenderCode}]]";
+
+let modalArr = new Array();
+let modalBackYn = 'Y';
+
+window.addEventListener('hashchange', modalCloseEvent, false);
+
+
+const agent = window.navigator.userAgent.toLowerCase();
+
+if(agent.includes("edg")){
+	// alert("edge => browser update");
+}else if(agent.includes("whale")){
+	// alert("whale => browser update");
+}else if(agent.includes("chrome")){
+	// alert("chrome");
+}else if(agent.includes("safari")){
+	// alert("safari => browser update");
+}
+
+
+</script>
+
+<div class="project_wrap">
+	<div class="content_wrap">
+		<div class="left_Box">
+			<img src="/image/web/logo2.svg">
+			<p class="logo_text">지금 쌤하고와 함께 공부를 시작해보세요</p>
+
+			<div class="form_wrap">
+				<!--input-->
+				<div class="input_wrap input_wrap1">
+					<label>아이디</label>
+					<input type="text" placeholder="아이디를 입력하세요." id="loginId" onkeydown="fn_enter(event)" onfocus="fn_focusBlur(this)" onblur="fn_focusBlur(this)" autofocus>
+				</div>
+
+				<div class="input_wrap input_wrap2">
+					<label>비밀번호</label>
+					<input type="password" placeholder="비밀번호를 입력하세요." id="password" onkeydown="fn_enter(event)" onfocus="fn_focusBlur(this)" onblur="fn_focusBlur(this)">
+				</div>
+
+                <div style="margin-top:1.088vh; line-height:26px;">
+                    <label for="chk1" style="margin:0;">학생</label>
+                    <input type="radio" id="chk1" name="typeCheck" value="U" checked>
+
+                    <label for="chk2" style="margin:0; margin-left:10px;">선생님</label>
+                    <input type="radio" id="chk2" name="typeCheck" value="M">
+                </div>
+			</div>
+
+			<div class="button_wrap">
+				<button type="button" class="btn" onclick="fn_tokenLogin()">로그인</button>
+				<button type="button" class="btn join" onclick="fn_selectPolicyIntro()">회원가입</button>
+			</div>
+
+			<ul class="route_warp">
+				<!--<li><a href="javascript:fn_selectPolicyIntro()">회원가입</a></li>-->
+				<li><a href="javascript:fn_selectLoginIdIntro()">아이디찾기</a></li>
+				<li><a href="javascript:fn_selectPasswordIntro()">비밀번호 찾기</a></li>
+			</ul>
+		</div>
+
+		<div class="right_Box">
+			<img class="castor" src="/image/web/movables_castor.svg">
+		</div>
+	</div>
+	<footer class="footer loginF">
+		<ul class="box">
+			<li class="company">
+				<p>(주) 리얼스터디</p>
+				<p>대표자 문현경</p>
+				<p>주소 서울시 금천구 가산디지털2로 173, 323호</p>
+				<p>문의 02-6263-0982</p><br/>
+				<p>개인정보관리책임자 문현경</p>
+				<p>사업자 등록번호 636-86-03095</p>
+				<p>통신판매업신고 제 2023-서울금천-2115 호</p>
+			</li>
+			<li class="copyright">Copyright @Real-study All Reserved</li>
+		</ul>
+	</footer>
+</div>
+
+<script>
+
+$(window).on("load", function(){
+	// 로딩이 다 완료된 후 실행
+
+	// 추천인 코드 기간이 지났을 때 팝업
+	// fn_selectRecommenderCodeCheck();
+});
+
+/****************************************************************************
+* 포커스 블러 이벤트
+****************************************************************************/
+function fn_focusBlur(param){
+
+	let id      = param.id;
+	let parent  = $("#"+id).parent();
+	let sibling = $("#"+id).siblings();
+
+	if(!parent.hasClass("on")){
+		parent.addClass("on");
+	}else{
+		parent.removeClass("on");
+	}
+
+	if(!sibling.hasClass("on")){
+		sibling.addClass("on");
+	}else{
+		sibling.removeClass("on");
+	}
+}
+
+/****************************************************************************
+* 로그인 이벤트
+****************************************************************************/
+function fn_tokenLogin(){
+	let loginId  = $("#loginId").val();
+	let password = $("#password").val();
+	let typeCheck = $("[name=typeCheck]:checked").val();
+    let url = "";
+
+	if(true != fn_emptyCheck(loginId)){
+		modalEvent.warning("", "아이디를 입력하세요");
+		return;
+	}
+
+	if(true != fn_emptyCheck(password)){
+		modalEvent.warning("", "비밀번호를 입력하세요");
+		return;
+	}
+
+	if(true != fn_emptyCheck(typeCheck)){
+		modalEvent.warning("", "타입을 선택해주세요");
+		return;
+	}else{
+        if("U" == typeCheck){
+            url = "/weblogin/userTokenLogin.do";
+        }else if("M" == typeCheck){
+            url = "/weblogin/managerTokenLogin.do";
+        }
+    }
+
+	let cookieValue =  $.cookie("deviceId");
+
+	if(!cookieValue){
+		cookieValue = "";
+	}
+
+	let formData = new FormData();
+	formData.append("loginId", loginId);
+	formData.append("password", password);
+	formData.append("cookieValue", cookieValue);
+
+	$.ajax({
+		url: encodeURI(url),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: true,
+		success: function(data){
+			if(data.msgCode=='0'){
+                if(true == fn_emptyCheck(data.token)){
+
+					if(data.deviceId){
+						$.cookie("deviceId", data.deviceId);
+					}
+
+					// 화상 프로그램 로그인
+					// location.href = "http://oms.7bricks.co.kr/weblogin/userLoginIntro.do?token="+data.token;
+					if("U" == typeCheck){
+						let pagingParam = "?token="+data.token;
+						pagingParam    += "&couponNumber="+couponNumber;
+
+						location.href = fn_url()+"/weblogin/userLoginIntro.do"+pagingParam;
+					}else if("M" == typeCheck){
+						location.href = fn_url()+"/weblogin/managerLoginIntro.do?token="+data.token;
+					}
+
+                }else{
+                    modalEvent.warning("", data.msgDesc);
+                }
+			}else{
+				modalEvent.danger("로그인 오류", data.msgDesc);
+			}
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("로그인 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 아이디, 패스워드 엔터 이벤트
+****************************************************************************/
+function fn_enter(e){
+	if(e.which){
+		// 파이어폭스
+		if(e.which==13) {
+			//로그인 액션 스크립트
+			fn_tokenLogin();
+		}
+	}else{
+		// 윈도우, 사파리, 크롬
+		if(event.keyCode==13) {
+			//로그인 액션 스크립트
+			fn_tokenLogin();
+		}
+	}
+}
+
+/****************************************************************************
+* 회원가입 이동
+****************************************************************************/
+function fn_selectPolicyIntro(){
+	let pagingParam = "";
+	if(true == fn_emptyCheck(couponNumber)){
+		pagingParam += "?couponNumber="+couponNumber;
+	}
+	if(true == fn_emptyCheck(recommenderCode)){
+		pagingParam += "?recommenderCode="+recommenderCode;
+	}
+	fn_leftFormAction("/webpolicy/selectPolicyIntro.do"+pagingParam);
+}
+
+/****************************************************************************
+* 아이디 찾기 이동
+****************************************************************************/
+function fn_selectLoginIdIntro(){
+	let pagingParam = "";
+	if(true == fn_emptyCheck(couponNumber)){
+		pagingParam += "?couponNumber="+couponNumber;
+	}
+	if(true == fn_emptyCheck(recommenderCode)){
+		pagingParam += "?recommenderCode="+recommenderCode;
+	}
+	fn_leftFormAction("/weblogin/selectLoginIdIntro.do"+pagingParam);
+}
+
+/****************************************************************************
+* 비밀번호 찾기 이동
+****************************************************************************/
+function fn_selectPasswordIntro(){
+	let pagingParam = "";
+	if(true == fn_emptyCheck(couponNumber)){
+		pagingParam += "?couponNumber="+couponNumber;
+	}
+	if(true == fn_emptyCheck(recommenderCode)){
+		pagingParam += "?recommenderCode="+recommenderCode;
+	}
+	fn_leftFormAction("/weblogin/selectPasswordIntro.do"+pagingParam);
+}
+
+/****************************************************************************
+* 추천인 코드 기간 체크
+****************************************************************************/
+function fn_selectRecommenderCodeCheck(){
+
+	if(true == fn_emptyCheck(recommenderCode)){
+
+		let formData = new FormData();
+		formData.append("recommenderCode", recommenderCode);
+
+		$.ajax({
+			url: encodeURI('/webrecommendercode/selectRecommenderCodeCheck.do'),
+			data: formData,
+			dataType: 'json',
+			processData: false,
+			contentType: false,
+			type: 'POST',
+			async: true,
+			success: function(data){
+				if(data.msgCode=='0'){
+
+					if(0<data.rows.length){
+						// 오늘이 추천인 무료 사용일자 이후면(크면) 팝업 호출
+						if("N" == data.rows[0].expiryYn){
+							// modalEvent.warning("", "마감된 이벤트 입니다.\n회원가입을 하셔도 혜택은 적용되지 않습니다.", function(){
+								recommenderCode = "";
+							// });
+						}else if("R" == data.rows[0].expiryYn){
+							// modalEvent.warning("", "진행중이 아닌 이벤트 입니다.\n회원가입을 하셔도 혜택은 적용되지 않습니다.", function(){
+								recommenderCode = "";
+							// });
+						}
+					}else{
+						recommenderCode = "";
+						// modalEvent.warning("", "유효하지 않은 추천인 코드입니다.");
+					}
+				}else{
+					modalEvent.danger("로그인 오류", data.msgDesc);
+				}
+			},
+			error : function(xhr, status, error) {
+				modalEvent.danger("로그인 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+			},
+			beforeSend:function(xhr){
+				xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+			},
+			complete:function(){
+
+			}
+		});
+	}
+}
+</script>
+</html>

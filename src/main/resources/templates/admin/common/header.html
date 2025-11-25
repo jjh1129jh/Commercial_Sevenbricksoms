@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lagn="ko" xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="layout_header">
+<script type="text/javascript">
+
+$(function(){
+
+});
+
+</script>
+
+
+<!-- 상단바 -->
+<section>
+    <div class="tapNav">
+		<!--<svg id="btn_mobileMenu" onclick="togleMenu();" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30">
+		  <g id="그룹_25" data-name="그룹 25" transform="translate(48 -589)">
+			<rect id="사각형_2" data-name="사각형 2" width="30" height="30" transform="translate(-18 619) rotate(180)" fill="none"/>
+			<path id="ic_menu_24px" d="M3,18H21V16H3Zm0-5H21V11H3ZM3,6V8H21V6Z" transform="translate(-45 592)"/>
+		  </g>
+		</svg>
+		
+		<svg id="btn_mobileMenu2" onclick="togleMenu();" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" style="display:none;">
+		  <g id="그룹_2" data-name="그룹 2" transform="translate(98 -589)">
+		    <rect id="사각형_3" data-name="사각형 3" width="30" height="30" transform="translate(-98 589)" fill="none"/>
+		    <path id="ic_keyboard_backspace_24px" d="M21,11H6.83l3.58-3.59L9,6,3,12l6,6,1.41-1.41L6.83,13H21Z" transform="translate(-95 592)"/>
+		  </g>
+		</svg>-->
+		
+		<ul class="rightBtnWrap">
+			<!--<li role="presentation">
+				<a href="https://939.co.kr/ntsoft" target="_blank">원격지원</a>
+			</li>-->
+			
+			<li role="presentation">
+				<a href="javascript:;" onclick="fn_logout();" class="logout">로그아웃</a>
+			</li>
+		</ul>
+		    <div tabindex="0" role="presentation" style="width: 0px; height: 0px; overflow: hidden; position: absolute;"></div>
+		   
+		    <div class="ant-tabs-top-content ant-tabs-card-content ant-tabs-content ant-tabs-content-no-animated"><div class="ant-tabs-tabpane ant-tabs-tabpane-inactive" role="tabpanel" aria-hidden="true"></div>
+			    <div class="ant-tabs-tabpane ant-tabs-tabpane-active" role="tabpanel" aria-hidden="false">
+				    <div tabindex="0" role="presentation" style="width: 0px; height: 0px; overflow: hidden; position: absolute;"></div>
+				    <div tabindex="0" role="presentation" style="width: 0px; height: 0px; overflow: hidden; position: absolute;"></div>
+			    </div>
+		    </div>
+		    
+		    <div tabindex="0" role="presentation" style="width: 0px; height: 0px; overflow: hidden; position: absolute;"></div>
+	    </div>
+    </div>
+</section>
+</th:block>
+</html>

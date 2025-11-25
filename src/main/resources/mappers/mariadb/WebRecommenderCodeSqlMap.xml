@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebRecommenderCode">
+
+	<!--추천인 코드 확인-->
+	<select id="selectRecommenderCodeCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT SRC.SB_RECOMMENDER_CODE_ID       AS "sbRecommenderCodeId"
+		      ,SRC.FREE_DATE_COUNT              AS "freeDateCount"
+		      ,CASE
+		       WHEN DATE_FORMAT(NOW(), '%Y-%m-%d') &lt;= DATE_FORMAT(SRC.START_DATE, '%Y-%m-%d')
+		       THEN 'R'
+		       WHEN DATE_FORMAT(NOW(), '%Y-%m-%d') &lt;= DATE_FORMAT(SRC.END_DATE, '%Y-%m-%d')
+		       THEN 'Y'
+		       ELSE 'N'
+		       END                   AS "expiryYn"
+		  FROM SB_RECOMMENDER_CODE AS SRC
+		 WHERE SRC.USE_YN = 'Y'
+		   AND SRC.CODE = #{recommenderCode}
+		 LIMIT 0, 1
+	</select>
+
+</mapper>

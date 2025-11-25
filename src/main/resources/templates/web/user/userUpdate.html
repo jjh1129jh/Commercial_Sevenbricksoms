@@ -1,0 +1,653 @@
+<!DOCTYPE html> 
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	  layout:decorate="~{/web/layout/layout}">
+	<th:block layout:fragment="layout_css">
+		<link rel="stylesheet" href="/css/web/userInsert.css?v1.6">
+	</th:block>
+
+<th:block layout:fragment="layout_top_script">
+
+<link rel="stylesheet" type="text/css" href="/js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.css" />
+<script src="/js/web/bootstrap-datetimepicker/moment-with-locales.min.js"></script>
+<script src="/js/web/bootstrap-datetimepicker/ko.js"></script>
+<script src="/js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.min.js"></script>
+
+<script>
+
+let timer;
+let isRunning = false;
+
+let phoneAuthYn = "Y";
+let loginIdYn   = "Y";
+
+</script>
+</th:block>
+
+	<th:block layout:fragment="layout_content">
+		<p class="title">내 정보 수정</p>
+
+		<div class="form_wrap">
+			<p class="block_title">계정 정보</p>
+
+			<div class="input_wrap first">
+				<label>이메일*</label>
+				<input class="duplication_input" type="text" placeholder="" id="loginId">
+				<button type="button" class="btn duplication_btn" onClick="fn_selectLoginIdCheck()">중복확인</button>
+				<p class="warning" id="loginIdEssential" style="display:none;"></p>
+			</div>
+		</div>
+
+		<div class="form_wrap">
+			<p class="block_title">회원 정보</p>
+
+			<div class="input_wrap first">
+				<label>이름*</label>
+				<input type="text" placeholder="" id="userName">
+				<p class="warning" id="userNameEssential" style="display:none;"></p>
+			</div>
+
+			<!--<div class="select_wrap">
+				<label>학교 정보</label>
+
+				<div class="select_bg">
+					<select id="sbCompanyId">
+					</select>
+				</div>
+			</div>-->
+
+			<div class="input_wrap">
+				<label>생년월일*</label>
+				<input type="text" id="birth">
+				<p class="warning" id="birthEssential" style="display:none;"></p>
+			</div>
+
+			<div class="select_wrap">
+				<label>학년*</label>
+
+				<div class="select_bg">
+					<select id="grade">
+					</select>
+				</div>
+
+				<p class="warning" id="gradeEssential" style="display:none;"></p>
+			</div>
+		</div>
+
+		<div class="form_wrap">
+			<p class="block_title">학부모 정보</p>
+
+			<div class="input_wrap first">
+				<label>학부모 성함*</label>
+				<input type="text" placeholder="" id="parentName">
+				<p class="warning" id="parentNameEssential" style="display:none;"></p>
+			</div>
+
+			<div class="input_wrap">
+				<label>학부모 연락처*</label>
+				<div class="certification_box1">
+					<input type="text" placeholder="" id="parentPhoneNumber">
+					<button type="button" class="btn" id="sendAuthNumBtn" onClick="fn_sendAuthNum()">인증번호 받기</button>
+<!--					<button type="button" class="btn" onClick="fn_sendAuthNum()">재전송</button>-->
+					<p class="warning" id="parentPhoneNumberEssential" style="display:none;"></p>
+				</div>
+
+				<div class="certification_box2" style="display:none;">
+					<input type="text" placeholder="인증번호를 입력하세요" id="authNumber">
+					<button type="button" class="btn" id="authNumberConfirmBtn" onClick="fn_selectPhoneAuthCheck()">인증번호 확인</button>
+					<p class="warning" id="authNumberEssential" style="display:none;"></p>
+					<p class="certification_time" id="timer"></p>
+				</div>
+			</div>
+		</div>
+
+		<div class="button_wrap">
+			<button type="button" class="btn left_btn" onClick="fn_back()">취소</button>
+			<button type="button" class="btn right_btn" onClick="fn_updateUser()" id="updateUserBtn">수정하기</button>
+		</div>
+	</th:block>
+
+<th:block layout:fragment="layout_script">
+<script>
+
+$(function(){
+	fn_datePicker('#birth');
+
+	// 카테고리 아이템 조회 - 학년
+	fn_selectListCategoryItemOption();
+
+	// 학교 조회
+	// fn_selectListCompanyOption();
+
+	fn_selectUser();
+});
+
+
+function fn_homeIntro(){
+	let token = sessionStorage.getItem("token");
+	fn_leftFormAction("/webhome/homeIntro.do?token="+token);
+}
+
+/****************************************************************************
+* 카테고리 아이템 정보 조회(option) - 학년
+****************************************************************************/
+function fn_selectListCategoryItemOption(){
+	let formData = new FormData();
+	formData.append("categoryCode", "GRADE");
+
+	$.ajax({
+		url: encodeURI('/webcategoryitem/selectListCategoryItemOption.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: false,
+		success: function(data){
+			if(data.msgCode=='0'){
+				let choiceBoxHTML = '<option value="">학년을 선택해주세요</option>';
+				for(let i = 0; i < data.rows.length; i++){
+					choiceBoxHTML += '<option value="'+data.rows[i].categoryItemCode+'">'+data.rows[i].categoryItemName+'</option>';
+				}
+
+				$("#grade").empty().html(choiceBoxHTML).trigger("create");
+
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 학교 정보 조회(option)
+****************************************************************************/
+function fn_selectListCompanyOption(){
+	let formData = new FormData();
+
+	$.ajax({
+		url: encodeURI('/webcompany/selectListCompanyOption.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: false,
+		success: function(data){
+			if(data.msgCode=='0'){
+				let choiceBoxHTML = '<option value="">학교를 선택해주세요</option>';
+				for(let i = 0; i < data.rows.length; i++){
+					choiceBoxHTML += '<option value="'+data.rows[i].sbCompanyId+'">'+data.rows[i].companyName+'</option>';
+				}
+
+				$("#sbCompanyId").empty().html(choiceBoxHTML).trigger("create");
+
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 사용자 조회
+****************************************************************************/
+function fn_selectUser(){
+
+	let formData = new FormData();
+
+	$.ajax({
+		url: encodeURI('/webuser/selectUser.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: true,
+		success: function(data){
+			if(data.msgCode=='0'){
+
+				$("#loginId").val(data.rows[0].loginId);
+				$("#userName").val(data.rows[0].userName);
+				// $("#sbCompanyId").val(data.rows[0].sbCompanyId);
+				$("#birth").val(data.rows[0].birth);
+				$("#grade").val(data.rows[0].gradeCICode);
+				$("#parentName").val(data.rows[0].parentName);
+				$("#parentPhoneNumber").val(data.rows[0].parentPhoneNumber);
+
+			}else if(data.msgCode=='-2'){
+				modalEvent.danger("로그인 오류", data.msgDesc, function(){
+					fn_leftFormAction(data.returnUrl);
+				});
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 인증번호 발송
+****************************************************************************/
+function fn_sendAuthNum(){
+
+	let parentPhoneNumber = $("#parentPhoneNumber").val();
+	let reg_tel = /^[0-9]{10,11}$/;
+
+	if(true != fn_emptyCheck(parentPhoneNumber)){
+		$("#parentPhoneNumberEssential").text("필수 입력 정보입니다.").show();
+
+		return;
+	}else{
+		if(reg_tel.test(parentPhoneNumber) != true) {
+			$("#parentPhoneNumberEssential").text("학부모 연락처는 숫자 10~11자리여야 합니다.").show();
+
+			return;
+		}else{
+			$("#parentPhoneNumberEssential").text("").hide();
+			// 인증번호 발송
+			fn_insertPhoneAuth();
+		}
+	}
+}
+
+/****************************************************************************
+* 인증번호 등록
+****************************************************************************/
+function fn_insertPhoneAuth(){
+
+	fn_sessionRefresh();
+
+	let parentPhoneNumber = $("#parentPhoneNumber").val();
+	let authType          = "US";
+
+	let formData = new FormData();
+	formData.append("phoneNumber", parentPhoneNumber);
+	formData.append("authType", authType);
+
+	$.ajax({
+		url: encodeURI('/webphoneauth/insertPhoneAuth.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: true,
+		success: function(data){
+			if(data.msgCode=='0'){
+
+				modalEvent.success("", data.msgDesc, function(){
+
+					// 남은 시간(초)
+					let leftSec = 180,
+					display = document.querySelector('#timer');
+					// 이미 타이머가 작동중이면 중지
+					if (isRunning){
+						clearInterval(timer);
+					}
+					fn_startTimer(leftSec, display);
+					$("#sendAuthNumBtn").text("재전송");
+					$(".certification_box2").show();
+				});
+
+			}else{
+				modalEvent.danger("", data.msgDesc);
+			}
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 타이머 함수 실행
+****************************************************************************/
+function fn_startTimer(count, display) {
+	let minutes, seconds;
+	timer = setInterval(function () {
+		minutes = parseInt(count / 60, 10);
+		seconds = parseInt(count % 60, 10);
+		minutes = minutes < 10 ? "0" + minutes : minutes;
+		seconds = seconds < 10 ? "0" + seconds : seconds;
+		display.textContent = "유효시간 " + minutes + ":" + seconds;
+		// 타이머 종료
+		if (--count < 0) {
+			clearInterval(timer);
+			display.textContent = "";
+			isRunning = false;
+			$("#authNumber").val("");
+		}
+	}, 1000);
+	isRunning = true;
+}
+
+/****************************************************************************
+* 인증번호 확인 조회
+****************************************************************************/
+function fn_selectPhoneAuthCheck(){
+
+	fn_sessionRefresh();
+
+	let parentPhoneNumber = $("#parentPhoneNumber").val();
+	let authNumber        = $("#authNumber").val();
+	let reg_tel = /^[0-9]{10,11}$/;
+
+	if(true != fn_emptyCheck(parentPhoneNumber)){
+		$("#parentPhoneNumberEssential").text("필수 입력 정보입니다.").show();
+
+		return;
+	}else{
+		if(reg_tel.test(parentPhoneNumber) != true) {
+			$("#parentPhoneNumberEssential").text("학부모 연락처는 숫자 10~11자리여야 합니다.").show();
+
+			return;
+		}else{
+			parentPhoneNumber = parentPhoneNumber.replace("-", "");
+			$("#parentPhoneNumberEssential").text("").hide();
+		}
+	}
+
+	if(true != fn_emptyCheck(authNumber)){
+		$("#authNumberEssential").text("필수 입력 정보입니다.").show();
+
+		return;
+	}else{
+		$("#authNumberEssential").text("").hide();
+	}
+
+	let formData = new FormData();
+	formData.append("phoneNumber", parentPhoneNumber);
+	formData.append("authNumber", authNumber);
+
+	$.ajax({
+		url: encodeURI('/webphoneauth/selectPhoneAuthCheck.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: false,
+		success: function(data){
+			if(data.msgCode=='0'){
+				modalEvent.success("", data.msgDesc);
+				phoneAuthYn = "Y";
+				$("#updateUserBtn").attr("disabled", false);
+
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+				phoneAuthYn = "N";
+				$("#updateUserBtn").attr("disabled", true);
+			}
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+			phoneAuthYn = "N";
+			$(".btn-right").attr("disabled", true);
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 로그인아이디(이메일) 중복확인
+****************************************************************************/
+function fn_selectLoginIdCheck(){
+
+	let loginId      = $("#loginId").val();
+	let reg_email    = /^([0-9a-zA-Z_\.-]+)@([0-9a-zA-Z_-]+)(\.[0-9a-zA-Z_-]+){1,2}$/;
+
+	if(true != fn_emptyCheck(loginId)){
+		$("#loginIdEssential").text("필수 입력 정보입니다.").show();
+
+		return;
+	}else{
+		if(!reg_email.test(loginId)) {
+			$("#loginIdEssential").text("이메일 형식에 맞게 입력해주세요.").show();
+
+			return;
+		}else if(true != fn_lengthCheck(loginId, 255)) {
+			$("#loginIdEssential").text("아이디 정보는 255자를 넘을 수 없습니다.").show();
+
+			return;
+		}else{
+			$("#loginIdEssential").text("").hide();
+		}
+	}
+
+	let formData = new FormData();
+	formData.append("loginId", loginId);
+
+	$.ajax({
+		url: encodeURI('/webuser/selectLoginIdCheck.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: false,
+		success: function(data){
+			if(data.msgCode=='0'){
+				modalEvent.success("", data.msgDesc, function(){
+					loginIdYn = "Y";
+				});
+
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc, function(){
+					loginIdYn = "N";
+				});
+			}
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+			loginIdYn = "N";
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 수정
+****************************************************************************/
+function fn_updateUser(){
+
+	if(loginIdYn == "Y"){
+		if(phoneAuthYn == "Y"){
+			let loginId            = $("#loginId").val();
+
+			let userName           = $("#userName").val();
+			// let sbCompanyId         = $("#sbCompanyId").val();
+			let birth              = $("#birth").val();
+			let grade              = $("#grade").val();
+			let gradeName          = $("#grade option:selected").text();
+
+			let parentName         = $("#parentName").val();
+			let parentPhoneNumber  = $("#parentPhoneNumber").val();
+
+			let authNumber         = $("#authNumber").val();
+
+			let reg_email    = /^([0-9a-zA-Z_\.-]+)@([0-9a-zA-Z_-]+)(\.[0-9a-zA-Z_-]+){1,2}$/;
+			let reg_tel      = /^[0-9]{10,11}$/;
+
+			if(true != fn_emptyCheck(loginId)){
+				$("#loginIdEssential").text("필수 입력 정보입니다.").show();
+
+				return;
+			}else{
+				if(!reg_email.test(loginId)) {
+					$("#loginIdEssential").text("이메일 형식에 맞게 입력해주세요.").show();
+
+					return;
+				}else if(true != fn_lengthCheck(loginId, 255)) {
+					$("#loginIdEssential").text("아이디 정보는 255자를 넘을 수 없습니다.").show();
+
+					return;
+				}else{
+					$("#loginIdEssential").text("").hide();
+				}
+			}
+
+			if(true != fn_emptyCheck(userName)){
+				$("#userNameEssential").text("필수 입력 정보입니다.").show();
+
+				return;
+			}else{
+				if(true != fn_lengthCheck(userName, 35)) {
+					$("#userNameEssential").text("이름 정보는 35자를 넘을 수 없습니다.").show();
+
+					return;
+				}else{
+					$("#userNameEssential").text("").hide();
+				}
+			}
+
+			if(true != fn_emptyCheck(birth)){
+				$("#birthEssential").text("필수 입력 정보입니다.").show();
+
+				return;
+			}else{
+				$("#birthEssential").text("").hide();
+			}
+
+			if(true != fn_emptyCheck(grade)){
+				$("#gradeEssential").text("필수 입력 정보입니다.").show();
+
+				return;
+			}else{
+				$("#gradeEssential").text("").hide();
+			}
+
+			if(true != fn_emptyCheck(parentName)){
+				$("#parentNameEssential").text("필수 입력 정보입니다.").show();
+
+				return;
+			}else{
+				if(true != fn_lengthCheck(parentName, 35)) {
+					$("#parentNameEssential").text("학부모 성함 정보는 35자를 넘을 수 없습니다.").show();
+
+					return;
+				}else{
+					$("#parentNameEssential").text("").hide();
+				}
+			}
+
+			if(true != fn_emptyCheck(parentPhoneNumber)){
+				$("#parentPhoneNumberEssential").text("필수 입력 정보입니다.").show();
+
+				return;
+			}else{
+				if(reg_tel.test(parentPhoneNumber) != true) {
+					$("#parentPhoneNumberEssential").text("학부모 연락처는 숫자 10~11자리여야 합니다.").show();
+
+					return;
+				}else{
+					parentPhoneNumber = parentPhoneNumber.replace("-", "");
+					$("#parentPhoneNumberEssential").text("").hide();
+				}
+			}
+
+			modalEvent.info("", "수정 하시겠습니까?", function(){
+
+				let formData = new FormData();
+				formData.append("loginId", loginId);
+				formData.append("userName", userName);
+				formData.append("birth", birth);
+				// formData.append("sbCompanyId", sbCompanyId);
+				formData.append("grade", grade);
+				formData.append("gradeName", gradeName);
+				formData.append("parentName", parentName);
+				formData.append("parentPhoneNumber", parentPhoneNumber);
+				formData.append("authNumber", authNumber);
+
+				$.ajax({
+					url: encodeURI('/webuser/updateUser.do'),
+					data: formData,
+					dataType: 'json',
+					processData: false,
+					contentType: false,
+					type: 'POST',
+					async: true,
+					success: function(data){
+						if(data.msgCode=='0'){
+
+							modalEvent.success("", data.msgDesc, function(){
+								fn_back();
+							});
+
+						}else if(data.msgCode=='-2'){
+                            modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                                fn_leftFormAction(data.returnUrl);
+                            });
+						}else{
+							modalEvent.danger("", data.msgDesc);
+						}
+					},
+					error : function(xhr, status, error) {
+						modalEvent.danger("", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+					},
+					beforeSend:function(xhr){
+						xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+					},
+					complete:function(){
+
+					}
+				});
+			});
+		}else{
+			modalEvent.warning("", "인증번호를 확인해 주시기 바랍니다.");
+		}
+	}else{
+		modalEvent.warning("", "이메일 중복확인을 확인해 주시기 바랍니다.");
+	}
+}
+
+</script>
+</th:block>
+</html>

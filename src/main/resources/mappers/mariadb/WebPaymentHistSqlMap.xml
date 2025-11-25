@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebPaymentHist">
+
+	<!--결제 이력 정보 총 갯수 조회 (total count)-->
+	<select id="selectTotalPaymentHistCount" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*)  AS "totalCount"
+		  FROM SB_PAYMENT_HIST AS SPH
+		 WHERE SPH.USE_YN = 'Y'
+		   AND SPH.SB_USER_ID = #{sbUserId}
+		<if test="searchStartDate != null and searchStartDate != '' and searchEndDate != null and searchEndDate != ''">
+		   AND SPH.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+		   AND SPH.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+		</if>
+		<if test="searchStatus != null and searchStatus != ''">
+		   AND SPH.STATUS = #{searchStatus}
+		</if>
+        <if test="keywordParam != null and keywordParam != ''">
+		   AND SPH.CONTENT LIKE CONCAT('%', #{keywordParam}, '%')
+		</if>
+	</select>
+
+	<!--결제 이력 정보 리스트 조회 (List)-->
+	<select id="selectListPaymentHist" parameterType="hashmap" resultType="hashmap">
+		SELECT SPH.SB_PAYMENT_HIST_ID            AS "sbPaymentHistId"
+			  ,SPH.PRODUCT_NAME                  AS "productName"
+			  ,SPH.STATUS                        AS "status"
+			  ,SPH.AMOUNT                        AS "amount"
+			  ,SPH.START_DATE                    AS "startDate"
+			  ,SPH.END_DATE                      AS "endDate"
+			  ,SPH.WRITE_DATE                    AS "writeDate"
+			  ,SPH.ROW_NUM                       AS "rowNum"
+		  FROM (
+		      	SELECT SPH.SB_PAYMENT_HIST_ID                           AS SB_PAYMENT_HIST_ID
+					  ,SPH.PRODUCT_NAME                                 AS PRODUCT_NAME
+		      	      ,CASE
+		      	       WHEN SPH.STATUS = 'R'
+		      	       THEN '결제대기'
+		      	       WHEN SPH.STATUS = 'G'
+		      	       THEN '결제완료'
+		      	       WHEN SPH.STATUS = 'Y'
+		      	       THEN '이용만료'
+		      	       WHEN SPH.STATUS = 'N'
+		      	       THEN '결제취소'
+		      	       WHEN SPH.STATUS = 'C'
+		      	       THEN '환불'
+		      	       ELSE ''
+		      	        END                                             AS STATUS
+					  ,SPH.AMOUNT                                       AS AMOUNT
+					  ,DATE_FORMAT(SPH.START_DATE, '%Y-%m-%d')          AS START_DATE
+					  ,DATE_FORMAT(SPH.END_DATE, '%Y-%m-%d')            AS END_DATE
+					  ,DATE_FORMAT(SPH.WRITE_DATE, '%Y-%m-%d') AS WRITE_DATE
+					  ,CAST(@RNUM:=@RNUM + 1 AS CHAR)                   AS ROW_NUM
+				  FROM SB_PAYMENT_HIST AS SPH, (SELECT @RNUM:=0) R
+				 WHERE SPH.USE_YN     = 'Y'
+				   AND SPH.SB_USER_ID = #{sbUserId}
+				   AND SPH.STATUS    IN ('G', 'Y', 'C')
+				<if test="searchStartDate != null and searchStartDate != '' and searchEndDate != null and searchEndDate != ''">
+				   AND SPH.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+				   AND SPH.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+				</if>
+				<if test="searchStatus != null and searchStatus != ''">
+				   AND SPH.STATUS = #{searchStatus}
+				</if>
+				<if test="keywordParam != null and keywordParam != ''">
+				   AND SPH.CONTENT LIKE CONCAT('%', #{keywordParam}, '%')
+				</if>
+			  ORDER BY SPH.WRITE_DATE DESC
+		  ) AS SPH
+		 WHERE 1 = 1
+		 LIMIT ${start}, ${limit}
+	</select>
+
+	<!--결제이력 조회-->
+	<select id="selectPaymentHist" parameterType="hashmap" resultType="hashmap">
+		SELECT SPH.SB_PAYMENT_HIST_ID AS "sbPaymentHistId"
+			  ,START_DATE             AS "startDate"
+			  ,END_DATE               AS "endDate"
+		      ,CASE
+		       WHEN DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s') &lt;= DATE_FORMAT(END_DATE, '%Y-%m-%d %H:%i:%s')
+		       THEN 'A'
+		       WHEN DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s') &lt;= DATE_FORMAT(END_DATE, '%Y-%m-%d %H:%i:%s')
+		       THEN 'B'
+		       ELSE 'A'
+		 	    END                    AS "type"
+		      ,(SELECT SP.MONTH_COUNT
+		          FROM SB_PRODUCT AS SP
+		         WHERE SP.USE_YN = 'Y'
+		           AND SP.SB_PRODUCT_ID = SPH.SB_PRODUCT_ID
+		         LIMIT 0, 1)           AS "monthCount"
+		      ,SPH.SB_PRODUCT_ID       AS "sbProductId"
+		  FROM SB_PAYMENT_HIST AS SPH
+		 WHERE SPH.USE_YN       = 'Y'
+		   AND SPH.MERCHANT_UID = #{merchantUid}
+	</select>
+
+	<!--결제 이력 정보 등록-->
+	<insert id="insertPaymentHist" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbPaymentHistId},LPAD((SELECT NEXTVAL(SB_PAYMENT_HIST_SEQ)), 10, 0))
+		</selectKey>
+		INSERT INTO SB_PAYMENT_HIST(
+					SB_PAYMENT_HIST_ID
+				   ,MERCHANT_UID
+				   ,SB_COMPANY_ID
+				   ,SB_USER_ID
+				   ,SB_PRODUCT_ID
+				   ,SB_COUPON_ID
+				   ,PRODUCT_NAME
+				   ,STATUS
+				   ,USING_STATUS
+				   ,AMOUNT
+				   ,WRITE_DATE
+				   ,CUD_FLAG
+				   ,USE_YN
+				   ,REG_ID
+				   ,REG_DATE
+				   ,MOD_ID
+				   ,MOD_DATE
+				   ,T_ID
+				   ,T_DATE
+		)VALUES(
+					#{id}
+				   ,#{merchantUid}
+				   ,#{sbCompanyId, jdbcType=VARCHAR}
+				   ,#{sbUserId, jdbcType=VARCHAR}
+				   ,#{sbProductId, jdbcType=VARCHAR}
+				   ,#{sbCouponId, jdbcType=VARCHAR}
+				   ,#{productName, jdbcType=VARCHAR}
+				   ,#{status, jdbcType=VARCHAR}
+				   ,#{usingStatus, jdbcType=VARCHAR}
+				   ,#{amount, jdbcType=VARCHAR}
+				   ,NOW()
+				   ,'C'
+				   ,'Y'
+				   ,#{regId}
+				   ,NOW()
+				   ,#{modId}
+				   ,NOW()
+				   ,#{tId}
+				   ,NOW()
+		)
+	</insert>
+
+	<!--결제 이력 정보 수정-->
+	<update id="updatePaymentHist" parameterType="hashmap">
+		UPDATE SB_PAYMENT_HIST
+		   SET MOD_ID        = #{modId}
+			  ,MOD_DATE      = NOW()
+			  ,CUD_FLAG      = 'U'
+			  ,STATUS        = #{status, jdbcType=VARCHAR}
+			  ,USING_STATUS  = #{usingStatus, jdbcType=VARCHAR}
+		      <if test="status eq 'G'.toString()">
+		      <choose>
+			  <when test="paymentDateType eq 'A'.toString()">
+			  ,START_DATE    = DATE_FORMAT(DATE_ADD(#{serviceEndDate}, INTERVAL 1 DAY), '%Y-%m-%d 00:00:00')
+			  ,END_DATE      = DATE_FORMAT(DATE_ADD(#{serviceEndDate}, INTERVAL ${monthCount} MONTH), '%Y-%m-%d 23:59:59')
+			  </when>
+			  <when test="paymentDateType eq 'B'.toString()">
+			  ,START_DATE    = DATE_FORMAT(NOW(), '%Y-%m-%d 00:00:00')
+			  ,END_DATE      = DATE_FORMAT(DATE_ADD(DATE_ADD(NOW(), INTERVAL ${monthCount} MONTH), INTERVAL -1 DAY), '%Y-%m-%d 23:59:59')
+			  </when>
+			  <when test="paymentDateType eq 'C'.toString()">
+			  ,START_DATE    = DATE_FORMAT(NOW(), '%Y-%m-%d 00:00:00')
+			  ,END_DATE      = DATE_FORMAT(DATE_ADD(DATE_ADD(NOW(), INTERVAL ${monthCount} MONTH), INTERVAL -1 DAY), '%Y-%m-%d 23:59:59')
+			  </when>
+		      <otherwise>
+			  </otherwise>
+			  </choose>
+			  </if>
+		 WHERE USE_YN   = 'Y'
+		   AND SB_PAYMENT_HIST_ID = #{sbPaymentHistId}
+		   AND MERCHANT_UID       = #{merchantUid}
+		   AND SB_USER_ID         = #{sbUserId}
+	</update>
+
+</mapper>

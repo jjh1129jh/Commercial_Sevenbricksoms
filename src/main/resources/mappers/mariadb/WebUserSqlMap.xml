@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebUser">
+
+	<!--선생님 정보 조회-->
+	<select id="selectUser" parameterType="hashmap" resultType="hashmap">
+		SELECT SU.SB_USER_ID                                     AS "sbUserId"
+		      ,SU.NAME                                           AS "name"
+		      ,'U'                                               AS "type"
+		      ,DATE_FORMAT(SU.LAST_LOGIN_DATE, '%Y-%m-%d %H:%i') AS "writeDate"
+		      ,TIMESTAMPDIFF(SECOND, SU.LAST_LOGIN_DATE, NOW())  AS "orgSeconds"
+		      ,IFNULL(CASE
+					  WHEN SUBSTRING(SU.GRADE_CI_CODE, 5)*1 > 6
+					  THEN '6'
+					  ELSE SUBSTRING(SU.GRADE_CI_CODE, 5)*1
+					  END, '')                                       AS "grade"
+		      ,IFNULL(SUBSTRING(SU.KOREAN_LEVEL_NAME, 4), '')        AS "koreanLevelName"
+		      ,IFNULL(SUBSTRING(SU.MATHEMATICS_LEVEL_NAME, 4), '')   AS "mathematicsLevelName"
+		      ,IFNULL(SUBSTRING(SU.ENGLISH_LEVEL_NAME, 4), '')       AS "englishLevelName"
+		      ,SU.LOGIN_ID                                           AS "loginId"
+		      ,SU.NAME                                               AS "userName"
+		      ,SU.PARENT_PHONE_NUMBER                                AS "parentPhoneNumber"
+		  FROM SB_USER AS SU
+		 WHERE SU.USE_YN = 'Y'
+		   AND SU.SB_USER_ID = #{sbUserId}
+		 LIMIT 0, 1
+	</select>
+
+	<!--사용자 메모 조회-->
+	<select id="selectUserMemo" parameterType="hashmap" resultType="hashmap">
+		SELECT SU.SB_USER_ID  AS "sbUserId"
+		      ,SU.MEMO        AS "memo"
+		  FROM SB_USER AS SU
+		 WHERE SU.USE_YN = 'Y'
+		   AND SU.SB_USER_ID = #{sbUserId}
+		 LIMIT 0, 1
+	</select>
+
+	<!--사용자 정보 조회 - 레벨-->
+	<select id="selectUserLevel" parameterType="hashmap" resultType="hashmap">
+		SELECT SU.SB_USER_ID                                AS "sbUserId"
+			  ,CONCAT(SU.NAME, ' (', SU.GRADE_CI_NAME, ')') AS "userName"
+			  ,SU.KOREAN_LEVEL_CODE                         AS "koreanLevelCode"
+			  ,SU.KOREAN_LEVEL_NAME                         AS "koreanLevelName"
+			  ,SU.ENGLISH_LEVEL_CODE                        AS "englishLevelCode"
+			  ,SU.ENGLISH_LEVEL_NAME                        AS "englishLevelName"
+			  ,SU.MATHEMATICS_LEVEL_CODE                    AS "mathematicsLevelCode"
+			  ,SU.MATHEMATICS_LEVEL_NAME                    AS "mathematicsLevelName"
+		  FROM SB_USER AS SU
+		 WHERE SU.USE_YN      = 'Y'
+		   AND SU.SB_USER_ID  = #{sbUserId}
+		 LIMIT 0, 1
+	</select>
+
+	<!--사용자 서비스 이용 가능 체크-->
+	<select id="selectUserServiceCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT CASE
+			   WHEN SU.USER_TYPE = 'D'
+			   THEN 'Y'
+			   WHEN SU.USER_TYPE = 'C'
+				AND SU.USER_STATUS = 'G'
+				AND SU.SERVICE_START_DATE &lt;= DATE_FORMAT(NOW(), '%Y-%m-%d')
+				AND DATE_FORMAT(NOW(), '%Y-%m-%d') &lt;= SU.SERVICE_END_DATE
+			   THEN 'Y'
+			   WHEN SU.USER_TYPE = 'B'
+				AND SC.SERVICE_STATUS = 'Y'
+				AND SU.USER_STATUS = 'G'
+				AND SC.SERVICE_START_DATE &lt;= DATE_FORMAT(NOW(), '%Y-%m-%d')
+				AND DATE_FORMAT(NOW(), '%Y-%m-%d') &lt;= SC.SERVICE_END_DATE
+				AND SU.SERVICE_START_DATE &lt;= DATE_FORMAT(NOW(), '%Y-%m-%d')
+				AND DATE_FORMAT(NOW(), '%Y-%m-%d') &lt;= SU.SERVICE_END_DATE
+			   THEN 'Y'
+			   WHEN SU.USER_TYPE = 'B'
+				AND SC.SERVICE_STATUS = 'F'
+				AND SC.SERVICE_START_DATE &lt;= DATE_FORMAT(NOW(), '%Y-%m-%d')
+				AND DATE_FORMAT(NOW(), '%Y-%m-%d') &lt;= SC.SERVICE_END_DATE
+			   THEN 'Y'
+			   ELSE 'N'
+				END                                                AS "serviceCheckYn"
+		  FROM SB_USER AS SU
+	INNER JOIN SB_COMPANY AS SC
+			ON SU.SB_COMPANY_ID = SC.SB_COMPANY_ID
+		   AND SU.USE_YN = 'Y'
+		   AND SC.USE_YN = 'Y'
+		   AND SU.SB_USER_ID = #{sbUserId}
+	</select>
+
+	<!--사용자 서비스 시작, 종료일자 조회-->
+	<select id="selectUserServiceDate" parameterType="hashmap" resultType="hashmap">
+		SELECT SU.SB_USER_ID                          AS "sbUserId"
+			  ,SU.SERVICE_START_DATE                  AS "serviceStartDate"
+			  ,SU.SERVICE_END_DATE                    AS "serviceEndDate"
+		      ,CASE
+		       WHEN DATE_FORMAT(NOW(), '%Y-%m-%d') &lt;= SERVICE_END_DATE
+		       THEN 'A'
+		       WHEN DATE_FORMAT(NOW(), '%Y-%m-%d') &gt; SERVICE_END_DATE
+		       THEN 'B'
+		       ELSE 'C'
+		 	    END                                   AS "paymentDateType"
+		  FROM SB_USER AS SU
+		 WHERE SU.USE_YN      = 'Y'
+		   AND SU.SB_USER_ID  = #{sbUserId}
+		 LIMIT 0, 1
+	</select>
+
+	<!--로그인아이디 중복 조회-->
+	<select id="selectLoginIdCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT SB_USER_ID       AS "sbUserId"
+		  FROM SB_USER AS SU
+		 WHERE LOGIN_ID = #{loginId}
+        <if test="sbUserId != null and sbUserId != ''">
+           AND SU.SB_USER_ID != #{sbUserId}
+        </if>
+    </select>
+
+	<!--학부모 연락처 변경 체크-->
+    <select id="selectParentPhoneNumberCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT IF(SU.PARENT_PHONE_NUMBER = #{parentPhoneNumber}, 'N', 'Y')
+				   AS "updateCheckYn"
+		FROM SB_USER AS SU
+		WHERE SU.USE_YN = 'Y'
+		  AND SU.SB_USER_ID = #{sbUserId}
+		LIMIT 0, 1
+	</select>
+
+	<!--현재 비밀번호와 새 비밀번호 체크-->
+    <select id="selectUserPasswordUpdateCheck" parameterType="hashmap" resultType="hashmap">
+        SELECT SU.PASSWORD							AS "password"
+              ,CASE
+               WHEN SU.PASSWORD = #{passwordCheck}
+               THEN 'N'
+               ELSE 'Y'
+               END                                  AS "updateCheckYn"
+          FROM SB_USER AS SU
+         WHERE SU.USE_YN = 'Y'
+           AND SU.SB_USER_ID = #{sbUserId}
+		 LIMIT 0, 1
+    </select>
+
+	<!--사용자 정보 등록 -->
+    <insert id="insertUser" parameterType="hashmap">
+        <selectKey resultType="string" keyProperty="id" order="BEFORE">
+        	SELECT CONCAT(#{sbUserId},LPAD((SELECT NEXTVAL(SB_USER_SEQ)), 11, 0))
+        </selectKey>
+        INSERT INTO SB_USER(
+					SB_USER_ID
+				   ,SB_COMPANY_ID
+				   ,LOGIN_ID
+				   ,PASSWORD
+				   ,NAME
+				   ,BIRTH
+				   ,SCHOOL_NAME
+				   ,GRADE_CI_CODE
+				   ,GRADE_CI_NAME
+				   ,CHARACTER_NAME
+				   ,PARENT_NAME
+				   ,PARENT_PHONE_NUMBER
+				   ,KOREAN_LEVEL_CODE
+				   ,KOREAN_LEVEL_NAME
+				   ,MATHEMATICS_LEVEL_CODE
+				   ,MATHEMATICS_LEVEL_NAME
+				   ,ENGLISH_LEVEL_CODE
+				   ,ENGLISH_LEVEL_NAME
+				   <!--<if test="recommenderCode != null and recommenderCode != '' and freeDateCount != null and freeDateCount != ''">
+				   ,USER_STATUS
+				   ,SERVICE_YN
+				   ,SERVICE_START_DATE
+				   ,SERVICE_END_DATE
+				   ,RECOMMENDER_CODE
+				   </if>-->
+				   ,PASSWORD_CHANGE_DATE
+				   ,JOIN_DATE
+				   ,NOTIFICATION_TALK_YN
+				   ,OMS_YN
+				   ,WRITE_DATE
+				   ,CUD_FLAG
+				   ,USE_YN
+				   ,REG_ID
+				   ,REG_DATE
+				   ,MOD_ID
+				   ,MOD_DATE
+				   ,T_ID
+				   ,T_DATE
+        )VALUES(
+				    #{id}
+                   ,#{sbCompanyId, jdbcType=VARCHAR}
+                   ,#{loginId, jdbcType=VARCHAR}
+                   ,#{password, jdbcType=VARCHAR}
+                   ,#{userName, jdbcType=VARCHAR}
+                   ,#{birth, jdbcType=VARCHAR}
+                   ,(SELECT SC.NAME
+                       FROM SB_COMPANY AS SC
+                      WHERE SC.SB_COMPANY_ID = #{sbCompanyId}
+                      LIMIT 0, 1)
+                   ,#{gradeCICode, jdbcType=VARCHAR}
+                   ,#{gradeCIName, jdbcType=VARCHAR}
+                   ,#{characterName, jdbcType=VARCHAR}
+                   ,#{parentName, jdbcType=VARCHAR}
+                   ,#{parentPhoneNumber, jdbcType=VARCHAR}
+                   ,#{levelCICodeKorean, jdbcType=VARCHAR}
+                   ,#{levelCINameKorean, jdbcType=VARCHAR}
+                   ,#{levelCICodeMathematics, jdbcType=VARCHAR}
+                   ,#{levelCINameMathematics, jdbcType=VARCHAR}
+                   ,#{levelCICodeEnglish, jdbcType=VARCHAR}
+                   ,#{levelCINameEnglish, jdbcType=VARCHAR}
+                   <!--<if test="recommenderCode != null and recommenderCode != '' and freeDateCount != null and freeDateCount != ''">
+				   ,'G'
+				   ,'Y'
+				   ,NOW()
+				   ,DATE_ADD(NOW(), INTERVAL ${freeDateCount} DAY)
+				   ,#{recommenderCode, jdbcType=VARCHAR}
+				   </if>-->
+				   ,DATE_ADD(NOW(), INTERVAL 3 MONTH)
+				   ,NOW()
+				   ,'Y'
+				   ,'Y'
+				   ,NOW()
+				   ,'C'
+				   ,'Y'
+				   ,#{id}
+				   ,NOW()
+				   ,#{id}
+				   ,NOW()
+				   ,#{tId}
+				   ,NOW()
+        )
+    </insert>
+
+	<!--사용자 정보 수정-->
+	<update id="updateUser" parameterType="hashmap">
+		UPDATE SB_USER
+		   SET MOD_ID               = #{modId}
+			  ,MOD_DATE             = NOW()
+			  ,CUD_FLAG             = 'U'
+			  ,NAME                 = #{userName, jdbcType=VARCHAR}
+			  ,LOGIN_ID             = #{loginId, jdbcType=VARCHAR}
+			  <!--,SB_COMPANY_ID        = #{sbCompanyId, jdbcType=VARCHAR}
+			  ,SCHOOL_NAME          = (SELECT SC.NAME
+									     FROM SB_COMPANY AS SC
+									    WHERE SC.SB_COMPANY_ID = #{sbCompanyId}
+									    LIMIT 0, 1)-->
+			  ,BIRTH                = #{birth, jdbcType=VARCHAR}
+			  ,GRADE_CI_CODE        = #{gradeCICode, jdbcType=VARCHAR}
+			  ,GRADE_CI_NAME        = #{gradeCIName, jdbcType=VARCHAR}
+			  ,PARENT_NAME          = #{parentName, jdbcType=VARCHAR}
+			  ,PARENT_PHONE_NUMBER  = #{parentPhoneNumber, jdbcType=VARCHAR}
+		 WHERE USE_YN = 'Y'
+		   AND SB_USER_ID     = #{sbUserId}
+	</update>
+
+	<!--사용자 메모 수정-->
+	<update id="updateUserMemo" parameterType="hashmap">
+		UPDATE SB_USER
+		   SET MOD_ID     = #{modId}
+			  ,MOD_DATE   = NOW()
+			  ,CUD_FLAG   = 'U'
+			  ,MEMO       = #{memo, jdbcType=VARCHAR}
+		 WHERE USE_YN     = 'Y'
+		   AND SB_USER_ID = #{sbUserId}
+	</update>
+
+	<!--사용자 레벨 수정-->
+	<update id="updateUserLevel" parameterType="hashmap">
+		UPDATE SB_USER
+		   SET MOD_ID                 = #{modId}
+			  ,MOD_DATE               = NOW()
+			  ,CUD_FLAG               = 'U'
+			  ,KOREAN_LEVEL_CODE      = #{koreanLevelCode, jdbcType=VARCHAR}
+			  ,KOREAN_LEVEL_NAME      = #{koreanLevelName, jdbcType=VARCHAR}
+			  ,ENGLISH_LEVEL_CODE     = #{englishLevelCode, jdbcType=VARCHAR}
+			  ,ENGLISH_LEVEL_NAME     = #{englishLevelName, jdbcType=VARCHAR}
+			  ,MATHEMATICS_LEVEL_CODE = #{mathematicsLevelCode, jdbcType=VARCHAR}
+			  ,MATHEMATICS_LEVEL_NAME = #{mathematicsLevelName, jdbcType=VARCHAR}
+		 WHERE USE_YN     = 'Y'
+		   AND SB_USER_ID = #{sbUserId}
+	</update>
+
+	<!--사용자 이름, 학년 수정-->
+	<update id="updateUserNameGrade" parameterType="hashmap">
+		UPDATE SB_USER
+		   SET MOD_ID                 = #{modId}
+			  ,MOD_DATE               = NOW()
+			  ,CUD_FLAG               = 'U'
+			  ,NAME                   = #{userName, jdbcType=VARCHAR}
+			  ,GRADE_CI_CODE          = #{gradeCode, jdbcType=VARCHAR}
+			  ,GRADE_CI_NAME          = #{gradeName, jdbcType=VARCHAR}
+			  ,KOREAN_LEVEL_CODE      = #{levelCICodeKorean, jdbcType=VARCHAR}
+			  ,KOREAN_LEVEL_NAME      = #{levelCINameKorean, jdbcType=VARCHAR}
+			  ,MATHEMATICS_LEVEL_CODE = #{levelCICodeMathematics, jdbcType=VARCHAR}
+			  ,MATHEMATICS_LEVEL_NAME = #{levelCINameMathematics, jdbcType=VARCHAR}
+			  ,ENGLISH_LEVEL_CODE     = #{levelCICodeEnglish, jdbcType=VARCHAR}
+			  ,ENGLISH_LEVEL_NAME     = #{levelCINameEnglish, jdbcType=VARCHAR}
+		      ,FIRST_LOGIN_YN         = 'N'
+		 WHERE USE_YN     = 'Y'
+		   AND SB_USER_ID = #{sbUserId}
+	</update>
+
+	<!--사용자 비밀번호 수정-->
+	<update id="updatePassword" parameterType="hashmap">
+		UPDATE SB_USER
+		   SET MOD_ID            = #{modId}
+			  ,MOD_DATE          = NOW()
+			  ,CUD_FLAG          = 'U'
+			  ,PASSWORD          = #{password, jdbcType=VARCHAR}
+		 WHERE USE_YN = 'Y'
+		   AND SB_USER_ID     = #{sbUserId}
+	</update>
+
+	<!--사용자 임시 비밀번호 발급-->
+	<update id="updateUserTempPassword" parameterType="hashmap">
+		UPDATE SB_USER
+		   SET MOD_ID       = #{modId}
+		      ,MOD_DATE     = NOW()
+		      ,CUD_FLAG     = 'U'
+		      ,PASSWORD     = #{password, jdbcType=VARCHAR}
+		 WHERE USE_YN       = 'Y'
+   		   AND SB_USER_ID   = #{sbUserId}
+   		   AND LOGIN_ID     = #{loginId}
+	</update>
+
+	<!--사용자 비밀번호 알림일자 수정-->
+	<update id="updatePasswordChangeDate" parameterType="hashmap">
+		UPDATE SB_USER
+		   SET MOD_ID               = #{modId}
+		      ,MOD_DATE             = NOW()
+		      ,CUD_FLAG             = 'U'
+		      ,PASSWORD_CHANGE_DATE = DATE_ADD(NOW(), INTERVAL 3 MONTH)
+		 WHERE USE_YN               = 'Y'
+   		   AND SB_USER_ID           = #{sbUserId}
+	</update>
+
+	<!--사용자 서비스 시작, 종료일자 수정-->
+	<update id="updateUserServiceDate" parameterType="hashmap">
+		UPDATE SB_USER
+		   SET MOD_ID      = #{modId}
+		      ,MOD_DATE    = NOW()
+		      ,CUD_FLAG    = 'U'
+		      ,USER_STATUS = 'G'
+		      ,SERVICE_YN  = 'Y'
+		      <choose>
+			  <when test="paymentDateType eq 'A'.toString()">
+			  ,SERVICE_START_DATE    = #{serviceStartDate, jdbcType=VARCHAR}
+			  ,SERVICE_END_DATE      = DATE_FORMAT(DATE_ADD(#{serviceEndDate}, INTERVAL ${monthCount} MONTH), '%Y-%m-%d 23:59:59')
+			  </when>
+			  <when test="paymentDateType eq 'B'.toString()">
+			  ,SERVICE_START_DATE    = DATE_FORMAT(NOW(), '%Y-%m-%d 00:00:00')
+			  ,SERVICE_END_DATE      = DATE_FORMAT(DATE_ADD(DATE_ADD(NOW(), INTERVAL ${monthCount} MONTH), INTERVAL -1 DAY), '%Y-%m-%d 23:59:59')
+			  </when>
+			  <when test="paymentDateType eq 'C'.toString()">
+			  ,SERVICE_START_DATE    = DATE_FORMAT(NOW(), '%Y-%m-%d 00:00:00')
+			  ,SERVICE_END_DATE      = DATE_FORMAT(DATE_ADD(DATE_ADD(NOW(), INTERVAL ${monthCount} MONTH), INTERVAL -1 DAY), '%Y-%m-%d 23:59:59')
+			  </when>
+		      <otherwise>
+			  </otherwise>
+			  </choose>
+		 WHERE USE_YN      = 'Y'
+   		   AND SB_USER_ID  = #{sbUserId}
+	</update>
+
+</mapper>

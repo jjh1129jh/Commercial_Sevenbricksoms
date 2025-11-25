@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lagn="ko" xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="layout_leftMenu">
+	<script type="text/javascript">
+		let menuCode = "[[${param.menuCode}]]";
+        let menuId = "[[${param.menuId}]]";
+        let menuAuthArr = [];
+
+        /*홈 메뉴 설정여부, 최초 1회 실행.*/
+        let defaultHomeFlag = false;
+        /*현재메뉴코드*/
+        let currentPageId;
+        let openTabArr = new Array();
+
+	</script>
+	<section>
+		<div id="leftMenuCover" class="page_cover" onClick="javascript:togleMenu();"></div>
+		<div id="leftMenu" class="left-menu">
+			<div id="menuCloseBox" class="menuCloseBox">
+				<div class="menuClose" onClick="javascript:fn_leftMenuOnOff();"></div>
+			</div>
+			<a class="navbar-brand" href="#">
+				<div class="imgBox">
+				</div>
+				<!--<div class="logo">
+                    <img src="/image/web/logo.svg" style="width:180px;">
+                </div>
+                <span class="logoSpan">7Bricks</span>-->
+			</a>
+			<nav id="sidebar"></nav>
+		</div>
+	</section>
+	<script type= text/javascript>
+		$(function(){
+            // 학원 로고 조회
+            fn_selectCompanyLogo();
+
+            // 메뉴 조회
+            fn_selectListManagerMenu();
+
+            // 메뉴 권한 조회
+            fn_selectListManagerMenuAuth();
+
+            $(document).on("mouseenter", "#ul_leftMenu li", function(){
+                if($("#leftMenu").hasClass("summary") && $(".tapNav").hasClass("summary") && $(".rightBoxNT").hasClass("summary")){
+                    $(this).attr("title", $(this).attr("data-title"));
+                }else{
+
+                }
+            });
+        });
+
+        function togleMenu(){
+
+            let windowWidth = $(window).outerWidth();
+
+            if(windowWidth <= 1376){
+                if ($("#leftMenu,.page_cover,html").hasClass("open")) {
+                    // URL에 #가 있을 경우 아래 명령을 실행한다.
+                    $("#leftMenu,.page_cover,html").removeClass("open");
+                    // open 클래스를 지워 원래대로 돌린다.
+                //	window.location.hash = "";
+
+                    // X 표시 -> 삼선
+                    $("#btn_mobileMenu").show();
+                    $("#btn_mobileMenu2").hide();
+                }else {
+                    $("#leftMenu,.page_cover,html").addClass("open");
+                    // 메뉴 버튼을 눌렀을때 메뉴, 커버, html에 open 클래스를 추가해서 효과를 준다.
+                //	window.location.hash = "#open";
+                    // 페이지가 이동한것 처럼 URL 뒤에 #를 추가해 준다.
+
+                    // 삼선 -> X 표시
+                    $("#btn_mobileMenu").hide();
+                    $("#btn_mobileMenu2").show();
+                }
+            }else{
+                if($("#leftMenu").hasClass("summary") && $(".tapNav").hasClass("summary") && $(".rightBoxNT").hasClass("summary")){
+                    $("#leftMenu").removeClass("summary");
+                    $(".tapNav").removeClass("summary");
+                    $(".rightBoxNT").removeClass("summary");
+
+                    $(".tempSpan").show();
+                    $(".logoSpan").show();
+                }else{
+                    $("#leftMenu").addClass("summary");
+                    $(".tapNav").addClass("summary");
+                    $(".rightBoxNT").addClass("summary");
+
+                    $(".tempSpan").hide();
+                    $(".logoSpan").hide();
+                }
+            }
+        }
+
+        /****************************************************************************
+        * 메뉴 권한 조회
+        ****************************************************************************/
+        function fn_selectListManagerMenuAuth(){
+            let formData = new FormData();
+            formData.append("menuCode", menuCode);
+
+            $.ajax({
+                url: encodeURI('/adminmanagerauthrelation/selectListManagerAuthRelationMenuAuth.do'),
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                type: 'POST',
+                async: true,
+                success: function(data){
+                    if(data.msgCode=='0'){
+                        if(data.rows.length>0){
+                            for(let i=0; i<data.rows.length; i++){
+                                if("SELECT" == data.rows[i].sbMenuAuthCode){
+
+                                }else if("INSERT" == data.rows[i].sbMenuAuthCode){
+                                    $(".btnInsertMenuAuth").show();
+                                }else if("UPDATE" == data.rows[i].sbMenuAuthCode){
+                                    $(".btnUpdateMenuAuth").show();
+                                }else if("DELETE" == data.rows[i].sbMenuAuthCode){
+                                    $(".btnDeleteMenuAuth").show();
+                                }else if("UPLOAD_EXCEL" == data.rows[i].sbMenuAuthCode){
+                                    $(".btnUploadExcelMenuAuth").show();
+                                }else if("DOWNLOAD_EXCEL" == data.rows[i].sbMenuAuthCode){
+                                    $(".btnDownloadExcelMenuAuth").show();
+                                }
+                            }
+                        }
+                    }else{
+                        modalEvent.danger("조회 오류", "오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                    }
+                },
+                error : function(xhr, status, error) {
+                    modalEvent.danger("조회 오류", "오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                },
+                beforeSend:function(){
+                    // 로딩열기
+                    $(".loading-image-layer").show();
+                },
+                complete:function(){
+                    // 로딩닫기
+                    $(".loading-image-layer").hide();
+                }
+            });
+        }
+
+        /****************************************************************************
+        * 메뉴 조회
+        ****************************************************************************/
+        function fn_selectListManagerMenu(){
+            let formData = new FormData();
+
+            $.ajax({
+                url: encodeURI('/adminmenu/selectListManagerMenu.do'),
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                type: 'POST',
+                async: true,
+                success: function(data){
+                    if(data.msgCode=='0'){
+                        let listHTML = '';
+
+                        if(data.rows.length>0){
+                            listHTML += '<ul id="ul_leftMenu" class="list-unstyled components">';
+
+                            let parentCode;
+                            for(let i = 0; i < data.rows.length; i++){
+                                if(data.rows[i].code.length==2){
+                                    let menuCodeParent = menuCode.substring(0,2);
+
+                                    if(parentCode){
+                                        listHTML += '	</ul>';
+                                        listHTML += '</li>';
+                                    }
+
+                                    parentCode = data.rows[i].code;
+
+                                    // 시작
+                                    let check = true;
+                                    let count = 0;
+                                    for(let j = 0; j < data.rows.length; j++){
+                                        if(data.rows[j].code.length>=3){
+                                            let mCode = data.rows[j].code
+                                            mCode = mCode.substring(0,2);
+                                            if(parentCode==mCode){
+                                                count++;
+                                            }
+                                        }
+                                    }
+
+                                    if(menuCodeParent==parentCode){
+                                        listHTML += '	<li class="active" data-title="'+data.rows[i].name+'">';
+                                    }else{
+                                        listHTML += '	<li data-title="'+data.rows[i].name+'">';
+                                    }
+
+                                    // 하위 메뉴가 1개이면
+                                    if(count==1){
+                                        check=false;
+                                    }
+
+                                    if(check==false){
+                                        // 현재 페이지일 경우
+                                        if(menuCodeParent==parentCode){ // 기존 : data.rows[i].code, 변경 : data.rows[i+1].code 변경이유 : 메뉴 권한을 가져오는 것에 대해 하위코드값을 가져와야 해서
+                                            listHTML += '      <a id="leftMenuParent'+i+'" href="" onClick="javascript:fn_leftFormAction2(\''+data.rows[i+1].code+'\',\''+data.rows[i+1].action+'\');" data-toggle="collapse" aria-expanded="true" class="dropdown-toggle">';
+                                            // listHTML += '      <a id="leftMenuParent'+i+'" href="" onClick="javascript:fn_menuAction(\''+data.rows[i].code+'\',\''+data.rows[i].name+'\',\''+data.rows[i+1].action+'\');" data-toggle="collapse" aria-expanded="true" class="dropdown-toggle">';
+                                        }else{
+                                            if(data.rows[i].code=='97' || data.rows[i].code=='98' || data.rows[i].code=='99'){
+                                                //맴버십,api문서 등 예외 이동
+                                                listHTML += '            <a id="leftMenuParent'+i+'" href="'+data.rows[i+1].action+'">';
+                                            }else{ // 기존 : data.rows[i].code, 변경 : data.rows[i+1].code 변경이유 : 메뉴 권한을 가져오는 것에 대해 하위코드값을 가져와야 해서
+                                                listHTML += '      <a id="leftMenuParent'+i+'" href="" onClick="javascript:fn_leftFormAction2(\''+data.rows[i+1].code+'\',\''+data.rows[i+1].action+'\');" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">';
+                                                // listHTML += '      <a id="leftMenuParent'+i+'" href="" onClick="javascript:fn_menuAction(\''+data.rows[i].code+'\',\''+data.rows[i].name+'\',\''+data.rows[i+1].action+'\');" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">';
+                                            }
+                                        }
+
+                                        listHTML += data.rows[i].icon;
+                                        listHTML += '<span class="tempSpan">'+data.rows[i].name+'</span>';
+                                        // listHTML += data.rows[i].name;
+
+                                        listHTML += '      </a>';
+
+                                        listHTML += '      <div class="tooltipLeftMenu">';
+                                        listHTML += '      </div>';
+
+                                        listHTML += '      <ul class="collapse list-unstyled" id="leftMenu'+i+'">';
+
+                                    }else{
+                                        if(menuCodeParent==parentCode){
+                                            listHTML += '      <a id="leftMenuParent'+i+'" href="#leftMenu'+i+'" data-toggle="collapse" aria-expanded="true" class="dropdown-toggle">';
+                                        }else{
+                                            listHTML += '      <a id="leftMenuParent'+i+'" href="#leftMenu'+i+'" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">';
+                                        }
+
+                                        if(menuCodeParent==parentCode){
+                                            listHTML += '<svg class="bi-plus right-icon imgNon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">';
+                                            listHTML += '  <g id="그룹_28" data-name="그룹 28" transform="translate(677 -935)">';
+                                            listHTML += '	<rect id="사각형_14" data-name="사각형 14" width="16" height="16" transform="translate(-677 935)" fill="none"/>';
+                                            listHTML += '	<path id="ic_expand_more_24px" d="M16.59,8.59,12,13.17,7.41,8.59,6,10l6,6,6-6Z" transform="translate(-681 930.41)"/>';
+                                            listHTML += '  </g>';
+                                            listHTML += '</svg>';
+
+                                            listHTML += '<svg class="bi-dash right-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">';
+                                            listHTML += '  <g id="그룹_29" data-name="그룹 29" transform="translate(657 -935)">';
+                                            listHTML += '	<rect id="사각형_15" data-name="사각형 15" width="16" height="16" transform="translate(-657 935)" fill="none"/>';
+                                            listHTML += '	<path id="ic_expand_less_24px" d="M12,8,6,14l1.41,1.41L12,10.83l4.59,4.58L18,14Z" transform="translate(-661 931)"/>';
+                                            listHTML += '  </g>';
+                                            listHTML += '</svg>';
+                                        }else{
+                                            listHTML += '<svg class="bi-plus right-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">';
+                                            listHTML += '  <g id="그룹_28" data-name="그룹 28" transform="translate(677 -935)">';
+                                            listHTML += '	<rect id="사각형_14" data-name="사각형 14" width="16" height="16" transform="translate(-677 935)" fill="none"/>';
+                                            listHTML += '	<path id="ic_expand_more_24px" d="M16.59,8.59,12,13.17,7.41,8.59,6,10l6,6,6-6Z" transform="translate(-681 930.41)"/>';
+                                            listHTML += '  </g>';
+                                            listHTML += '</svg>';
+
+                                            listHTML += '<svg class="bi-dash right-icon imgNon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">';
+                                            listHTML += '  <g id="그룹_29" data-name="그룹 29" transform="translate(657 -935)">';
+                                            listHTML += '	<rect id="사각형_15" data-name="사각형 15" width="16" height="16" transform="translate(-657 935)" fill="none"/>';
+                                            listHTML += '	<path id="ic_expand_less_24px" d="M12,8,6,14l1.41,1.41L12,10.83l4.59,4.58L18,14Z" transform="translate(-661 931)"/>';
+                                            listHTML += '  </g>';
+                                            listHTML += '</svg>';
+                                        }
+
+                                        listHTML += data.rows[i].icon;
+                                        listHTML += '<span class="tempSpan">'+data.rows[i].name+'</span>';
+
+                                        listHTML += '      </a>';
+
+                                        if(menuCodeParent==parentCode){
+                                            listHTML += '      <ul class="collapse list-unstyled in" id="leftMenu'+i+'">';
+                                        }else{
+                                            listHTML += '      <ul class="collapse list-unstyled" id="leftMenu'+i+'">';
+                                        }
+                                    }
+
+                                }else if(data.rows[i].code.length>=3){
+                                    if(menuCode==data.rows[i].code){
+                                        listHTML += '      <li class="active">';
+                                    }else{
+                                        listHTML += '      <li>';
+                                    }
+
+                                    listHTML += '            <a href="javascript:;" onClick="javascript:fn_leftFormAction2(\''+data.rows[i].code+'\',\''+data.rows[i].action+'\');">'+data.rows[i].name+'</a>';
+                                    // listHTML += '            <a href="javascript:;" onClick="javascript:fn_menuAction(\''+data.rows[i].code+'\',\''+data.rows[i].name+'\',\''+data.rows[i].action+'\');">'+data.rows[i].name+'</a>';
+                                    listHTML += '         </li>';
+
+                                    if(data.rows.length==i){
+                                        listHTML += '   </ul>';
+                                        listHTML += '</li>';
+                                    }
+                                }
+                            }
+                            listHTML += '</ul>';
+
+                            $("#sidebar").empty().html(listHTML).trigger("create");
+
+                            for(let i = 0; i < data.rows.length; i++){
+                                if(data.rows[i].code.length==2){
+                                    $("#leftMenuParent"+i).click(function(){
+                                        let currentNumber = $("#ul_leftMenu>li").index($(this).parents("li"));
+                                        let liSize        = $("#ul_leftMenu>li").length;
+
+                                        for(let i = 0; i < liSize; i++){
+                                            if(currentNumber==i){
+                                                if($(this).find(".bi-plus").hasClass("imgNon") === true) {
+                                                    $(this).find(".bi-plus").removeClass("imgNon");
+                                                    $(this).find(".bi-dash").addClass("imgNon");
+                                                }else{
+                                                    $(this).find(".bi-dash").removeClass("imgNon");
+                                                    $(this).find(".bi-plus").addClass("imgNon");
+                                                }
+                                            }else{
+                                                $('#ul_leftMenu>li:eq('+i+')>a').attr("aria-expanded",false);
+                                                $('#ul_leftMenu>li:eq('+i+')>ul').removeClass("in");
+                                                $('#ul_leftMenu>li:eq('+i+')>a .bi-plus').removeClass("imgNon");
+                                                $('#ul_leftMenu>li:eq('+i+')>a .bi-dash').addClass("imgNon");
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        }else{
+                            $("#sidebar").empty();
+                        }
+                    }else{
+                        modalEvent.danger("조회 오류", "오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                    }
+                },
+                error : function(xhr, status, error) {
+                    modalEvent.danger("조회 오류", "오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                }/*,
+                beforeSend:function(){
+                    // 로딩열기
+                    fn_startLoadingView();
+                },
+                complete:function(){
+                    // 로딩닫기
+                    fn_stopLoadingView();
+                }*/
+            });
+        }
+
+        /****************************************************************************
+        * 팝빌 포인트 충전 이동
+        ****************************************************************************/
+        function fn_chargePointIntro(){
+
+            let formData = new FormData();
+
+            $.ajax({
+                url: encodeURI('/adminpopbillpoint/chargePopbillPointIntro.do'),
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                type: 'POST',
+                async: true,
+                success: function(data){
+                    if(data.msgCode=='0'){
+
+                        let status = "width:500, height:550"
+
+                        window.open(data.url, "", status);
+
+                    }else{
+                        $("#modal_danger .title").text("조회 오류");
+                        $("#modal_danger .text").text(data.msgDesc);
+                        $("#modal_danger").modal({keyboard:false, backdrop:'static'});
+                    }
+                },
+                error : function(xhr, status, error) {
+                    $("#modal_danger .title").text("조회 오류");
+                    $("#modal_danger .text").text('조회 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.');
+                    $("#modal_danger").modal({keyboard:false, backdrop:'static'});
+                }
+            });
+        }
+
+        /****************************************************************************
+        * 개발가이드 이동
+        ****************************************************************************/
+        function fn_developmentGuideIntro(){
+
+            window.open("https://ntlps.notion.site/ad49e95b926b4890835d6a9eb9560c3e");
+        }
+
+        /****************************************************************************
+        * 상단 메뉴 화면이동
+        ****************************************************************************/
+        function fn_menuAction(menuCode, menuName, actionUrl) {
+
+            let addCheck = true;
+            for (let i = 0; i < openTabArr.length; i++) {
+                if(openTabArr[i].menuCode == menuCode){
+                    addCheck = false;
+                }
+            }
+
+            if(openTabArr.length >= 10 && addCheck == true){
+                modalEvent.warning("탭", "최대 10개까지 열 수 있습니다.");
+                return;
+            }else{
+                $(".tabCommon").removeClass("active");
+                $(".tabContent").hide();
+            }
+
+            if(addCheck){
+
+                let object = new Object();
+                object.menuCode  		= menuCode;
+                object.menuName  		= menuName;
+                object.actionUrl 		= actionUrl;
+                openTabArr.push(object);
+
+                let tabHtml = '';
+
+                tabHtml += '<div role="tab" aria-disabled="false" aria-selected="true" class="tab tabCommon" id="tabBtn_'+menuCode+'" onclick="fn_tabOnOff(\''+menuCode+'\')">';
+                tabHtml += '	<div class="tabPadding">';
+                tabHtml += 			menuName;
+                tabHtml += '		<span id="deleteTab_'+menuCode+'" onclick="fn_deleteTab(this.id);" tabindex="-1" role="img" aria-label="close" class="closeIcon">';
+                tabHtml += '			<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 30 30">';
+                tabHtml += '				<g id="그룹_4" data-name="그룹 4" transform="translate(148 -589)">';
+                tabHtml += '					<rect id="사각형_3" data-name="사각형 3" width="30" height="30" transform="translate(-148 589)" fill="none"/>';
+                tabHtml += '					<path id="ic_clear_24px" d="M19,6.41,17.59,5,12,10.59,6.41,5,5,6.41,10.59,12,5,17.59,6.41,19,12,13.41,17.59,19,19,17.59,13.41,12Z" transform="translate(-145 592)" />';
+                tabHtml += '				</g>';
+                tabHtml += '			</svg>';
+                tabHtml += '		</span>';
+                tabHtml += '	</div>';
+                tabHtml += '</div>';
+
+                $("#tabGroupBox").append(tabHtml);
+                $("#tabContainer").append("<div id='tab"+menuCode+"' class='tabContent'><div id='right"+menuCode+"' name='right"+menuCode+"' frameborder='0' style='width:100%; height:98%; border:0; padding:0; margin:0;'></div></div>");
+
+                let tabBoxWidth = $(".btnTabGroup").outerWidth(true);
+                let openTabWith = 0;
+
+                $("#tabGroupBox").children("button").each(function(){
+                    openTabWith += $(this).outerWidth();
+                })
+
+                openTabWith += 40;
+
+                if(openTabWith > tabBoxWidth){
+                    $("#tabGroupBox").css("width", openTabWith);
+                }else{
+                    $("#tabGroupBox").css("width", "unset");
+                }
+            }else{
+                currentPageId = "#right" + menuCode;
+
+                $(".tabCommon").removeClass("active");
+                $("#tabBtn_"+menuCode).addClass("active");
+                $("#tab"+menuCode).show();
+                return;
+            }
+
+            // ajax 호출
+            $.ajax({
+                url:encodeURI(actionUrl),
+                method: "POST",
+                success:function(result) {
+                    // currentPageId = "#right" + menuCode;
+                    // $("#right" + menuCode).append(result);
+                    // $(currentPageId + " .listNav").css("color", textColor);
+                    // $(currentPageId + " .listNav").css("backgroundColor", backgroundColor);
+
+                    currentPageId = "#right" + menuCode;
+                    $("#right" + menuCode).append(result);
+
+                    $(".tabCommon").removeClass("active");
+                    $("#tabBtn_"+menuCode).addClass("active");
+                    $("#tab"+menuCode).show();
+
+                    // fn_sessionRefresh();
+                },
+                error : function(xhr, status, error) {
+                    modalEvent.danger("탭 오류", "오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                }
+            });
+            // currentPageId = "#right" + menuCode;
+            //
+            // $(".tabCommon").removeClass("active");
+            // $("#tabBtn_"+menuCode).addClass("active");
+            // $("#tab"+menuCode).show();
+        }
+
+        /****************************************************************************
+        * 상단 메뉴 화면이동 (상세)
+        ****************************************************************************/
+        function fn_menuAction2(menuCode, menuName, actionUrl, param) {
+
+            let addCheck = true;
+            for (let i = 0; i < openTabArr.length; i++) {
+                if(openTabArr[i].menuCode == menuCode){
+                    if(openTabArr[i].param == param){
+                        addCheck = false;
+                    }
+                }
+            }
+
+            if(openTabArr.length >= 10 && addCheck == true){
+                modalEvent.warning("탭", "최대 10개까지 열 수 있습니다.");
+                return;
+            }else{
+                $(".tabCommon").removeClass("active");
+                $(".tabContent").hide();
+            }
+
+            if(addCheck){
+
+                if(param){
+                    actionUrl = actionUrl + param;
+                }
+
+                let object = new Object();
+                object.menuCode  		= menuCode;
+                object.menuName  		= menuName;
+                object.actionUrl 		= actionUrl;
+                object.param			= param;
+                openTabArr.push(object);
+
+                let tabHtml = '';
+
+                tabHtml += '<div role="tab" aria-disabled="false" aria-selected="true" class="tab tabCommon" id="tabBtn_'+menuCode+'" onclick="fn_tabOnOff(\''+menuCode+'\')">';
+                tabHtml += '	<div class="tabPadding">';
+                tabHtml += 			menuName;
+                tabHtml += '		<span id="deleteTab_'+menuCode+'" onclick="fn_deleteTab(this.id);" tabindex="-1" role="img" aria-label="close" class="closeIcon">';
+                tabHtml += '			<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 30 30">';
+                tabHtml += '				<g id="그룹_4" data-name="그룹 4" transform="translate(148 -589)">';
+                tabHtml += '					<rect id="사각형_3" data-name="사각형 3" width="30" height="30" transform="translate(-148 589)" fill="none"/>';
+                tabHtml += '					<path id="ic_clear_24px" d="M19,6.41,17.59,5,12,10.59,6.41,5,5,6.41,10.59,12,5,17.59,6.41,19,12,13.41,17.59,19,19,17.59,13.41,12Z" transform="translate(-145 592)" />';
+                tabHtml += '				</g>';
+                tabHtml += '			</svg>';
+                tabHtml += '		</span>';
+                tabHtml += '	</div>';
+                tabHtml += '</div>';
+
+                $("#tabGroupBox").append(tabHtml);
+                $("#tabContainer").append("<div id='tab"+menuCode+"' class='tabContent'><div id='right"+menuCode+"' name='right"+menuCode+"' frameborder='0' style='width:100%; height:98%; border:0; padding:0; margin:0;'></div></div>");
+
+                let tabBoxWidth = $(".btnTabGroup").outerWidth(true);
+                let openTabWith = 0;
+
+                $("#tabGroupBox").children("button").each(function(){
+                    openTabWith += $(this).outerWidth();
+                })
+
+                openTabWith += 40;
+
+                if(openTabWith > tabBoxWidth){
+                    $("#tabGroupBox").css("width", openTabWith);
+                }else{
+                    $("#tabGroupBox").css("width", "unset");
+                }
+
+                // ajax 호출
+                $.ajax({
+                    url:encodeURI(actionUrl),
+                    method: "POST",
+                    success:function(result) {
+                        // currentPageId = "#right" + menuCode;
+                        // $("#right" + menuCode).append(result);
+                        // $(currentPageId + " .listNav").css("color", textColor);
+                        // $(currentPageId + " .listNav").css("backgroundColor", backgroundColor);
+
+                        currentPageId = "#right" + menuCode;
+                        $("#right" + menuCode).append(result);
+
+                        $(".tabCommon").removeClass("active");
+                        $("#tabBtn_"+menuCode).addClass("active");
+                        $("#tab"+menuCode).show();
+
+                        // fn_sessionRefresh();
+                    },
+                    error : function(xhr, status, error) {
+                        modalEvent.danger("탭 오류", "오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                    }
+                });
+
+            }else{
+                currentPageId = "#right" + menuCode;
+
+                $(".tabCommon").removeClass("active");
+                $("#tabBtn_"+menuCode).addClass("active");
+                $("#tab"+menuCode).show();
+            }
+
+            // currentPageId = "#right" + menuCode;
+            //
+            // $(".tabCommon").removeClass("active");
+            // $("#tabBtn_"+menuCode).addClass("active");
+            // $("#tab"+menuCode).show();
+        }
+
+        /****************************************************************************
+        * 탭 메뉴 화면이동
+        ****************************************************************************/
+        function fn_tabOnOff(menuCode){
+            $(".tabCommon").removeClass("active");
+            $(".tabContent").hide();
+
+            $("#tabBtn_"+menuCode).addClass("active");
+            $("#tab"+menuCode).show();
+
+            currentPageId = "#right" + menuCode;
+        }
+
+        /****************************************************************************
+        * 탭 삭제
+        ****************************************************************************/
+        function fn_deleteTab(deleteId){
+            let code = deleteId.substring(10);
+
+            if(openTabArr.length > 1){
+                $("#tabBtn_"+code).remove();
+                $("#tab"+code).remove();
+
+                for(let i = 0; i<openTabArr.length; i++){
+                    if(openTabArr[i].menuCode == code){
+                        openTabArr.splice(i,1);
+                        let lastIndex = openTabArr.length-1;
+
+                        fn_tabOnOff(openTabArr[lastIndex].menuCode);
+
+                        let tabBoxWidth = $(".btnTabGroup").outerWidth(true);
+                        let openTabWith = 0;
+
+                        $("#tabGroupBox").children("button").each(function(){
+                            openTabWith += $(this).outerWidth();
+                        })
+
+                        openTabWith += 40;
+
+                        if(openTabWith > tabBoxWidth){
+                            $("#tabGroupBox").css("width", openTabWith);
+                        }else{
+                            $("#tabGroupBox").css("width", "unset");
+                        }
+
+                        event.stopPropagation();
+                        return;
+                    }
+                }
+            }else{
+                modalEvent.warning("","탭 1개는 삭제가 불가능합니다.");
+                event.stopPropagation();
+            }
+        }
+
+        /****************************************************************************
+        * 탭 삭제 (등록 후 상세 이동)
+        ****************************************************************************/
+        function fn_deleteTab2(deleteId){
+            let code = deleteId.substring(6);
+
+            if(openTabArr.length > 1){
+                $("#tabBtn_"+code).remove();
+                $("#tab"+code).remove();
+
+                for(let i = 0; i<openTabArr.length; i++){
+                    if(openTabArr[i].menuCode == code){
+                        openTabArr.splice(i,1);
+                        let lastIndex = openTabArr.length-1;
+
+                        fn_tabOnOff(openTabArr[lastIndex].menuCode);
+
+                        let tabBoxWidth = $(".btnTabGroup").outerWidth(true);
+                        let openTabWith = 0;
+
+                        $("#tabGroupBox").children("button").each(function(){
+                            openTabWith += $(this).outerWidth();
+                        })
+
+                        openTabWith += 40;
+
+                        if(openTabWith > tabBoxWidth){
+                            $("#tabGroupBox").css("width", openTabWith);
+                        }else{
+                            $("#tabGroupBox").css("width", "unset");
+                        }
+
+                        event.stopPropagation();
+                        return;
+                    }
+                }
+            // }else{
+            // 	modalEvent.warning("","탭 1개는 삭제가 불가능합니다.");
+            // 	event.stopPropagation();
+            }
+        }
+
+    /****************************************************************************
+    * 학원 로고 조회
+    ****************************************************************************/
+    function fn_selectCompanyLogo(){
+        let imgHtml = '';
+        let formData = new FormData();
+
+        $.ajax({
+            url: encodeURI('/admincompany/selectCompanyLogo.do'),
+            data: formData,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            type: 'POST',
+            async: true,
+            success: function(data){
+                if(data.msgCode=='0'){
+                    if(data.rows.length>0){
+                    	if(data.rows[0].fileUrl != null || data.rows[0].fileUrl != 'null' || data.rows[0].fileUrl != '' || data.rows[0].fileUrl != "" || data.rows[0].fileUrl != undefined){
+							imgHtml += '<img id="logo" src="'+data.rows[0].fileUrl+'" style="width: 150px; height: 30px;">';
+                    	}else{
+							imgHtml += '<img id="logo" src="/image/web/logo.svg" style="width: 150px; height: 30px;">';
+                    	}
+
+                    }else{
+						imgHtml += '<img id="logo" src="/image/web/logo.svg" style="width: 150px; height: 30px;">';
+                    }
+
+                    $('.imgBox').html(imgHtml);
+                }else{
+                    modalEvent.danger("조회 오류", data.msgDesc);
+                }
+            },
+            error : function(xhr, status, error) {
+                modalEvent.danger("조회 오류", "조회 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+            },
+            beforeSend:function(){
+                // 로딩열기
+                $(".loading-image-layer").show();
+            },
+            complete:function(){
+                // 로딩닫기
+                $(".loading-image-layer").hide();
+            }
+        });
+    }
+	</script>
+</th:block>
+</html>

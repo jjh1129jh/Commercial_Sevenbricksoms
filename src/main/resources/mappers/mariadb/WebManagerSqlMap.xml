@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebManager">
+
+	<!--선생님 정보 조회-->
+	<select id="selectManager" parameterType="hashmap" resultType="hashmap">
+		SELECT SM.SB_MANAGER_ID                     AS "sbManagerId"
+		      ,SM.NAME                              AS "name"
+		      ,SM.ORG_NAME                          AS "orgName"
+		      ,'M'                                  AS "type"
+		      ,DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i') AS "writeDate"
+		      ,IFNULL(SM.PHONE_NUMBER, '')          AS "phoneNumber"
+		      ,SM.LOGIN_ID                          AS "loginId"
+		  FROM SB_MANAGER AS SM
+		 WHERE SM.USE_YN = 'Y'
+		   AND SM.SB_MANAGER_ID = #{sbManagerId}
+		 LIMIT 0, 1
+	</select>
+
+</mapper>

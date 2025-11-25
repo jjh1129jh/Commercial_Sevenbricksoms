@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lagn="ko"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<th:block th:replace="/web/include/head :: layout_head"></th:block>
+
+<body>
+</body>
+<script>
+let couponNumber = "[[${param.couponNumber}]]";
+$(function(){
+    sessionStorage.setItem("token", null);
+    if(couponNumber){
+        fn_leftFormAction("/weblogin/loginIntro.do?couponNumber="+couponNumber);
+    }else{
+        let text = "로그아웃되었습니다.";
+        modalEvent.warning("", text, function(){
+            location.href = "/";
+        });
+    }
+
+});
+</script>
+</html>

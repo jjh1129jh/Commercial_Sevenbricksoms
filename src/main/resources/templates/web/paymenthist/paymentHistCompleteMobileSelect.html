@@ -1,0 +1,147 @@
+<!DOCTYPE html> 
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	  layout:decorate="~{/web/layout/emptyLayout}">
+<head>
+	<meta charset="utf-8" />
+
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="keyword" content="HTML, meta, tag, element, reference">
+	<meta name="description" content="HTML meta tag page">
+	<meta name="author" content="리얼스터디">
+	<meta name="description" content={props.description} data-react-helmet="true" />
+
+	<meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+	<meta http-equiv="Cache-Control" content="No-Cache" />
+	<meta http-equiv="pragma" content="No-cache" />
+	<meta http-equiv="expires" content="0" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+	<!-- sns미리보기 -->
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://samhago.com/">
+	<meta property="og:image" content="">
+	<meta property="og:title" content="쌤하고">
+	<meta property="og:description" content="스스로 공부하는 아아를 만드는 최고의 서비스!">
+
+	<!-- 사이트등록및소유확인 -->
+	<meta name="naver-site-verification" content="" />
+
+	<title>쌤하고</title>
+
+	<!-- 파비콘 -->
+	<link rel="shortcut icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+	<link rel="icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+
+	<!-- 베이스css -->
+	<link rel="stylesheet" href="/bootstrap/bootstrap-3.4.1-dist/css/bootstrap.min.css">
+
+	<!-- 적용css -->
+	<link rel="stylesheet" href="/css/web/common.css?v1.2">
+	<link rel="stylesheet" href="/css/web/modal.css?v2.0">
+	<link rel="stylesheet" href="/css/web/jquery-ui.css">
+	<link rel="stylesheet" href="/css/web/loadingAnimations2.css">
+
+	<!-- 베이스script -->
+	<script src="/js/web/jquery.min.js"></script>
+	<script src="/bootstrap/bootstrap-3.4.1-dist/js/bootstrap.min.js"></script>
+
+	<!-- 적용script -->
+	<script src="/js/web/jquery-ui.js"></script>
+	<script src="/js/web/common.js"></script>
+
+	<th:block th:replace="/web/include/modal :: layout_modal"></th:block>
+	<div class="loading-image-layer" style="z-index:2000;background:#000;opacity:.2;position:fixed;width:100%;height:100%;display:none;">
+		<ul>
+			<li></li>
+			<li></li>
+			<li></li>
+			<li></li>
+			<li></li>
+		</ul>
+	</div>
+</head>
+
+<body>
+<script>
+let imp_uid       = "[[${param.imp_uid}]]";
+let merchant_uid  = "[[${param.merchant_uid}]]";
+let error_code    = "[[${param.error_code}]]";
+let error_msg     = "[[${param.error_msg}]]";
+
+let modalArr = new Array();
+let modalBackYn = 'Y';
+
+window.addEventListener('hashchange', modalCloseEvent, false);
+
+</script>
+
+<script>
+$(function(){
+
+	fn_selectPaymentHistCompleteMobile();
+});
+
+/****************************************************************************
+* 결제 등록
+****************************************************************************/
+function fn_selectPaymentHistCompleteMobile(){
+
+	let formData = new FormData();
+	formData.append("imp_uid", imp_uid);
+	formData.append("merchant_uid", merchant_uid);
+	formData.append("error_code", error_code);
+	formData.append("error_msg", error_msg);
+
+	$.ajax({
+		url: encodeURI('/webpaymenthist/selectPaymentHistCompleteMobile.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		success: function(data){
+			if(data.msgCode=='0'){
+				let token = sessionStorage.getItem("token");
+				let pagingParam = "?token="+token;
+
+				if("Y" == data.paymentYn){
+					modalEvent.success("", data.msgDesc, function(){
+						// 학습 페이지로 이동
+						location.href = fn_url()+"/weblogin/userLoginIntro.do"+pagingParam;
+					});
+				}else{
+					modalEvent.success("", data.msgDesc, function(){
+						// 결제 페이지로 이동
+						pagingParam += "&couponNumber="+data.couponNumber;
+						location.href = fn_url()+"/webpaymenthist/insertPaymentHistCouponIntro.do"+pagingParam;
+					});
+				}
+
+			}else if(data.msgCode=='-2'){
+				modalEvent.danger("로그인 오류", data.msgDesc, function(){
+					fn_leftFormAction(data.returnUrl);
+				});
+			}else{
+				modalEvent.danger("결제 오류", data.msgDesc);
+			}
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("결제 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+
+</script>
+</body>
+</html>

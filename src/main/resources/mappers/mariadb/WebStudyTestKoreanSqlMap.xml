@@ -1,0 +1,629 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebStudyTestKorean">
+	
+	<!-- 국어 테스트 결과 리스트 조회 -->
+	<select id="selectListStudyTestKorean" parameterType="hashmap" resultType="hashmap">
+		SELECT STK.SB_STUDY_TEST_KOREAN_ID                               AS "sbStudyTestKoreanId"
+		      ,STK.LEVEL_CI_NAME                                         AS "levelCIName"
+		      ,STK.CHAPTER                                               AS "chapter"
+		      ,STK.CHAPTER_ORIGIN                                        AS "chapterOrign"
+		      ,DATE_FORMAT(STK.STUDY_DATE, '%Y-%m-%d %H:%i:%s')          AS "studyDate"
+		      ,STK.TOTAL_TEST_COUNT                                      AS "totalTestCount"
+		      ,STK.ANSWER_TEST_COUNT                                     AS "answerTestCount"
+ 		      ,TIME_FORMAT(SEC_TO_TIME(STK.TOTAL_TEST_TIME), '%H:%i:%s') AS "totalTestTime"
+		      ,STK.FIRST_ANSWER_TEST_COUNT                               AS "firstAnswerTestCount"
+		      ,STK.FIRST_TEST_SCORE                                      AS "firstTestScore"
+		      ,STK.REVIEW_TEST_SCORE                                     AS "reviewTestScore"
+		      ,DATE_FORMAT(STK.REVIEW_DATE, '%Y-%m-%d')                  AS "reviewDate"
+		      ,STK.REVIEW_COUNT                                          AS "reviewCount"
+		      ,STK.BRICK                                                 AS "brick"
+		      ,CASE
+		       WHEN STK.TEST_TYPE = '1'
+		       THEN '최초학습'
+		       WHEN STK.TEST_TYPE = '2'
+		       THEN '복습'
+		       WHEN STK.TEST_TYPE = '3'
+		       THEN '진단평가'
+		       ELSE ''
+		       END                                                       AS "testType"
+		      ,STK.TEST_KIND                                             AS "testKind"
+		  FROM SB_STUDY_TEST_KOREAN AS STK
+		 WHERE STK.USE_YN  = 'Y'
+		   AND STK.SB_USER_ID = #{sbUserId}
+		   AND DATE_FORMAT(STK.STUDY_DATE, '%Y-%m') = #{searchMonth}
+	  ORDER BY STK.STUDY_DATE DESC
+	</select>
+
+	<!-- 국어 테스트 결과 리스트 조회 (주간 학습 보고서) -->
+	<select id="selectListStudyTestKoreanTestReportWeek" parameterType="hashmap" resultType="hashmap">
+		SELECT DATE_FORMAT(SSTK.STUDY_DATE, '%c월%e일')                                     AS "studyDate"
+			  ,DAYOFWEEK(SSTK.STUDY_DATE)                                                  AS "dayOfWeek"
+			  ,SSTK.CHAPTER_ORIGIN                                                         AS "chapterOrigin"
+			  ,SSTK.CHAPTER                                                                AS "chapter"
+			  ,SSTK.TOTAL_TEST_COUNT                                                       AS "totalTestCount"
+			  ,SSTK.FIRST_ANSWER_TEST_COUNT                                                AS "firstAnswerTestCount"
+			  ,MAX(SSTK.ANSWER_TEST_COUNT)                                                 AS "answerTestCountMax"
+			  ,(SELECT COUNT(*)
+				  FROM SB_STUDY_TEST_KOREAN AS SSTK3
+				 WHERE SSTK3.USE_YN = 'Y'
+				   AND SSTK3.LEVEL_CI_CODE = #{levelCICode}
+				   AND SSTK3.TEST_TYPE = '2'
+				   AND SSTK3.CHAPTER_ORIGIN = SSTK.CHAPTER_ORIGIN
+				   AND DATE_FORMAT(SSTK3.STUDY_DATE, '%Y-%m-%d') = SSTK.STUDY_DATE)        AS "reviewCount"
+			  ,MAX(SSTK.BRICK)                                                             AS "brickMax"
+		  FROM (
+				SELECT DATE_FORMAT(SSTK.STUDY_DATE, '%Y-%m-%d') AS STUDY_DATE
+					  ,SSTK.CHAPTER_ORIGIN                      AS CHAPTER_ORIGIN
+					  ,SSTK.SB_USER_ID                          AS SB_USER_ID
+					  ,SSTK.FIRST_ANSWER_TEST_COUNT             AS FIRST_ANSWER_TEST_COUNT
+					  ,SSTK.ANSWER_TEST_COUNT                   AS ANSWER_TEST_COUNT
+					  ,SSTK.BRICK                               AS BRICK
+					  ,SSTK.SB_STUDY_TEST_KOREAN_ID            AS SB_STUDY_TEST_KOREAN_ID
+					  ,SSTK.CHAPTER                             AS CHAPTER
+					  ,SSTK.TOTAL_TEST_COUNT                    AS TOTAL_TEST_COUNT
+				  FROM SB_STUDY_TEST_KOREAN AS SSTK
+			INNER JOIN (
+						SELECT SSTK2.STUDY_DATE
+							  ,SSTK2.CHAPTER_ORIGIN
+							  ,SSTK2.SB_USER_ID
+							  ,SSTK2.FIRST_ANSWER_TEST_COUNT
+						  FROM (
+								SELECT DATE_FORMAT(SSTK2.STUDY_DATE, '%Y-%m-%d') AS STUDY_DATE
+									  ,SSTK2.CHAPTER_ORIGIN                      AS CHAPTER_ORIGIN
+									  ,SSTK2.SB_USER_ID                          AS SB_USER_ID
+									  ,SSTK2.FIRST_ANSWER_TEST_COUNT             AS FIRST_ANSWER_TEST_COUNT
+								  FROM SB_STUDY_TEST_KOREAN AS SSTK2
+								 WHERE SSTK2.USE_YN = 'Y'
+								   AND SSTK2.SB_USER_ID = #{sbUserId}
+								   AND SSTK2.LEVEL_CI_CODE = #{levelCICode}
+								   AND SSTK2.TEST_KIND = '1'
+								   AND SSTK2.STUDY_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+								   AND SSTK2.STUDY_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+						  ) AS SSTK2
+					  GROUP BY SSTK2.STUDY_DATE
+							  ,SSTK2.CHAPTER_ORIGIN
+							  ,SSTK2.SB_USER_ID
+							  ,SSTK2.FIRST_ANSWER_TEST_COUNT
+			) AS SSTK2
+					ON SSTK.STUDY_DATE &gt;= DATE_FORMAT(SSTK2.STUDY_DATE, '%Y-%m-%d 00:00:00')
+				   AND SSTK.STUDY_DATE &lt;= DATE_FORMAT(SSTK2.STUDY_DATE, '%Y-%m-%d 23:59:59')
+				   AND SSTK.CHAPTER_ORIGIN = SSTK2.CHAPTER_ORIGIN
+				   AND SSTK.SB_USER_ID = SSTK2.SB_USER_ID
+				   AND SSTK.FIRST_ANSWER_TEST_COUNT = SSTK2.FIRST_ANSWER_TEST_COUNT
+				   AND SSTK.USE_YN = 'Y'
+		  ) AS SSTK
+		GROUP BY SSTK.STUDY_DATE
+				,SSTK.CHAPTER_ORIGIN
+				,SSTK.CHAPTER
+				,SSTK.TOTAL_TEST_COUNT
+				,FIRST_ANSWER_TEST_COUNT
+		ORDER BY SSTK.STUDY_DATE ASC
+				,SSTK.CHAPTER_ORIGIN*1 ASC
+	</select>
+
+	<!-- 국어 테스트 결과 리스트 조회 (월간 학습 보고서) -->
+	<select id="selectListStudyTestKoreanTestReportMonth" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTK.CONTENT_CODE  AS "contentCode"
+			  ,SSTK.CONTENT_NAME  AS "contentName"
+			  ,SSTK.TOTAL_COUNT   AS "totalCount"
+			  ,SSTK.ANSWER_COUNT  AS "answerCount"
+		  FROM (
+				SELECT SCI.CODE                                     AS CONTENT_CODE
+					  ,SCI.NAME                                     AS CONTENT_NAME
+					  ,IFNULL(SSTK.TOTAL_COUNT, 0)                  AS TOTAL_COUNT
+					  ,IFNULL(SSTK.ANSWER_COUNT, 0)                 AS ANSWER_COUNT
+					  ,SCI.REMARK2
+					  ,SCI.REMARK3
+				  FROM SB_CATEGORY_ITEM AS SCI
+			 LEFT JOIN (
+							SELECT SSTK.CONTENT_CODE                                     AS CONTENT_CODE
+								  ,SSTK.CONTENT_NAME                                     AS CONTENT_NAME
+								  ,COUNT(*)                                              AS TOTAL_COUNT
+								  ,COUNT(CASE WHEN SSTK.USER_ANSWER_YN = 'Y' THEN 1 END) AS ANSWER_COUNT
+							  FROM SB_STUDY_TEST_KOREAN_DETAIL AS SSTK
+							 WHERE SSTK.USE_YN = 'Y'
+							   AND SSTK.SB_USER_ID = #{sbUserId}
+							   AND SSTK.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+							   AND SSTK.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+							   AND SSTK.LEVEL_CI_CODE = #{levelCICode}
+							   AND SSTK.SB_STUDY_TEST_KOREAN_ID IN (
+																	SELECT SSTK2.SB_STUDY_TEST_KOREAN_ID
+																	  FROM SB_STUDY_TEST_KOREAN AS SSTK2
+																	 WHERE SSTK2.USE_YN = 'Y'
+																	   AND SSTK2.SB_USER_ID = #{sbUserId}
+																	   AND SSTK2.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+																	   AND SSTK2.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+																	   AND SSTK2.LEVEL_CI_CODE = #{levelCICode}
+																	   AND SSTK2.TEST_KIND = #{testKind}
+								 )
+							GROUP BY SSTK.CONTENT_CODE
+									,SSTK.CONTENT_NAME
+			 ) AS SSTK
+					ON SCI.CODE = SSTK.CONTENT_CODE
+				   AND SCI.NAME = SSTK.CONTENT_NAME
+		  ) AS SSTK
+		 WHERE SSTK.REMARK3 = 'KO_CONTENT'
+		   AND SSTK.REMARK2 LIKE CONCAT('%', #{testKind}, '%')
+	</select>
+
+	<!-- 국어 테스트 결과 레벨 그룹 리스트 조회 (월간 학습 보고서) -->
+	<select id="selectListStudyTestKoreanTestReportMonthLevelGroup" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTK.LEVEL_CI_CODE   AS "levelCICode"
+		      ,SSTK.LEVEL_CI_NAME   AS "levelCIName"
+		  FROM SB_STUDY_TEST_KOREAN AS SSTK
+		 WHERE SSTK.USE_YN = 'Y'
+		   AND SSTK.SB_USER_ID = #{sbUserId}
+		   AND SSTK.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+		   AND SSTK.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+		   AND SSTK.TEST_KIND IN ('1', '2')
+	  GROUP BY SSTK.LEVEL_CI_CODE
+		      ,SSTK.LEVEL_CI_NAME
+	</select>
+
+	<!-- 국어 테스트 결과 어제 학습 회차 갯수 조회 (배치) -->
+	<select id="selectListStudyTestKoreanCountStudyMonthBatch" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*) AS "count"
+		  FROM (
+				SELECT SSTK.CHAPTER_ORIGIN
+				      ,SSTK.LEVEL_CI_CODE
+				  FROM SB_STUDY_TEST_KOREAN AS SSTK
+				 WHERE SSTK.USE_YN = 'Y'
+				   AND SSTK.SB_USER_ID = #{sbUserId}
+<!--				   AND SSTK.LEVEL_CI_CODE = #{levelCICode}-->
+				   AND SSTK.STUDY_DATE &gt;= DATE_FORMAT(#{studyDate}, '%Y-%m-%d 00:00:00')
+				   AND SSTK.STUDY_DATE &lt;= DATE_FORMAT(#{studyDate}, '%Y-%m-%d 23:59:59')
+				   AND SSTK.TEST_KIND != '5'
+				   AND SSTK.TEST_TYPE != '3'
+			  GROUP BY SSTK.CHAPTER_ORIGIN, SSTK.LEVEL_CI_CODE
+		  ) AS SSTK
+	</select>
+
+	<!-- 월간 학습 보고서 평균 정답률, 상위 조회 (배치) -->
+	<select id="selectStudyTestKoreanAverageScoreBatch" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTK.RATE             AS "koreanAverageScore"
+			  ,CASE
+			   WHEN SSTK.RATE &gt;= 95
+			   THEN '5'
+			   WHEN SSTK.RATE &gt;= 90
+			   THEN '10'
+			   WHEN SSTK.RATE &gt;= 85
+			   THEN '15'
+			   WHEN SSTK.RATE &gt;= 80
+			   THEN '20'
+			   WHEN SSTK.RATE &gt;= 75
+			   THEN '25'
+			   WHEN SSTK.RATE &gt;= 70
+			   THEN '30'
+			   WHEN SSTK.RATE &gt;= 65
+			   THEN '35'
+			   WHEN SSTK.RATE &gt;= 60
+			   THEN '40'
+			   WHEN SSTK.RATE &gt;= 55
+			   THEN '45'
+			   WHEN SSTK.RATE &gt;= 50
+			   THEN '50'
+			   WHEN SSTK.RATE &gt;= 45
+			   THEN '55'
+			   WHEN SSTK.RATE &gt;= 40
+			   THEN '60'
+			   WHEN SSTK.RATE &gt;= 35
+			   THEN '65'
+			   WHEN SSTK.RATE &gt;= 30
+			   THEN '70'
+			   WHEN SSTK.RATE &gt;= 25
+			   THEN '75'
+			   WHEN SSTK.RATE &gt;= 20
+			   THEN '80'
+			   WHEN SSTK.RATE &gt;= 15
+			   THEN '85'
+			   WHEN SSTK.RATE &gt;= 10
+			   THEN '90'
+			   WHEN SSTK.RATE &gt;= 5
+			   THEN '95'
+			   ELSE '100'
+			   END                   AS "koreanTopPercent"
+		  FROM (
+				SELECT IFNULL(ROUND(SSTK.ANSWER_COUNT / SSTK.TOTAL_COUNT * 100), 0) AS RATE
+				  FROM (
+						SELECT COUNT(*) AS TOTAL_COUNT
+							  ,COUNT(CASE WHEN SSTK.USER_ANSWER_YN = 'Y' THEN 1 END) AS ANSWER_COUNT
+						  FROM SB_STUDY_TEST_KOREAN_DETAIL AS SSTK
+						 WHERE SSTK.USE_YN = 'Y'
+						   AND SSTK.SB_USER_ID = #{sbUserId}
+						   AND SSTK.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+						   AND SSTK.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+						   AND SSTK.SB_STUDY_TEST_KOREAN_ID IN (
+																SELECT SSTK2.SB_STUDY_TEST_KOREAN_ID
+																  FROM SB_STUDY_TEST_KOREAN AS SSTK2
+																 WHERE SSTK2.USE_YN = 'Y'
+																   AND SSTK2.SB_USER_ID = #{sbUserId}
+																   AND SSTK2.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+																   AND SSTK2.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+																   AND SSTK2.TEST_KIND IN ('1', '2')
+							 )
+				  ) AS SSTK
+		  ) AS SSTK
+	</select>
+
+	<!-- 국어 테스트 결과 상세 조회 -->
+	<select id="selectStudyTestKorean" parameterType="hashmap" resultType="hashmap">
+		SELECT STK.SB_STUDY_TEST_KOREAN_ID                               AS "sbStudyTestKoreanId"
+		      ,STK.LEVEL_CI_NAME                                         AS "levelCIName"
+		      ,STK.CHAPTER                                               AS "chapter"
+		      ,STK.CHAPTER_ORIGIN                                        AS "chapterOrign"
+		      ,DATE_FORMAT(STK.STUDY_DATE, '%Y-%m-%d')                   AS "studyDate"
+		      ,STK.TOTAL_TEST_COUNT                                      AS "totalTestCount"
+		      ,STK.ANSWER_TEST_COUNT                                     AS "answerTestCount"
+ 		      ,TIME_FORMAT(SEC_TO_TIME(STK.TOTAL_TEST_TIME), '%H:%i:%s') AS "totalTestTime"
+		      ,STK.FIRST_ANSWER_TEST_COUNT                               AS "firstAnswerTestCount"
+		      ,STK.FIRST_TEST_SCORE                                      AS "firstTestScore"
+		      ,STK.REVIEW_TEST_SCORE                                     AS "reviewTestScore"
+		      ,DATE_FORMAT(STK.REVIEW_DATE, '%Y-%m-%d')                  AS "reviewDate"
+		      ,STK.REVIEW_COUNT                                          AS "reviewCount"
+		      ,STK.BRICK                                                 AS "brick"
+		      ,CASE
+		       WHEN STK.TEST_TYPE = '1'
+		       THEN '최초학습'
+		       WHEN STK.TEST_TYPE = '2'
+		       THEN '복습'
+		       WHEN STK.TEST_TYPE = '3'
+		       THEN '진단평가'
+		       ELSE ''
+		       END                                                       AS "testType"
+		  FROM SB_STUDY_TEST_KOREAN AS STK
+		 WHERE STK.USE_YN  = 'Y'
+		   AND STK.SB_USER_ID = #{sbUserId}
+		   AND STK.SB_STUDY_TEST_KOREAN_ID = #{sbStudyTestKoreanId}
+		 LIMIT 0, 1
+	</select>
+
+	<!-- 국어 학습 가능 체크 -->
+	<select id="selectStudyTestKoreanCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*)             AS "checkCount"
+		  FROM SB_STUDY_TEST_KOREAN AS STK
+		 WHERE STK.USE_YN      = 'Y'
+		   AND STK.SB_USER_ID  = #{sbUserId}
+		   AND STK.TEST_TYPE   = '1'
+		   AND STK.TEST_END_YN = 'Y'
+		   AND DATE_FORMAT(STK.STUDY_DATE, '%Y-%m-%d') = DATE_FORMAT(NOW(), '%Y-%m-%d')
+		   AND STK.SB_USER_ID NOT IN ('U169327411345300000000009', 'U169337386319900000000013') <!-- 테스트 아이디는 체크하지 않음 -->
+	</select>
+
+	<!-- 최초학습 결과 조회 -->
+	<select id="selectFirstStudyTestKorean" parameterType="hashmap" resultType="hashmap">
+		SELECT STK.SB_STUDY_TEST_KOREAN_ID         			AS "sbStudyTestKoreanId"
+			  ,STK.SB_USER_ID							AS "sbUserId"
+			  ,IFNULL(STK.TEST_KIND,'')					AS "testKind"
+			  ,CASE
+			   WHEN '1' = STK.TEST_KIND
+			   THEN '일일테스트'
+			   WHEN '2' = STK.TEST_KIND
+			   THEN '주간테스트'
+			   WHEN '3' = STK.TEST_KIND
+			   THEN '중간고사'
+			   WHEN '4' = STK.TEST_KIND
+			   THEN '기말고사'
+			   END										AS "testKindNmae"
+			  ,IFNULL(STK.TEST_TYPE,'')					AS "testType"
+			  ,IFNULL(STK.LEVEL_CI_CODE,'')				AS "levelCICode"
+			  ,IFNULL(STK.LEVEL_CI_NAME,'')				AS "levelCIName"
+			  ,IFNULL(STK.CHAPTER,'')					AS "chapter"
+			  ,IFNULL(STK.CHAPTER_ORIGIN,'')			AS "chapterOrigin"
+			  ,IFNULL(STK.TOTAL_TEST_COUNT,'0')			AS "totalTestCount"
+			  ,IFNULL(STK.ANSWER_TEST_COUNT,'0')		AS "answerTestCount"
+			  ,IFNULL(STK.FIRST_ANSWER_TEST_COUNT,'0')  AS "firstAnswerTestCount"
+			  ,IFNULL(STK.FIRST_TEST_SCORE,'0')			AS "firstTestScore"
+			  ,IFNULL(STK.FIRST_BRICK,'')				AS "firstBrick"
+			  ,IFNULL(STK.REVIEW_TEST_SCORE,'')			AS "reviewTestScore"
+			  ,IFNULL(STK.REVIEW_COUNT,'0')				AS "reviewCount"
+			  ,IFNULL(STK.TEST_END_YN,'')				AS "testEndYn"
+			  ,IFNULL(STK.BRICK,'')						AS "brick"
+			  ,DATE_FORMAT(STK.STUDY_DATE, '%Y-%m-%d')  AS "studyDate"
+			  ,DATE_FORMAT(STK.REVIEW_DATE, '%Y-%m-%d') AS "reviewDate"
+		  FROM SB_STUDY_TEST_KOREAN AS STK
+		 WHERE STK.USE_YN  = 'Y'
+		   AND STK.SB_USER_ID = #{sbUserId}
+		   AND STK.LEVEL_CI_CODE = #{levelCICode}
+		   AND STK.CHAPTER_ORIGIN = #{chapterOrigin}
+		   AND STK.TEST_TYPE = '1'
+		 LIMIT 0, 1
+	</select>
+
+	<!-- 해당 학습 복습 횟수 조회 -->
+	<select id="selectReviewStudyTestKoreanCount" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*)				AS "totalCount"
+		  FROM SB_STUDY_TEST_KOREAN AS STK
+		 WHERE STK.USE_YN  = 'Y'
+		   AND STK.SB_USER_ID = #{sbUserId}
+		   AND STK.LEVEL_CI_CODE = #{levelCICode}
+		   AND STK.CHAPTER_ORIGIN = #{chapterOrigin}
+		   AND STK.TEST_TYPE = '2'
+	</select>
+
+	<!-- 학습 레벨 갯수 조회 (한 달에 한 번 바꾸기 위한 조회) -->
+	<select id="selectKoreanLevelCount" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTK.LEVEL_CI_CODE
+		  FROM SB_STUDY_TEST_KOREAN AS SSTK
+		 WHERE SSTK.USE_YN = 'Y'
+		   AND SSTK.SB_USER_ID = #{sbUserId}
+		   AND SSTK.WRITE_DATE &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+		   AND SSTK.WRITE_DATE &lt;= DATE_FORMAT(LAST_DAY(NOW()), '%Y-%m-%d 23:59:59')
+	  GROUP BY SSTK.LEVEL_CI_CODE
+	</select>
+
+	<!-- 국어 테스트 결과 마지막 챕터 조회 -->
+	<select id="selectStudyTestKoreanLastChapter" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTK.CHAPTER_ORIGIN  AS "chapterOrigin"
+		  FROM SB_STUDY_TEST_KOREAN AS SSTK
+		 WHERE SSTK.USE_YN = 'Y'
+		   AND SSTK.SB_USER_ID = #{sbUserId}
+		   AND SSTK.LEVEL_CI_CODE = #{levelCICode}
+		   AND SSTK.TEST_KIND != '5' <!-- 진단평가는 제외 -->
+	  ORDER BY SSTK.WRITE_DATE DESC
+		 LIMIT 0, 1
+	</select>
+
+	<!-- 국어 테스트 결과 학습 챕터 조회 (배치) -->
+	<select id="selectStudyTestKoreanChapterCountBatch" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*) AS "count"
+		  FROM (
+		      	SELECT SSTK.CHAPTER_ORIGIN
+				  FROM SB_STUDY_TEST_KOREAN AS SSTK
+				 WHERE SSTK.USE_YN = 'Y'
+				   AND SSTK.SB_USER_ID = #{sbUserId}
+				   AND SSTK.WRITE_DATE &gt;= DATE_FORMAT(#{startDate}, '%Y-%m-%d 00:00:00')
+				   AND SSTK.WRITE_DATE &lt;= DATE_FORMAT(#{endDate}, '%Y-%m-%d 23:59:59')
+				   AND SSTK.TEST_KIND = '1'
+			  GROUP BY SSTK.CHAPTER_ORIGIN
+		  ) AS SSTK
+	</select>
+
+	<!-- 국어 테스트 결과 조회 (진단 보고서) -->
+	<select id="selectStudyTestKoreanLevelTestReport" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTK.CONTENT_CODE                                     AS "contentCode"
+			  ,SSTK.CONTENT_NAME                                     AS "contentName"
+			  ,COUNT(*)                                              AS "totalCount"
+			  ,COUNT(CASE WHEN SSTK.USER_ANSWER_YN = 'Y' THEN 1 END) AS "answerCount"
+		  FROM SB_STUDY_TEST_KOREAN_DETAIL AS SSTK
+		 WHERE SSTK.USE_YN = 'Y'
+		   AND SSTK.SB_USER_ID = #{sbUserId}
+		   AND SSTK.SB_STUDY_TEST_KOREAN_ID = #{sbStudyTestKoreanId}
+		GROUP BY SSTK.CONTENT_CODE
+				,SSTK.CONTENT_NAME
+		ORDER BY SSTK.CONTENT_CODE ASC
+	</select>
+
+	<!-- 최초 학습 결과 등록 -->
+	<insert id="insertStudyTestKoreanFirst" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbStudyTestKoreanId},LPAD((SELECT NEXTVAL(SB_STUDY_TEST_KOREAN_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO SB_STUDY_TEST_KOREAN(
+					 SB_STUDY_TEST_KOREAN_ID
+					,SB_COMPANY_ID
+					,SB_USER_ID
+					,TEST_KIND
+					,TEST_TYPE
+					<if test="previewYn != null and previewYn != ''">
+					,PREVIEW_YN
+					</if>
+					,LEVEL_CI_CODE
+					,LEVEL_CI_NAME
+					,CHAPTER
+					,CHAPTER_ORIGIN
+					,TOTAL_TEST_COUNT
+					,ANSWER_TEST_COUNT
+					,FIRST_ANSWER_TEST_COUNT
+					,FIRST_TEST_SCORE
+					,FIRST_BRICK
+					,TEST_END_YN
+					,TOTAL_TEST_TIME
+					,BRICK
+					,STUDY_DATE
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{sbCompanyId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{testKind, jdbcType=VARCHAR}
+					,'1'
+		   			<if test="previewYn != null and previewYn != ''">
+					,#{previewYn}
+					</if>
+					,#{levelCICode, jdbcType=VARCHAR}
+					,(SELECT CI.NAME
+					    FROM SB_CATEGORY_ITEM AS CI
+					   WHERE CI.USE_YN = 'Y'
+					     AND CI.CODE = #{levelCICode}
+					   LIMIT 0,1)
+					,#{chapter, jdbcType=VARCHAR}
+					,#{chapterOrigin, jdbcType=VARCHAR}
+					,#{totalTestCount, jdbcType=VARCHAR}
+					,#{answerTestCount, jdbcType=VARCHAR}
+					,#{firstAnswerTestCount, jdbcType=VARCHAR}
+					,#{firstTestScore, jdbcType=VARCHAR}
+					,#{firstBrick, jdbcType=VARCHAR}
+					,'Y'
+					,#{totalTestTime, jdbcType=VARCHAR}
+					,#{brick, jdbcType=VARCHAR}
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,NOW()
+		)
+	</insert>
+	
+	<!-- 복습 학습 결과 등록 -->
+	<insert id="insertStudyTestKoreanReview" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbStudyTestKoreanId},LPAD((SELECT NEXTVAL(SB_STUDY_TEST_KOREAN_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO SB_STUDY_TEST_KOREAN(
+					 SB_STUDY_TEST_KOREAN_ID
+					,SB_COMPANY_ID
+					,SB_USER_ID
+					,TEST_KIND
+					,TEST_TYPE
+					,LEVEL_CI_CODE
+					,LEVEL_CI_NAME
+					,CHAPTER
+					,CHAPTER_ORIGIN
+					,TOTAL_TEST_COUNT
+					,ANSWER_TEST_COUNT
+					,FIRST_ANSWER_TEST_COUNT
+					,FIRST_TEST_SCORE
+					,FIRST_BRICK
+					,REVIEW_TEST_SCORE
+					,REVIEW_COUNT
+					,TEST_END_YN
+					,TOTAL_TEST_TIME
+					,BRICK
+					,REVIEW_DATE
+					,STUDY_DATE
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{sbCompanyId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{testKind, jdbcType=VARCHAR}
+					,'2'
+					,#{levelCICode, jdbcType=VARCHAR}
+					,(SELECT CI.NAME
+					    FROM SB_CATEGORY_ITEM AS CI
+					   WHERE CI.USE_YN = 'Y'
+					     AND CI.CODE = #{levelCICode}
+					   LIMIT 0,1)
+					,#{chapter, jdbcType=VARCHAR}
+					,#{chapterOrigin, jdbcType=VARCHAR}
+					,#{totalTestCount, jdbcType=VARCHAR}
+					,#{answerTestCount, jdbcType=VARCHAR}
+					,#{firstAnswerTestCount, jdbcType=VARCHAR}
+					,#{firstTestScore, jdbcType=VARCHAR}
+					,#{firstBrick, jdbcType=VARCHAR}
+					,#{reviewTestScore, jdbcType=VARCHAR}
+					,#{reviewCount, jdbcType=VARCHAR}
+					,'Y'
+					,#{totalTestTime, jdbcType=VARCHAR}
+					,#{brick, jdbcType=VARCHAR}
+					,NOW()
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,NOW()
+		)
+	</insert>
+
+	<!-- 진단평가 결과 등록 -->
+	<insert id="insertStudyTestKoreanLevelTest" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbStudyTestKoreanId},LPAD((SELECT NEXTVAL(SB_STUDY_TEST_KOREAN_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO SB_STUDY_TEST_KOREAN(
+					 SB_STUDY_TEST_KOREAN_ID
+					,SB_COMPANY_ID
+					,SB_USER_ID
+					,TEST_KIND
+					,TEST_TYPE
+					,LEVEL_CI_CODE
+					,LEVEL_CI_NAME
+					,CHAPTER
+					,CHAPTER_ORIGIN
+					,TOTAL_TEST_COUNT
+					,ANSWER_TEST_COUNT
+					,FIRST_ANSWER_TEST_COUNT
+					,FIRST_TEST_SCORE
+					,FIRST_BRICK
+					,REVIEW_TEST_SCORE
+					,REVIEW_COUNT
+					,TEST_END_YN
+					,TOTAL_TEST_TIME
+					,BRICK
+					,REVIEW_DATE
+					,STUDY_DATE
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{sbCompanyId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{testKind, jdbcType=VARCHAR}
+					,'3'
+					,#{levelCICode, jdbcType=VARCHAR}
+					,(SELECT CI.NAME
+					    FROM SB_CATEGORY_ITEM AS CI
+					   WHERE CI.USE_YN = 'Y'
+					     AND CI.CODE = #{levelCICode}
+					   LIMIT 0,1)
+					,#{chapter, jdbcType=VARCHAR}
+					,#{chapterOrigin, jdbcType=VARCHAR}
+					,#{totalTestCount, jdbcType=VARCHAR}
+					,#{answerTestCount, jdbcType=VARCHAR}
+					,#{firstAnswerTestCount, jdbcType=VARCHAR}
+					,#{firstTestScore, jdbcType=VARCHAR}
+					,#{firstBrick, jdbcType=VARCHAR}
+					,#{reviewTestScore, jdbcType=VARCHAR}
+					,#{reviewCount, jdbcType=VARCHAR}
+					,'Y'
+					,#{totalTestTime, jdbcType=VARCHAR}
+					,#{brick, jdbcType=VARCHAR}
+					,NOW()
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,NOW()
+		)
+	</insert>
+
+	<!--체험 학생 사용 여부 수정 -->
+	<update id="updateStudyTestKoreanUseYnUserTypeD" parameterType="hashmap">
+		UPDATE SB_STUDY_TEST_KOREAN
+		   SET MOD_ID         = #{modId}
+		      ,MOD_DATE       = NOW()
+		      ,CUD_FLAG       = 'U'
+		      ,USE_YN      = #{newUseYn}
+		 WHERE USE_YN      = #{oldUseYn}
+   		   AND SB_USER_ID  = #{sbUserId}
+	</update>
+</mapper>

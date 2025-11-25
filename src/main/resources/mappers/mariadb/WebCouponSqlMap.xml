@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebCoupon">
+
+	<!--쿠폰 정보 상세 조회-->
+	<select id="selectCoupon" parameterType="hashmap" resultType="hashmap">
+		SELECT SC.SB_COUPON_ID       AS "sbCouponId"
+		      ,SC.COUPON_NAME        AS "couponName"
+		      ,SC.COUPON_NUMBER      AS "couponNumber"
+		      ,SC.DISCOUNT_TYPE      AS "discountType"
+		      ,SC.DISCOUNT_AMOUNT_1  AS "discountAmount1"
+		      ,SC.DISCOUNT_AMOUNT_2  AS "discountAmount2"
+		      ,SC.DISCOUNT_AMOUNT_3  AS "discountAmount3"
+		      ,SC.DISCOUNT_AMOUNT_4  AS "discountAmount4"
+		      ,CASE
+		       WHEN DATE_FORMAT(NOW(), '%Y-%m-%d') &lt;= EXPIRY_END_DATE
+		       THEN 'Y'
+		       ELSE 'N'
+		       END                   AS "expiryYn"
+		  FROM SB_COUPON AS SC
+		 WHERE SC.USE_YN = 'Y'
+		   AND SC.COUPON_NUMBER = #{couponNumber}
+		 LIMIT 0, 1
+	</select>
+
+	<!--쿠폰 확인-->
+	<select id="selectCouponCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT SC.SB_COUPON_ID       AS "sbCouponId"
+		      ,SC.COUPON_NAME        AS "couponName"
+		      ,SC.DISCOUNT_TYPE      AS "discountType"
+		      ,SC.DISCOUNT_AMOUNT_1  AS "discountAmount1"
+		      ,SC.DISCOUNT_AMOUNT_2  AS "discountAmount2"
+		      ,SC.DISCOUNT_AMOUNT_3  AS "discountAmount3"
+		      ,SC.DISCOUNT_AMOUNT_4  AS "discountAmount4"
+		      ,SC.EXPIRY_START_DATE  AS "expiryStartDate"
+		      ,SC.EXPIRY_END_DATE    AS "expiryEndDate"
+		      ,CASE
+		       WHEN DATE_FORMAT(NOW(), '%Y-%m-%d') &lt;= EXPIRY_END_DATE
+		       THEN 'Y'
+		       ELSE 'N'
+		       END                   AS "expiryYn"
+		  FROM SB_COUPON AS SC
+		 WHERE SC.USE_YN = 'Y'
+		   AND SC.COUPON_NUMBER = #{couponNumber}
+		 LIMIT 0, 1
+	</select>
+
+</mapper>

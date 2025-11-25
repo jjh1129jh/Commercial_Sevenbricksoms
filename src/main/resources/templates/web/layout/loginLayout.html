@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+    <head>
+        <th:block th:replace="/web/include/head :: layout_head"></th:block>
+    </head>
+
+    <body>
+        <th:block layout:fragment="layout_top_script"></th:block>
+
+        <div class="project_wrap">
+            <div class="content_wrap">
+                <th:block layout:fragment="layout_content"></th:block>
+            </div>
+        </div>
+
+        <th:block layout:fragment="layout_script"></th:block>
+    </body>
+</html>

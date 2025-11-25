@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebProduct">
+
+	<!--이용권 정보 리스트 조회 (List)-->
+	<select id="selectListProduct" parameterType="hashmap" resultType="hashmap">
+		SELECT SP.SB_PRODUCT_ID                     AS "sbProductId"
+              ,SP.TITLE                             AS "title"
+              ,SP.PRODUCT_NAME                      AS "productName"
+              ,IFNULL(SP.PRICE, '')                 AS "price"
+              ,IFNULL(SP.PRICE_MONTH, '')           AS "priceMonth"
+              ,IFNULL(SP.DISCOUNT_PRICE, '')        AS "discountPrice"
+              ,IFNULL(SP.DISCOUNT_PRICE_MONTH, '')  AS "discountPriceMonth"
+              ,IFNULL(SP.MONTH_COUNT, '')           AS "monthCount"
+              ,SP.AMOUNT                            AS "amount"
+              ,SP.MONTH_COUNT                       AS "monthCount"
+              ,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL MONTH_COUNT MONTH), '%Y.%m.%d') AS "period"
+		  FROM SB_PRODUCT AS SP
+		 WHERE SP.USE_YN = 'Y'
+		   AND SP.SERVICE_TYPE = 'B'
+		   AND (SP.COUPON_NUMBER IS NULL OR SP.COUPON_NUMBER = '')
+		   AND SP.EXPIRY_START_DATE &lt;= DATE_FORMAT(NOW(), '%Y-%m-%d')
+		   AND SP.EXPIRY_END_DATE &gt;= DATE_FORMAT(NOW(), '%Y-%m-%d')
+		 LIMIT 0, 4
+	</select>
+
+	<!--이용권 정보 리스트 조회 (List) (쿠폰)-->
+	<select id="selectListProductCoupon" parameterType="hashmap" resultType="hashmap">
+        SELECT SP.SB_PRODUCT_ID                     AS "sbProductId"
+              ,SP.TITLE                             AS "title"
+              ,SP.PRODUCT_NAME                      AS "productName"
+              ,IFNULL(SP.PRICE, '')                 AS "price"
+              ,IFNULL(SP.PRICE_MONTH, '')           AS "priceMonth"
+              ,IFNULL(SP.DISCOUNT_PRICE, '')        AS "discountPrice"
+              ,IFNULL(SP.DISCOUNT_PRICE_MONTH, '')  AS "discountPriceMonth"
+              ,IFNULL(SP.MONTH_COUNT, '')           AS "monthCount"
+              ,SP.AMOUNT                            AS "amount"
+              ,SP.MONTH_COUNT                       AS "monthCount"
+              ,DATE_FORMAT(DATE_ADD(NOW(), INTERVAL MONTH_COUNT MONTH), '%Y.%m.%d') AS "period"
+          FROM SB_PRODUCT AS SP
+         WHERE SP.USE_YN = 'Y'
+           AND SP.SERVICE_TYPE = 'B'
+           AND SP.COUPON_NUMBER = #{couponNumber}
+           AND SP.EXPIRY_START_DATE &lt;= DATE_FORMAT(NOW(), '%Y-%m-%d')
+		   AND SP.EXPIRY_END_DATE &gt;= DATE_FORMAT(NOW(), '%Y-%m-%d')
+         LIMIT 0, 4
+	</select>
+
+	<!--이용권 확인-->
+	<select id="selectProductCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT SP.SB_PRODUCT_ID   AS "sbProductId"
+		      ,SP.PRODUCT_NAME    AS "productName"
+		      ,SP.AMOUNT          AS "amount"
+		      ,SP.MONTH_COUNT     AS "monthCount"
+		      ,SP.COUPON_NUMBER   AS "couponNumber"
+		  FROM SB_PRODUCT AS SP
+		 WHERE SP.USE_YN = 'Y'
+		   AND SP.SB_PRODUCT_ID = #{sbProductId}
+		 LIMIT 0, 1
+	</select>
+
+</mapper>

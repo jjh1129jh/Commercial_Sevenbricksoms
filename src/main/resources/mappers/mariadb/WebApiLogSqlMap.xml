@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebApiLog">
+	
+	<insert id="insertApiLog" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{chatApiLogId},LPAD((SELECT NEXTVAL(CHAT_API_LOG_SEQ)), 10, 0))
+		</selectKey>
+		INSERT INTO CHAT_API_LOG(
+					 CHAT_API_LOG_ID
+					,SB_MANAGER_ID
+					,SB_USER_ID
+					,CHAT_CLASS_DETAIL_ID
+					,API_DATE
+					,FUNC
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+		)VALUES(
+					 #{id}
+					,#{sbManagerId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{chatClassDetailId, jdbcType=VARCHAR}
+					,NOW()
+					,#{func}
+					,'Y'
+					,#{regId}
+					,NOW()
+		)
+	</insert>
+	
+</mapper>

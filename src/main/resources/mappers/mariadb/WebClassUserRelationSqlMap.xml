@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebClassUserRelation">
+
+	<select id="selectTotalClassUserRelationCount" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*)   AS "totalCount"
+		  FROM (
+				SELECT CCUR.CHAT_CLASS_ID                                AS CHAT_CLASS_ID
+					  ,CCUR.CHAT_CLASS_DETAIL_ID                         AS CHAT_CLASS_DETAIL_ID
+					  ,CCUR.SB_USER_ID                                   AS SB_USER_ID
+					  ,CCUR.USER_NAME                                    AS USER_NAME
+					  ,(SELECT SU.GRADE_CI_NAME
+						  FROM SB_USER AS SU
+						 WHERE SU.USE_YN = 'Y'
+						   AND SU.SB_USER_ID = CCUR.SB_USER_ID
+						 LIMIT 0, 1)                                     AS GRADE_NAME
+					  ,MAX(CCUR.START_DATE)                              AS START_DATE
+				  FROM CHAT_CLASS_USER_RELATION AS CCUR
+				 WHERE CCUR.USE_YN = 'Y'
+				   AND DATE_FORMAT(CCUR.WRITE_DATE, '%Y-%m-%d') = DATE_FORMAT(NOW(), '%Y-%m-%d')
+				   AND CCUR.CHAT_CLASS_DETAIL_ID = #{chatClassDetailId}
+				   AND CCUR.END_YN = #{endYn}
+				 <if test="endYn eq 'Y'.toString()">
+				   AND CCUR.SB_USER_ID NOT IN (SELECT CCUR2.SB_USER_ID
+												 FROM CHAT_CLASS_USER_RELATION AS CCUR2
+												WHERE CCUR2.USE_YN = 'Y'
+												  AND DATE_FORMAT(CCUR2.WRITE_DATE, '%Y-%m-%d') = DATE_FORMAT(NOW(), '%Y-%m-%d')
+												  AND CCUR2.CHAT_CLASS_DETAIL_ID = #{chatClassDetailId}
+												  AND CCUR2.END_YN = 'N'
+											 GROUP BY CCUR2.SB_USER_ID)
+				 </if>
+			  GROUP BY CCUR.CHAT_CLASS_ID
+					  ,CCUR.CHAT_CLASS_DETAIL_ID
+					  ,CCUR.SB_USER_ID
+					  ,CCUR.USER_NAME
+		  ) AS CCUR
+	</select>
+	
+	<select id="selectListClassUserRelation" parameterType="hashmap" resultType="hashmap">
+		SELECT CCUR.CHAT_CLASS_ID                                AS "chatClassId"
+			  ,CCUR.CHAT_CLASS_DETAIL_ID                         AS "chatClassDetailId"
+			  ,CCUR.SB_USER_ID                                   AS "sbUserId"
+			  ,CCUR.USER_NAME                                    AS "userName"
+			  ,IFNULL(CCUR.GRADE_NAME, '-')                      AS "gradeName"
+			  ,DATE_FORMAT(CCUR.START_DATE, '%H:%i')             AS "startTime"
+			  ,IFNULL((SELECT DATE_FORMAT(CCUR2.END_DATE, '%H:%i')
+						 FROM CHAT_CLASS_USER_RELATION AS CCUR2
+						WHERE CCUR2.USE_YN = 'Y'
+						  AND CCUR2.SB_USER_ID = CCUR.SB_USER_ID
+						  AND DATE_FORMAT(CCUR2.WRITE_DATE, '%Y-%m-%d') = DATE_FORMAT(NOW(), '%Y-%m-%d')
+						  AND CCUR2.CHAT_CLASS_DETAIL_ID = #{chatClassDetailId}
+						  AND CCUR2.END_YN = #{endYn}
+					 ORDER BY CCUR2.WRITE_DATE DESC
+						LIMIT 0, 1), '-')                        AS "endTime"
+		  FROM (
+				SELECT CCUR.CHAT_CLASS_ID                                AS CHAT_CLASS_ID
+					  ,CCUR.CHAT_CLASS_DETAIL_ID                         AS CHAT_CLASS_DETAIL_ID
+					  ,CCUR.SB_USER_ID                                   AS SB_USER_ID
+					  ,CCUR.USER_NAME                                    AS USER_NAME
+					  ,(SELECT SU.GRADE_CI_NAME
+						  FROM SB_USER AS SU
+						 WHERE SU.USE_YN = 'Y'
+						   AND SU.SB_USER_ID = CCUR.SB_USER_ID
+						 LIMIT 0, 1)                                     AS GRADE_NAME
+					  ,MIN(CCUR.START_DATE)                              AS START_DATE
+				  FROM CHAT_CLASS_USER_RELATION AS CCUR
+				 WHERE CCUR.USE_YN = 'Y'
+				   AND DATE_FORMAT(CCUR.WRITE_DATE, '%Y-%m-%d') = DATE_FORMAT(NOW(), '%Y-%m-%d')
+				   AND CCUR.CHAT_CLASS_DETAIL_ID = #{chatClassDetailId}
+				   AND CCUR.END_YN = #{endYn}
+				 <if test="endYn eq 'Y'.toString()">
+				   AND CCUR.SB_USER_ID NOT IN (SELECT CCUR2.SB_USER_ID
+												 FROM CHAT_CLASS_USER_RELATION AS CCUR2
+												WHERE CCUR2.USE_YN = 'Y'
+												  AND DATE_FORMAT(CCUR2.WRITE_DATE, '%Y-%m-%d') = DATE_FORMAT(NOW(), '%Y-%m-%d')
+												  AND CCUR2.CHAT_CLASS_DETAIL_ID = #{chatClassDetailId}
+												  AND CCUR2.END_YN = 'N'
+											 GROUP BY CCUR2.SB_USER_ID)
+				 </if>
+			  GROUP BY CCUR.CHAT_CLASS_ID
+					  ,CCUR.CHAT_CLASS_DETAIL_ID
+					  ,CCUR.SB_USER_ID
+					  ,CCUR.USER_NAME
+		  ) AS CCUR
+	  ORDER BY CCUR.START_DATE ASC
+		      ,CCUR.USER_NAME ASC
+	</select>
+
+	<select id="selectListClassUserRelationUserHist" parameterType="hashmap" resultType="hashmap">
+		SELECT CCUR.WRITE_DATE                             AS "writeDate"
+			  ,DATE_FORMAT(CCUR.MIN_START_DATE, '%H:%i')   AS "minStartDate"
+			  ,DATE_FORMAT(CCUR.MAX_END_DATE, '%H:%i')     AS "maxEndDate"
+			  ,DATE_FORMAT(CCUR.TOTAL_STUDY_TIME, '%H:%i') AS "totalStudyTime"
+			  ,CAST(@RNUM:=@RNUM + 1 AS CHAR)              AS "rowNum"
+		  FROM (
+		      	SELECT CCUR.WRITE_DATE                   AS WRITE_DATE
+					  ,MIN(CCUR.START_DATE)              AS MIN_START_DATE
+					  ,CCUR.MAX_END_DATE                 AS MAX_END_DATE
+					  ,SEC_TO_TIME(SUM(CCUR.STUDY_TIME)) AS TOTAL_STUDY_TIME
+				  FROM (
+						SELECT CCUR.WRITE_DATE                                       AS WRITE_DATE
+							  ,CCUR.START_DATE                                       AS START_DATE
+							  ,CCUR.END_DATE                                         AS END_DATE
+							  ,CCUR.MAX_END_DATE                                     AS MAX_END_DATE
+							  ,TIME_TO_SEC(TIMEDIFF(CCUR.END_DATE, CCUR.START_DATE)) AS STUDY_TIME
+						  FROM (
+								SELECT CCUR.WRITE_DATE                  AS WRITE_DATE
+									  ,CCUR.START_DATE                  AS START_DATE
+									  ,IFNULL(CCUR.END_DATE, NOW())     AS END_DATE
+									  ,IFNULL((SELECT CCUR2.END_DATE
+												 FROM CHAT_CLASS_USER_RELATION AS CCUR2
+												WHERE CCUR2.USE_YN = 'Y'
+												  AND CCUR2.SB_USER_ID = #{sbUserId}
+												  AND DATE_FORMAT(CCUR2.WRITE_DATE, '%Y-%m-%d') = CCUR.WRITE_DATE
+											 ORDER BY CCUR2.WRITE_DATE DESC
+												LIMIT 0, 1), NOW())     AS MAX_END_DATE
+								  FROM (
+										SELECT DATE_FORMAT(CCUR.WRITE_DATE, '%Y-%m-%d')    AS WRITE_DATE
+											  ,CCUR.START_DATE                             AS START_DATE
+											  ,CCUR.END_DATE                               AS END_DATE
+										  FROM CHAT_CLASS_USER_RELATION AS CCUR
+										 WHERE CCUR.USE_YN = 'Y'
+										   AND CCUR.SB_USER_ID = #{sbUserId}
+								  ) AS CCUR
+						  ) AS CCUR
+				  ) AS CCUR, (SELECT @RNUM:=0) R
+			  GROUP BY CCUR.WRITE_DATE
+		  ) AS CCUR
+	  ORDER BY CCUR.WRITE_DATE DESC
+		 LIMIT 0, 20
+	</select>
+
+	<select id="selectListClassUserRelationBatch" parameterType="hashmap" resultType="hashmap">
+		SELECT CCUR.SB_USER_ID                               AS "sbUserId"
+		      ,CCUR.USER_NAME                                AS "userName"
+		      ,CCUR.GRADE_NAME                               AS "gradeName"
+		      ,DATE_FORMAT(CCUR.MIN_START_DATE, '%H시 %i분')  AS "minStartDate"
+		      ,CCUR.MAX_END_DATE                             AS "maxEndDate"
+		      ,CCUR.CHECK_TODO_COUNT                         AS "checkTodoCount"
+		      ,CCUR.TOTAL_TIME_DIFF                          AS "totalTimeDiff"
+		      ,CCUR.PARENT_PHONE_NUMBER                      AS "parentPhoneNumber"
+		  FROM (
+				SELECT CCUR.SB_USER_ID                                     AS SB_USER_ID
+					  ,SU.NAME                                             AS USER_NAME
+					  ,SU.GRADE_CI_NAME                                    AS GRADE_NAME
+					  ,MIN(CCUR.START_DATE)                                AS MIN_START_DATE
+					  ,MAX(CCUR.END_DATE)                                  AS MAX_END_DATE
+					  ,(SELECT COUNT(*)
+						  FROM CHAT_TODO AS CT
+						 WHERE CT.USE_YN = 'Y'
+						   AND CT.CHECK_YN = 'Y'
+						   AND CT.SB_USER_ID = CCUR.SB_USER_ID
+						   AND CT.TODO_DATE = DATE_FORMAT(#{searchDate}, '%Y-%m-%d'))           AS CHECK_TODO_COUNT
+					  ,SEC_TO_TIME(SUM(TIME_TO_SEC(TIMEDIFF(CCUR.END_DATE, CCUR.START_DATE))))  AS TOTAL_TIME_DIFF
+				      ,SU.PARENT_PHONE_NUMBER                                                   AS PARENT_PHONE_NUMBER
+				  FROM CHAT_CLASS_USER_RELATION AS CCUR
+			INNER JOIN SB_USER AS SU
+					ON CCUR.SB_USER_ID = SU.SB_USER_ID
+				   AND CCUR.USE_YN = 'Y'
+				   AND SU.USE_YN = 'Y'
+				   AND CCUR.END_YN = 'Y'
+				   AND CCUR.START_DATE &gt;= #{searchStartDateTime}
+				   AND DATE_FORMAT(CCUR.WRITE_DATE, '%Y-%m-%d') = #{searchDate}
+				   AND SU.NOTIFICATION_TALK_YN = 'Y'
+			  GROUP BY CCUR.SB_USER_ID
+		  ) AS CCUR
+		 WHERE CCUR.CHECK_TODO_COUNT > 0
+	</select>
+
+	<select id="selectClassUserRelation" parameterType="hashmap" resultType="hashmap">
+		SELECT CCUR.CHAT_CLASS_USER_RELATION_ID         AS "chatClassUserRelationId"
+			  ,CCUR.SB_USER_ID                          AS "sbUserId"
+			  ,CCUR.USER_NAME                           AS "userName"
+			  ,DATE_FORMAT(CCUR.START_DATE, '%H시 %i분') AS "startDate"
+			  ,DATE_FORMAT(CCUR.END_DATE, '%H시 %i분')   AS "endDate"
+			  ,CCUR.END_YN                              AS "endYn"
+		      ,(SELECT SU.NOTIFICATION_TALK_YN
+		          FROM SB_USER AS SU
+		         WHERE SU.USE_YN = 'Y'
+		           AND SU.SB_USER_ID = CCUR.SB_USER_ID
+		         LIMIT 0, 1)                            AS "notificationTalkYn"
+		  FROM CHAT_CLASS_USER_RELATION AS CCUR
+		 WHERE CCUR.USE_YN = 'Y'
+		   AND CCUR.CHAT_CLASS_USER_RELATION_ID     = #{chatClassUserRelationId}
+		 LIMIT 0, 1
+	</select>
+
+	<select id="selectClassUserRelationCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT CCUR.CHAT_CLASS_USER_RELATION_ID  AS "chatClassUserRelationId"
+		      ,CCUR.SB_USER_ID                   AS "sbUserId"
+		      ,CCUR.CHAT_CLASS_DETAIL_ID         AS "chatClassDetailId"
+		      ,CCUR.CHAT_SESSION_ID              AS "chatSessionId"
+		  FROM CHAT_CLASS_USER_RELATION AS CCUR
+		 WHERE CCUR.USE_YN = 'Y'
+		   AND CCUR.SB_USER_ID = #{sbUserId}
+		 <if test="chatClassId != null and chatClassId != ''">
+		   AND CCUR.CHAT_CLASS_ID = #{chatClassId}
+		 </if>
+		 <if test="chatClassDetailId != null and chatClassDetailId != ''">
+		   AND CCUR.CHAT_CLASS_DETAIL_ID = #{chatClassDetailId}
+		 </if>
+		   AND CCUR.END_YN = 'N'
+		   AND CCUR.END_DATE IS NULL
+	  ORDER BY CCUR.WRITE_DATE DESC
+		 LIMIT 0, 1
+	</select>
+
+	<select id="selectClassUserRelationEndYnCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT IFNULL((SELECT IFNULL(CCUR.END_YN, 'Y')   AS END_YN
+						 FROM CHAT_CLASS_USER_RELATION AS CCUR
+						WHERE CCUR.USE_YN = 'Y'
+						  AND CCUR.SB_USER_ID     = #{sbUserId}
+						  AND DATE_FORMAT(CCUR.WRITE_DATE, '%Y-%m-%d') = DATE_FORMAT(NOW(), '%Y-%m-%d')
+					 ORDER BY CCUR.WRITE_DATE DESC
+						LIMIT 0, 1), 'Y')              AS "endYn"
+	</select>
+
+	<select id="selectClassUserRelationCheckToday" parameterType="hashmap" resultType="hashmap">
+		SELECT CCUR.CHAT_CLASS_USER_RELATION_ID   AS "chatClassUserRelationId"
+		      ,CCUR.CHAT_CLASS_ID                 AS "chatClassId"
+		      ,CCUR.CHAT_CLASS_DETAIL_ID          AS "chatClassDetailId"
+		      ,(SELECT CC.TITLE
+		          FROM CHAT_CLASS AS CC
+		         WHERE CC.USE_YN = 'Y'
+		           AND CC.CHAT_CLASS_ID = CCUR.CHAT_CLASS_ID
+		         LIMIT 0, 1)                      AS "title"
+		      ,(SELECT CC.SCREEN_YN
+		          FROM CHAT_CLASS AS CC
+		         WHERE CC.USE_YN = 'Y'
+		           AND CC.CHAT_CLASS_ID = CCUR.CHAT_CLASS_ID
+		         LIMIT 0, 1)                      AS "screenYn"
+		  FROM CHAT_CLASS_USER_RELATION AS CCUR
+    INNER JOIN CHAT_CLASS_DETAIL AS CCD
+		    ON CCUR.CHAT_CLASS_DETAIL_ID = CCD.CHAT_CLASS_DETAIL_ID
+		   AND CCUR.USE_YN = 'Y'
+		   AND CCUR.SB_USER_ID = #{sbUserId}
+		   AND DATE_FORMAT(CCUR.WRITE_DATE, '%Y-%m-%d') = DATE_FORMAT(NOW(), '%Y-%m-%d')
+		   AND CCUR.CHAT_CLASS_ID NOT IN ('C0005', 'C0009')
+		   AND CCD.START_TIME &lt;= DATE_FORMAT(NOW(), '%H:%i')
+		   AND CCD.END_TIME &gt;= DATE_FORMAT(NOW(), '%H:%i')
+		 LIMIT 0, 1
+	</select>
+
+	<insert id="insertClassUserRelation" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{chatClassUserRelationId},LPAD((SELECT NEXTVAL(CHAT_CLASS_USER_RELATION_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO CHAT_CLASS_USER_RELATION(
+					 CHAT_CLASS_USER_RELATION_ID
+					,CHAT_CLASS_ID
+					,CHAT_CLASS_DETAIL_ID
+					,SB_USER_ID
+					,USER_NAME
+					,START_DATE
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{chatClassId, jdbcType=VARCHAR}
+					,#{chatClassDetailId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,(SELECT SU.NAME
+		                FROM SB_USER AS SU
+		               WHERE SU.USE_YN = 'Y'
+		                 AND SU.SB_USER_ID = #{sbUserId}
+		               LIMIT 0, 1)
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,#{tDate}
+		)
+	</insert>
+	
+	<update id="updateClassUserRelation" parameterType="hashmap">
+		UPDATE CHAT_CLASS_USER_RELATION
+		   SET MOD_ID        = #{modId}
+			  ,MOD_DATE      = NOW()
+			  ,CUD_FLAG      = 'U'
+			  ,END_DATE      = NOW()
+			  ,END_YN        = 'Y'
+		 WHERE USE_YN        = 'Y'
+		   AND CHAT_CLASS_DETAIL_ID = #{chatClassDetailId}
+		   AND SB_USER_ID = #{sbUserId}
+		   AND CHAT_SESSION_ID = #{chatSessionId}
+		   AND END_YN = 'N'
+		   AND END_DATE IS NULL
+	</update>
+
+	<update id="updateClassUserRelationSessionId" parameterType="hashmap">
+		UPDATE CHAT_CLASS_USER_RELATION
+		   SET MOD_ID          = #{modId}
+			  ,MOD_DATE        = NOW()
+			  ,CUD_FLAG        = 'U'
+			  ,CHAT_SESSION_ID = #{chatSessionId}
+			  ,WS_URL          = #{wsUrl}
+		 WHERE USE_YN        = 'Y'
+		   AND CHAT_CLASS_USER_RELATION_ID = #{chatClassUserRelationId}
+	</update>
+</mapper>

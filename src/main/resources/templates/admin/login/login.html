@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lagn="ko"
+	  xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8" /> 
+<meta name="viewport" content="width=device-width">
+<meta name="description" content="">
+<meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
+<meta name="generator" content="Jekyll v4.0.1">
+<title>쌤하고</title>
+
+<!-- 파비콘 -->
+<link rel="shortcut icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+<link rel="icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+
+<link rel="canonical" href="https://getbootstrap.com/docs/4.5/examples/sign-in/">
+
+<!-- Bootstrap core CSS -->
+<link href="/bootstrap/css/bootstrap.css" rel="stylesheet">
+<!-- 적용 css -->
+<link rel="stylesheet" href="/css/admin/login.css">
+
+<link rel="stylesheet" href="/css/admin/modal.css">
+<link rel="stylesheet" href="/css/admin/modal_styles.css">
+
+<script src="/js/web/jquery.min.js"></script>
+<script src="/bootstrap-3.4.1-dist/js/bootstrap.min.js"></script>
+
+<script src="/js/admin/common.js"></script>
+
+
+<script type="text/javascript">
+$(function(){
+	fn_login();
+});
+
+/****************************************************************************
+* 로그인 이벤트
+****************************************************************************/
+function fn_login(){
+	/*let loginId = $("#loginId").val();
+	let password = $("#password").val();*/
+	let loginId = "[[${param.loginId}]]";
+	let password = "[[${param.password}]]";
+
+	let formData = new FormData();
+	formData.append("loginId", loginId);
+	formData.append("password", password);
+	
+	$.ajax({
+		url: encodeURI('/adminlogin/login.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: true,
+		success: function(data){
+			if(data.msgCode=='0'){
+
+				location.href = "";
+
+			}else{
+				modalEvent.danger("로그인 오류", data.msgDesc, function(){
+					window.close();
+				});
+			}
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("로그인 오류", "조회 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+		}
+	});
+}
+
+/****************************************************************************
+* 아이디, 패스워드 엔터 이벤트
+****************************************************************************/
+function fn_enter(e){
+	if(e.which){
+		// 파이어폭스
+		if(e.which==13) {
+			//로그인 액션 스크립트
+			fn_login();
+		}
+	}else{
+		// 윈도우, 사파리, 크롬
+		if(event.keyCode==13) {
+			//로그인 액션 스크립트
+			fn_login();
+		}
+	}
+}
+
+</script>
+</head>
+<th:block th:replace="/admin/include/modal :: layout_modal"></th:block>
+<body class="text-center">
+	<input type="hidden" id="loginId" th:value="${param.loginId}">
+	<input type="hidden" id="password" th:value="${param.password}">
+</body>
+</html>

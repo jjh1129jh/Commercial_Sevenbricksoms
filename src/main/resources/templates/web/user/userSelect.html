@@ -1,0 +1,420 @@
+<!DOCTYPE html> 
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	  layout:decorate="~{/web/layout/layout}">
+	<th:block layout:fragment="layout_css">
+		<link rel="stylesheet" href="/css/web/userSelect.css?v1.4">
+		<link rel="stylesheet" href="/css/web/userSelect_style.css?v1.1">
+	</th:block>
+
+<th:block layout:fragment="layout_top_script">
+<script>
+</script>
+</th:block>
+
+	<th:block layout:fragment="layout_content">
+		<p class="title">내 정보</p>
+
+		<div class="info_wrap">
+			<div class="info_text_box">
+				<p class="block_title">과목별 레벨</p>
+				<a href="" data-toggle="modal" data-target="#levelModal">레벨 변경하기</a>
+			</div>
+
+			<ul class="info_box">
+				<li>
+					<p class="text">국어<span class="koreanLevelName"></span></p>
+					<a href="javascript:fn_selectListLevelTestKoreanIntro();">진단테스트</a>
+				</li>
+
+				<li>
+					<p class="text">수학<span class="mathematicsLevelName"></span></p>
+					<a href="javascript:fn_selectListLevelTestMathematicsIntro();">진단테스트</a>
+				</li>
+
+				<li>
+					<p class="text">영어<span class="englishLevelName"></span></p>
+					<a href="javascript:fn_selectListLevelTestEnglishIntro();">진단테스트</a>
+				</li>
+			</ul>
+		</div>
+
+		<div class="info_wrap">
+			<div class="info_text_box">
+				<p class="block_title">학생 정보</p>
+				<a href="javascript:fn_updateUserIntro();">정보 수정하기</a>
+			</div>
+
+			<ul class="user_box">
+				<li>
+					<p class="text">이름<span id="userName"></span></p>
+				</li>
+
+				<li>
+					<p class="text">이메일<span id="loginId"></span></p>
+				</li>
+
+				<li>
+					<p class="text">생년월일<span id="birth"></span></p>
+				</li>
+
+				<li>
+					<p class="text">학년<span id="gradeCIName"></span></p>
+				</li>
+
+				<!--<li>
+					<p class="text">학교정보<span id="schoolName"></span></p>
+				</li>-->
+			</ul>
+		</div>
+
+		<div class="info_wrap">
+			<div class="info_text_box">
+				<p class="block_title">학부모 정보</p>
+			</div>
+
+			<ul class="user_box">
+				<li>
+					<p class="text">학부모 성함<span id="parentName"></span></p>
+				</li>
+
+				<li>
+					<p class="text">학부모 연락처<span id="parentPhoneNumber"></span></p>
+				</li>
+			</ul>
+		</div>
+
+
+
+
+
+
+		<!-- 레벨변경하기 -->
+		<div class="modal level_change" id="levelModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+			<div class="modal-dialog">
+			  <div class="modal-content">
+				<div class="modal-header">
+					<img src="/image/web/x.svg" data-dismiss="modal">
+				</div>
+				<div class="modal-body">
+					<p class="body_title">레벨 변경하기</p>
+
+					<ul>
+						<li>
+							<div class="level_wrap">
+								<span class="title">국어</span>
+								<span class="level">ㅣ 현재 <span class="koreanLevelName"></span></span>
+							</div>
+
+							<div class="select_wrap">
+								<div class="select_box">
+									<button class="label koreanLevelName" onclick="fn_toggleSelectBox(this)"></button>
+
+									<ul class="option_list" id="koreanLevelSelectBox">
+									</ul>
+								</div>
+							</div>
+						</li>
+
+						<li>
+							<div class="level_wrap">
+								<span class="title">수학</span>
+								<span class="level">ㅣ 현재 <span class="mathematicsLevelName"></span></span>
+							</div>
+
+							<div class="select_wrap">
+								<div class="select_box">
+									<button class="label mathematicsLevelName" onclick="fn_toggleSelectBox(this)"></button>
+
+									<ul class="option_list" id="mathematicsLevelSelectBox">
+									</ul>
+								</div>
+							</div>
+						</li>
+
+						<li>
+							<div class="level_wrap">
+								<span class="title">영어</span>
+								<span class="level">ㅣ 현재 <span class="englishLevelName"></span></span>
+							</div>
+
+							<div class="select_wrap">
+								<div class="select_box">
+									<button class="label englishLevelName" onclick="fn_toggleSelectBox(this)"></button>
+
+									<ul class="option_list" id="englishLevelSelectBox">
+									</ul>
+								</div>
+							</div>
+						</li>
+					</ul>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn left_bth" data-dismiss="modal" onClick="fn_selectUser()">취소</button>
+					<button type="button" class="btn right_btn" onclick="fn_updateUserLevel()">저장하기</button>
+				</div>
+			  </div>
+			</div>
+		</div>
+	</th:block>
+
+<th:block layout:fragment="layout_script">
+<script>
+
+$(function(){
+
+	fn_selectListCategoryItemOption();
+
+	fn_selectUser();
+});
+
+/****************************************************************************
+* selectBox 이벤트
+****************************************************************************/
+function fn_toggleSelectBox(param){
+
+	let siblingsId = $(param).siblings("ul");
+	if($(siblingsId).hasClass("on")){
+		$(".option_list").removeClass("on");
+	}else{
+		$(".option_list").removeClass("on");
+		$(siblingsId).addClass("on");
+	}
+}
+
+function fn_selectLevel(param){
+
+	let text = $(param).text();
+
+	$(param).siblings().removeClass("selected");
+
+	$(param).addClass("selected");
+
+	let parent = $(param).parent().siblings(".label");
+	$(parent).text(text);
+
+	$(".option_list").removeClass("on");
+}
+
+/****************************************************************************
+* 레벨 변경
+****************************************************************************/
+function fn_updateUserLevel(){
+
+	fn_sessionRefresh();
+
+	let koreanLevelCode      = $("#koreanLevelSelectBox").find(".selected").data("value");
+	let koreanLevelName      = $("#koreanLevelSelectBox").find(".selected").text();
+	let englishLevelCode     = $("#englishLevelSelectBox").find(".selected").data("value");
+	let englishLevelName     = $("#englishLevelSelectBox").find(".selected").text();
+	let mathematicsLevelCode = $("#mathematicsLevelSelectBox").find(".selected").data("value");
+	let mathematicsLevelName = $("#mathematicsLevelSelectBox").find(".selected").text();
+
+	modalEvent.info("", "수정 하시겠습니까?", function(){
+
+		let formData = new FormData();
+		formData.append("koreanLevelCode", koreanLevelCode);
+		formData.append("koreanLevelName", koreanLevelName);
+		formData.append("englishLevelCode", englishLevelCode);
+		formData.append("englishLevelName", englishLevelName);
+		formData.append("mathematicsLevelCode", mathematicsLevelCode);
+		formData.append("mathematicsLevelName", mathematicsLevelName);
+
+		$.ajax({
+			url: encodeURI('/webuser/updateUserLevel.do'),
+			data: formData,
+			dataType: 'json',
+			processData: false,
+			contentType: false,
+			type: 'POST',
+			async: true,
+			success: function(data){
+				if(data.msgCode=='0'){
+
+					modalEvent.success("", data.msgDesc, function(){
+						$("#levelModal").modal("hide");
+						fn_selectUser();
+					});
+
+				}else if(data.msgCode=='-2'){
+                    modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                        fn_leftFormAction(data.returnUrl);
+                    });
+				}else{
+					modalEvent.danger("", data.msgDesc);
+				}
+			},
+			error : function(xhr, status, error) {
+				modalEvent.danger("", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+			},
+			beforeSend:function(xhr){
+				xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+			},
+			complete:function(){
+
+			}
+		});
+	});
+}
+
+/****************************************************************************
+* 카테고리 아이템 정보 조회(option) - 레벨
+****************************************************************************/
+function fn_selectListCategoryItemOption(){
+	let formData = new FormData();
+
+	$.ajax({
+		url: encodeURI('/webcategoryitem/selectListCategoryItemLevelOption.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: false,
+		success: function(data){
+			if(data.msgCode=='0'){
+				let choiceBoxHTML = '';
+				// 국어레벨
+				for(let i = 0; i < data.koreanLevelList.length; i++){
+					choiceBoxHTML += '<li class="option_item" data-value="'+data.koreanLevelList[i].categoryItemCode+'" onclick="fn_selectLevel(this)">'+data.koreanLevelList[i].categoryItemName+'</li>';
+				}
+				$("#koreanLevelSelectBox").empty().html(choiceBoxHTML).trigger("create");
+
+				choiceBoxHTML = '';
+				// 수학레벨
+				for(let i = 0; i < data.mathematicsLevelList.length; i++){
+					choiceBoxHTML += '<li class="option_item" data-value="'+data.mathematicsLevelList[i].categoryItemCode+'" onclick="fn_selectLevel(this)">'+data.mathematicsLevelList[i].categoryItemName+'</li>';
+				}
+				$("#mathematicsLevelSelectBox").empty().html(choiceBoxHTML).trigger("create");
+
+				choiceBoxHTML = '';
+				// 영어레벨
+				for(let i = 0; i < data.englishLevelList.length; i++){
+					choiceBoxHTML += '<li class="option_item" data-value="'+data.englishLevelList[i].categoryItemCode+'" onclick="fn_selectLevel(this)">'+data.englishLevelList[i].categoryItemName+'</li>';
+				}
+				$("#englishLevelSelectBox").empty().html(choiceBoxHTML).trigger("create");
+
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 사용자 조회
+****************************************************************************/
+function fn_selectUser(){
+
+	let formData = new FormData();
+
+	$.ajax({
+		url: encodeURI('/webuser/selectUser.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: true,
+		success: function(data){
+			if(data.msgCode=='0'){
+
+				$(".koreanLevelName").text(data.rows[0].koreanLevelName);
+				let koreanLi = $("#koreanLevelSelectBox").children("li")
+				for(let i=0; i<koreanLi.length; i++){
+					let liValue = koreanLi.eq(i).data("value");
+					if(liValue == data.rows[0].koreanLevelCode){
+						koreanLi.eq(i).addClass("selected");
+					}
+				}
+				$(".englishLevelName").text(data.rows[0].englishLevelName);
+				let englishLi = $("#englishLevelSelectBox").children("li")
+				for(let i=0; i<englishLi.length; i++){
+					let liValue = englishLi.eq(i).data("value");
+					if(liValue == data.rows[0].englishLevelCode){
+						englishLi.eq(i).addClass("selected");
+					}
+				}
+				$(".mathematicsLevelName").text(data.rows[0].mathematicsLevelName);
+				let mathematicsLi = $("#mathematicsLevelSelectBox").children("li")
+				for(let i=0; i<mathematicsLi.length; i++){
+					let liValue = mathematicsLi.eq(i).data("value");
+					if(liValue == data.rows[0].mathematicsLevelCode){
+						mathematicsLi.eq(i).addClass("selected");
+					}
+				}
+				$("#userName").text(data.rows[0].userName);
+				$("#loginId").text(data.rows[0].loginId);
+				$("#birth").text(data.rows[0].birth);
+				$("#gradeCIName").text(data.rows[0].gradeCIName);
+				// $("#schoolName").text(data.rows[0].schoolName);
+				$("#parentName").text(data.rows[0].parentName);
+				$("#parentPhoneNumber").text(fn_setFormatPhone(data.rows[0].parentPhoneNumber));
+
+			}else if(data.msgCode=='-2'){
+				modalEvent.danger("로그인 오류", data.msgDesc, function(){
+					fn_leftFormAction(data.returnUrl);
+				});
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 내정보 수정 이동
+****************************************************************************/
+function fn_updateUserIntro(){
+	let token = sessionStorage.getItem("token");
+	fn_leftFormAction("/webuser/updateUserIntro.do?token="+token);
+}
+
+/****************************************************************************
+* 국어 진단 테스트 이동
+****************************************************************************/
+function fn_selectListLevelTestKoreanIntro(){
+	let token = sessionStorage.getItem("token");
+	fn_leftFormAction("/webleveltestkorean/selectListLevelTestKoreanIntro.do?token="+token);
+}
+
+/****************************************************************************
+* 수학 진단 테스트 이동
+****************************************************************************/
+function fn_selectListLevelTestMathematicsIntro(){
+	let token = sessionStorage.getItem("token");
+	fn_leftFormAction("/webleveltestmathematics/selectListLevelTestMathematicsIntro.do?token="+token);
+}
+
+/****************************************************************************
+* 영어 진단 테스트 이동
+****************************************************************************/
+function fn_selectListLevelTestEnglishIntro(){
+	let token = sessionStorage.getItem("token");
+	fn_leftFormAction("/webleveltestenglish/selectListLevelTestEnglishIntro.do?token="+token);
+}
+
+</script>
+</th:block>
+</html>

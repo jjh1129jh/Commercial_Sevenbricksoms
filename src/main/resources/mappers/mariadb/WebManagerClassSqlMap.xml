@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebManagerClass">
+
+	<!--수업 교실 정보 총 갯수 조회 (total count)-->
+	<select id="selectTotalManagerClassCount" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*)   AS "totalCount"
+		  FROM CHAT_CLASS AS CC
+	INNER JOIN CHAT_CLASS_DETAIL AS CCD
+			ON CC.CHAT_CLASS_ID = CCD.CHAT_CLASS_ID
+		   AND CC.USE_YN = 'Y'
+		   AND CCD.USE_YN = 'Y'
+		   <!--AND CCD.START_TIME &lt;= DATE_FORMAT(NOW(), '%H:%i')
+		   AND CCD.END_TIME &gt;= DATE_FORMAT(NOW(), '%H:%i')-->
+		   AND CC.SB_COMPANY_ID = #{sbCompanyId}
+	</select>
+
+	<!--수업 교실 정보 리스트 조회 (List)-->
+	<select id="selectListManagerClass" parameterType="hashmap" resultType="hashmap">
+		SELECT CC.CHAT_CLASS_ID                 AS "chatClassId"
+			  ,CC.CHAT_CLASS_DETAIL_ID          AS "chatClassDetailId"
+			  ,CC.SB_COMPANY_ID                 AS "sbCompanyId"
+			  ,CC.TITLE                         AS "title"
+			  ,CC.CONTENT                       AS "content"
+			  ,CC.START_TIME                    AS "startTime"
+			  ,CC.END_TIME                      AS "endTime"
+			  ,CC.MAX_USER_COUNT                AS "maxUserCount"
+			  ,CC.NOW_USER_COUNT                AS "nowUserCount"
+		      ,CC.MANAGER_NAME                  AS "managerName"
+		      ,CC.SCREEN_YN                     AS "screenYn"
+		      ,CASE
+			   WHEN CC.START_TIME &lt;= DATE_FORMAT(NOW(), '%H:%i')
+			    AND CC.END_TIME &gt;= DATE_FORMAT(NOW(), '%H:%i')
+			   THEN 'Y'
+			   ELSE 'N'
+			   END                              AS "enterYn"
+		      ,CAST(@RNUM:=@RNUM + 1 AS CHAR)   AS "rowNum"
+		  FROM (
+		      	SELECT CC.CHAT_CLASS_ID                                              AS CHAT_CLASS_ID
+					  ,CCD.CHAT_CLASS_DETAIL_ID                                      AS CHAT_CLASS_DETAIL_ID
+					  ,CC.SB_COMPANY_ID                                              AS SB_COMPANY_ID
+					  ,CC.TITLE                                                      AS TITLE
+					  ,CC.CONTENT                                                    AS CONTENT
+					  ,DATE_FORMAT(CCD.START_TIME, '%H:%i')                          AS START_TIME
+					  ,DATE_FORMAT(CCD.END_TIME, '%H:%i')                            AS END_TIME
+					  ,CCD.MAX_USER_COUNT                                            AS MAX_USER_COUNT
+					  ,(SELECT COUNT(*)
+						  FROM CHAT_CLASS_USER_RELATION AS CCUR
+						 WHERE CCUR.USE_YN = 'Y'
+						   AND CCUR.CHAT_CLASS_ID = CC.CHAT_CLASS_ID
+						   AND CCUR.CHAT_CLASS_DETAIL_ID = CCD.CHAT_CLASS_DETAIL_ID
+						   AND CCUR.END_YN = 'N'
+						   AND CCUR.END_DATE IS NULL
+						   AND DATE_FORMAT(CCUR.WRITE_DATE, '%Y-%m-%d') = DATE_FORMAT(NOW(), '%Y-%m-%d')) AS NOW_USER_COUNT
+		      	      ,IFNULL((SELECT CCMR.MANAGER_NAME
+							     FROM CHAT_CLASS_MANAGER_RELATION AS CCMR
+							    WHERE CCMR.USE_YN = 'Y'
+							      AND CCMR.END_YN = 'N'
+							      AND CCMR.END_DATE IS NULL
+							      AND CCMR.CHAT_CLASS_ID = CC.CHAT_CLASS_ID
+							      AND CCMR.CHAT_CLASS_DETAIL_ID = CCD.CHAT_CLASS_DETAIL_ID
+							    LIMIT 0, 1), '')                                     AS MANAGER_NAME
+		      	      ,CC.SCREEN_YN                                                  AS SCREEN_YN
+				  FROM CHAT_CLASS AS CC
+			INNER JOIN CHAT_CLASS_DETAIL AS CCD
+					ON CC.CHAT_CLASS_ID = CCD.CHAT_CLASS_ID
+				   AND CC.USE_YN = 'Y'
+				   AND CCD.USE_YN = 'Y'
+				   <!--AND CCD.START_TIME &lt;= DATE_FORMAT(NOW(), '%H:%i')
+				   AND CCD.END_TIME &gt;= DATE_FORMAT(NOW(), '%H:%i')-->
+				   AND CC.SB_COMPANY_ID = #{sbCompanyId}
+			  ORDER BY CC.WRITE_DATE DESC
+		  ) AS CC, (SELECT @RNUM:=0) R
+	</select>
+
+	<!--수업 교실 정보 조회-->
+	<select id="selectManagerClass" parameterType="hashmap" resultType="hashmap">
+		SELECT CC.CHAT_CLASS_ID                                AS "chatClassId"
+			  ,CCD.CHAT_CLASS_DETAIL_ID                        AS "chatClassDetailId"
+			  ,CC.TITLE                                        AS "title"
+			  ,CC.CONTENT                                      AS "content"
+			  ,DATE_FORMAT(CC.WRITE_DATE, '%Y-%m-%d %H:%i:%S') AS "writeDate"
+		  FROM CHAT_CLASS AS CC
+    INNER JOIN CHAT_CLASS_DETAIL AS CCD
+			ON CC.CHAT_CLASS_ID = CCD.CHAT_CLASS_ID
+		   AND CC.USE_YN = 'Y'
+		   AND CCD.USE_YN = 'Y'
+		   AND CCD.CHAT_CLASS_DETAIL_ID     = #{chatClassDetailId}
+		 LIMIT 0, 1
+	</select>
+
+</mapper>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lagn="ko" xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="layout_modal">
+<div id="modalBox"></div>
+
+<script>
+// success Modal 셋팅
+function fn_setSuccessModal(targetId){
+	var successModalHTML = '';
+    successModalHTML += '<div class="modal fade success" id="'+targetId+'" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">';
+    successModalHTML += '    <div class="modal-dialog">';
+    successModalHTML += '        <div class="modal-content">';
+    successModalHTML += '            <div class="modal-body">';
+    successModalHTML += '                <p class="notice"></p>';
+    successModalHTML += '            </div>';
+
+    successModalHTML += '            <div class="modal-footer">';
+    successModalHTML += '                <div class="button_box">';
+    successModalHTML += '                    <button class="yes_btn">예</button>';
+    successModalHTML += '                </div>';
+    successModalHTML += '            </div>';
+    successModalHTML += '        </div>';
+    successModalHTML += '    </div>';
+    successModalHTML += '</div>';
+	
+	$("#modalBox").append(successModalHTML);
+}
+
+// danger Modal 셋팅
+function fn_setDangerModal(targetId){
+	var dangerModalHTML = '';
+    dangerModalHTML += '<div class="modal fade warning" id="'+targetId+'" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">';
+    dangerModalHTML += '    <div class="modal-dialog">';
+    dangerModalHTML += '        <div class="modal-content">';
+    dangerModalHTML += '            <div class="modal-body">';
+    dangerModalHTML += '                <p class="notice"></p>';
+    dangerModalHTML += '            </div>';
+
+    dangerModalHTML += '            <div class="modal-footer">';
+    dangerModalHTML += '                <div class="button_box">';
+    dangerModalHTML += '                    <button class="yes_btn">예</button>';
+    dangerModalHTML += '                </div>';
+    dangerModalHTML += '            </div>';
+    dangerModalHTML += '        </div>';
+    dangerModalHTML += '    </div>';
+    dangerModalHTML += '</div>';
+	
+	$("#modalBox").append(dangerModalHTML);
+}
+
+// warning Modal 셋팅
+function fn_setWarningModal(targetId){
+	var warningModalHTML = '';
+    warningModalHTML += '<div class="modal fade warning" id="'+targetId+'" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">';
+    warningModalHTML += '    <div class="modal-dialog">';
+    warningModalHTML += '        <div class="modal-content">';
+    warningModalHTML += '            <div class="modal-body">';
+    warningModalHTML += '                <p class="notice"></p>';
+    warningModalHTML += '            </div>';
+
+    warningModalHTML += '            <div class="modal-footer">';
+    warningModalHTML += '                <div class="button_box">';
+    warningModalHTML += '                    <button class="yes_btn">예</button>';
+    warningModalHTML += '                </div>';
+    warningModalHTML += '            </div>';
+    warningModalHTML += '        </div>';
+    warningModalHTML += '    </div>';
+    warningModalHTML += '</div>';
+	
+	$("#modalBox").append(warningModalHTML);
+}
+
+// info Modal 셋팅
+function fn_setInfoModal(targetId){
+	var infoModalHTML = '';
+    infoModalHTML += '<div class="modal fade info" id="'+targetId+'" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">';
+    infoModalHTML += '    <div class="modal-dialog">';
+    infoModalHTML += '        <div class="modal-content">';
+    infoModalHTML += '            <div class="modal-body">';
+    infoModalHTML += '                <p class="notice"></p>';
+    infoModalHTML += '            </div>';
+
+    infoModalHTML += '            <div class="modal-footer">';
+    infoModalHTML += '                <div class="button_box">';
+    infoModalHTML += '                    <button class="yes_btn">예</button>';
+    infoModalHTML += '                    <button class="no_btn">아니요</button>';
+    infoModalHTML += '                </div>';
+    infoModalHTML += '            </div>';
+    infoModalHTML += '        </div>';
+    infoModalHTML += '    </div>';
+    infoModalHTML += '</div>';
+	
+	$("#modalBox").append(infoModalHTML);
+}
+
+<!-- 팝업 -->
+var modalEvent = {
+	open : function(target, tit, msg){
+		if(target.length < 1){
+			throw new Error("there is no target element !");
+		}
+		
+		// target.find(".modal-header>.modal-name>.title").html(tit);
+        let text = '';
+        if(tit){
+            text = '<span class="title">'+tit+'</span><br>';
+        }
+
+		//엔터 처리
+		var enterMsg = msg.replace(/\r?\n/g, '<br>'); //msg;
+        text += enterMsg;
+		target.find(".modal-body>.notice").html(text);
+
+        modalArr.push("commonModal");
+        location.hash = 'commonModal';
+	
+		target.modal({keyboard:false, backdrop:'static'});
+	},
+	close : function(target){
+		//팝업 지우기
+		//target.modal("hide");
+		//target.parent().remove();
+
+        modalArr.pop();
+
+        if('N'==modalBackYn){
+            window.history.back();
+        }
+
+        $("#modalBox .modal").on('hide.bs.modal', function(){
+            $("#modalBox").children().remove();
+        });
+        $("#modalBox .modal").modal("hide");
+	},
+	success : function(tit, msg, callback){
+		//alert 팝업
+		//$(".modal_success .yes_btn").unbind("click");
+		
+		if($("#modalBox > .popupColored").length > 0){
+			modalEvent.close(target);
+		}
+		
+		// 모달 아이디 생성
+		var nowMilli = Date.now();
+		var targetId = "modal_success"+nowMilli;
+		
+		// 모달 셋팅
+		fn_setSuccessModal(targetId);
+		
+		// 현재 모달 설정
+		var target = $("#"+targetId);
+		
+		// 모달 열기
+		modalEvent.open(target, tit, msg);
+		
+		// 모달 이벤트
+		$("#"+targetId+" .yes_btn").click(function(e){
+			
+			modalEvent.close(target);
+
+			if(typeof callback != 'undefined' && callback){
+				if(typeof callback == 'function'){
+					callback();
+				} else {
+					if( callback ) {
+						eval( callback );
+					}
+				}
+			} 
+		});
+	},
+	danger : function(tit, msg, callback){
+		//alert 팝업
+		//$(".modal_danger .yes_btn").unbind("click");
+		
+		if($("#modalBox > .popupColored").length > 0){
+			modalEvent.close(target);
+		}
+		
+		// 모달 아이디 생성
+		var nowMilli = Date.now();
+		var targetId = "modal_danger"+nowMilli;
+		
+		// 모달 셋팅
+		fn_setDangerModal(targetId);
+		
+		// 현재 모달 설정
+		var target = $("#"+targetId);
+		
+		// 모달 열기
+		modalEvent.open(target, tit, msg);
+		
+		// 모달 이벤트
+		$("#"+targetId+" .yes_btn").click(function(e){
+
+			modalEvent.close(target);
+
+			if(typeof callback != 'undefined' && callback){
+				if(typeof callback == 'function'){
+					callback();
+				} else {
+					if( callback ) {
+						eval( callback );
+					}
+				}
+			} 
+		});
+	},
+	warning : function(tit, msg, callback){
+		//alert 팝업
+		//$(".modal_warning .yes_btn").unbind("click");
+		
+		if($("#modalBox > .popupColored").length > 0){
+			modalEvent.close(target);
+		}
+		
+		// 모달 아이디 생성
+		var nowMilli = Date.now();
+		var targetId = "modal_warning"+nowMilli;
+		
+		// 모달 셋팅
+		fn_setWarningModal(targetId);
+		
+		// 현재 모달 설정
+		var target = $("#"+targetId);
+		
+		// 모달 열기
+		modalEvent.open(target, tit, msg);
+		
+		// 모달 이벤트
+		$("#"+targetId+" .yes_btn").click(function(e){
+			
+			modalEvent.close(target);
+
+			if(typeof callback != 'undefined' && callback){
+				if(typeof callback == 'function'){
+					callback();
+				} else {
+					if( callback ) {
+						eval( callback );
+					}
+				}
+			} 
+		});
+	},
+	info : function(tit, msg, callback, callback2){
+		//alert 팝업
+		//$(".modal_info .yes_btn").unbind("click");
+		
+		if($("#modalBox > .popupColored").length > 0){
+			modalEvent.close(target);
+		}
+		
+		// 모달 아이디 생성
+		var nowMilli = Date.now();
+		var targetId = "modal_info"+nowMilli;
+		
+		// 모달 셋팅
+		fn_setInfoModal(targetId);
+		
+		// 현재 모달 설정
+		var target = $("#"+targetId);
+		
+		// 모달 열기
+		modalEvent.open(target, tit, msg);
+		
+		// 모달 확인 이벤트
+		$("#"+targetId+" .yes_btn").click(function(e){
+			
+			modalEvent.close(target);
+
+			if(typeof callback != 'undefined' && callback){
+				if(typeof callback == 'function'){
+					callback();
+				} else {
+					if( callback ) {
+						eval( callback );
+					}
+				}
+			} 
+		});
+		
+		// 모달 취소 이벤트
+		$("#"+targetId+" .no_btn").click(function(e){
+			
+			modalEvent.close(target);
+
+			if(typeof callback2 != 'undefined' && callback2){
+				if(typeof callback2 == 'function'){
+					callback2();
+				} else {
+					if( callback2 ) {
+						eval( callback2 );
+					}
+				}
+			} 
+		});
+	}
+}
+
+
+// 다중 팝업 index 조정
+$(document).on('show.bs.modal', '.modal', function (event) {
+	var zIndex = 1040 + (10 * $('.modal:visible').length);
+	$(this).css('z-index', zIndex);
+
+	setTimeout(function() {
+		$('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
+	}, 0);
+});
+</script>
+</th:block>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="kr"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{/web/layout/managerLayout}">
+<th:block layout:fragment="layout_css">
+<link rel="stylesheet" href="/css/web/managerHeader.css?v1.1">
+<link rel="stylesheet" href="/css/web/managernotice/managerNoticeSelectList.css?v1.0">
+<link rel="stylesheet" href="/js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.css">
+</th:block>
+
+<th:block layout:fragment="layout_top_script">
+<script>
+
+</script>
+</th:block>
+
+<th:block layout:fragment="layout_content">
+<section class="content_section">
+    <!-- left -->
+    <div class="content_left">
+        <article>
+            <p class="user">홍길동 선생님</p>
+            <p class="working_hours">[월,화,수 12시 ~ 18시 근무]</p>
+        </article>
+    </div>
+
+    <!-- right -->
+    <div class="content_right">
+        <article>
+            <div class="button_box">
+                <button class="back_btn">
+                    <img src="/image/back.svg" alt="뒤로가기"/>
+                    <span>설정</span>
+                </button>
+            </div>
+
+            <h3>공지알림</h3>
+
+            <div class="table_box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>번호</th>
+                            <th>일자</th>
+                            <th>제목</th>
+                            <th>작성자</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>01</td>
+                            <td>2024.01.01</td>
+                            <td>구매한 이용권은 상품으로 등록 기간 동안 온라인 학습이 제공된다.</td>
+                            <td>관리자</td>
+                        </tr>
+                        <tr>
+                            <td>01</td>
+                            <td>2024.01.01</td>
+                            <td>구매한 이용권은 상품으로 등록 기간 동안 온라인 학습이 제공된다.</td>
+                            <td>관리자</td>
+                        </tr>
+                        <tr>
+                            <td>01</td>
+                            <td>2024.01.01</td>
+                            <td>구매한 이용권은 상품으로 등록 기간 동안 온라인 학습이 제공된다.</td>
+                            <td>관리자</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </div>
+</section>
+</th:block>
+
+<th:block layout:fragment="layout_content_modal">
+</th:block>
+
+<th:block layout:fragment="layout_script">
+<script>
+    $('.back_btn').on('click', function(){
+        window.history.back();
+    });
+</script>
+</th:block>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html> 
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	  layout:decorate="~{/web/layout/emptyLayout}">
+<head>
+	<meta charset="utf-8" />
+
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="keyword" content="HTML, meta, tag, element, reference">
+	<meta name="description" content="HTML meta tag page">
+	<meta name="author" content="리얼스터디">
+	<meta name="description" content={props.description} data-react-helmet="true" />
+
+	<meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+	<meta http-equiv="Cache-Control" content="No-Cache" />
+	<meta http-equiv="pragma" content="No-cache" />
+	<meta http-equiv="expires" content="0" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+	<!-- sns미리보기 -->
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://samhago.com/">
+	<meta property="og:image" content="">
+	<meta property="og:title" content="쌤하고">
+	<meta property="og:description" content="스스로 공부하는 아아를 만드는 최고의 서비스!">
+
+	<!-- 사이트등록및소유확인 -->
+	<meta name="naver-site-verification" content="" />
+
+	<title>쌤하고</title>
+
+	<!-- 파비콘 -->
+	<link rel="shortcut icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+	<link rel="icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+
+	<!-- 베이스css -->
+	<link rel="stylesheet" href="/bootstrap/bootstrap-3.4.1-dist/css/bootstrap.min.css">
+
+	<!-- 적용css -->
+	<link rel="stylesheet" href="/css/web/common.css?v1.2">
+	<link rel="stylesheet" href="/css/web/modal.css?v2.0">
+	<link rel="stylesheet" href="/css/web/jquery-ui.css">
+	<link rel="stylesheet" href="/css/web/loadingAnimations2.css">
+	<link rel="stylesheet" href="/css/web/paymenthist/paymentHistInsert.css?v1.4">
+	<link rel="stylesheet" href="/css/web/paymenthist/paymentHistInsert_style.css?v1.1">
+
+	<!-- 베이스script -->
+	<script src="/js/web/jquery.min.js"></script>
+	<script src="/bootstrap/bootstrap-3.4.1-dist/js/bootstrap.min.js"></script>
+
+	<!-- 적용script -->
+	<script src="/js/web/jquery-ui.js"></script>
+	<script src="/js/web/common.js"></script>
+
+	<th:block th:replace="/web/include/modal :: layout_modal"></th:block>
+	<div class="loading-image-layer" style="z-index:2000;background:#000;opacity:.2;position:fixed;width:100%;height:100%;display:none;">
+		<ul>
+			<li></li>
+			<li></li>
+			<li></li>
+			<li></li>
+			<li></li>
+		</ul>
+	</div>
+</head>
+
+<body>
+<script type="text/javascript" src="https://cdn.iamport.kr/v1/iamport.js"></script>
+<script>
+
+let modalArr = new Array();
+let modalBackYn = 'Y';
+
+window.addEventListener('hashchange', modalCloseEvent, false);
+
+//가맹점 식별코드
+// let IMP = window.IMP;
+IMP.init("imp82853677");
+let imp_uid = "imp82853677";
+</script>
+<div class="project_wrap">
+	<div class="content_wrap">
+		<p class="title">결제하기</p>
+
+		<div class="month_box" id="productList">
+		</div>
+
+		<div class="pay_box">
+			<p class="name">결제방법 선택</p>
+
+			<div class="select left">
+				<input type="radio" id="select5" name="paymentType" value="card" checked><label for="select5">신용카드 결제</label>
+			</div>
+
+		   <!--<div class="select right">
+				<input type="radio" id="select6" name="paymentType" value="vbank"><label for="select6">가상계좌 입금</label>
+			</div>-->
+		</div>
+
+		<div class="terms_wrap">
+			<div class="check_wrap">
+				<label>
+					<input id="policy" class="checkHide" type="checkbox" name="ch_policy">
+					<div class="checkShow"></div>
+					<span>결제 동의(필수)</span>
+				</label>
+				<input type="hidden" id="policyTitle" value="">
+				<input type="hidden" id="essentialYn" value="">
+				<input type="hidden" id="policyId" value="">
+			</div>
+
+			<textarea class="gray_box" id="policyContent" readonly>
+			</textarea>
+		</div>
+
+		<div class="button_wrap">
+			<button type="button" class="btn left_btn" onClick="fn_back()">취소</button>
+			<button type="button" class="btn right_btn" id="insertPaymentHistBtn" onclick="fn_insertPaymentHist()">결제하기</button>
+		</div>
+		<div id="pgCover" class="page_cover"></div>
+	</div>
+</div>
+<script>
+$(function(){
+
+	// 이용권 리스트 조회
+	fn_selectListProduct();
+
+	// 결제 동의 조회
+	fn_selectPolicy2();
+
+	$("[name=product]").change(function(){
+		let id = $("[name=product]:checked").attr("id");
+		let num = id.substring(id.length-1, id.length);
+		let totalAmount = $("#discountPrice"+num).val();
+
+		$("#insertPaymentHistBtn").text(fn_numberFormat(totalAmount)+"원 결제하기");
+	});
+});
+
+
+/****************************************************************************
+* 이용권 리스트 조회
+****************************************************************************/
+function fn_selectListProduct(){
+
+	let formData = new FormData();
+
+	$.ajax({
+		url: encodeURI('/webproduct/selectListProduct.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: false,
+		success: function(data){
+			if(data.msgCode=='0'){
+
+				// 이용권 4개 기준
+				if(data.rows.length>0){
+					let length = data.rows.length;
+
+					let count = 0;
+
+					let listHTML = '';
+					listHTML += '<p class="name">학습개월 선택</p>';
+
+					for(let i=0; i<length; i++){
+						if(0 == count){
+							listHTML += '<div class="choice left">';
+						}else if(1 == count){
+							listHTML += '<div class="choice center1">';
+						}else if(2 == count){
+							listHTML += '<div class="choice center2">';
+						}else if(3 == count){
+							listHTML += '<div class="choice right">';
+						}
+
+						if(0 == count){
+							listHTML += '	<input type="radio" id="product'+i+'" name="product" value="'+data.rows[i].sbProductId+'" checked>';
+						}else{
+							listHTML += '	<input type="radio" id="product'+i+'" name="product" value="'+data.rows[i].sbProductId+'">';
+						}
+						listHTML += '	<label for="product'+i+'">';
+						listHTML += '		<p class="company">'+data.rows[i].title+'</p>';
+						listHTML += '		<p class="ticket">'+data.rows[i].productName+'</p>';
+						listHTML += '		<div class="bottom">';
+						listHTML += '			<p class="price">'+fn_numberFormat(data.rows[i].price)+'원</p>';
+						listHTML += '			<p class="discount">'+fn_numberFormat(data.rows[i].discountPrice)+'원</p>';
+						listHTML += '			<!--<p class="period"></p>-->';
+						listHTML += '		</div>';
+						listHTML += '	</label>';
+						listHTML += '	<input type="hidden" id="discountPrice'+i+'" name="discountPrice" value="'+data.rows[i].discountPrice+'">';
+						listHTML += '</div>';
+
+						count++;
+					}
+
+					$("#productList").empty().html(listHTML).trigger("create");
+
+					let id = $("[name=product]:checked").attr("id");
+					let num = id.substring(id.length-1, id.length);
+					let totalAmount = $("#discountPrice"+num).val();
+
+					$("#insertPaymentHistBtn").text(fn_numberFormat(totalAmount)+"원 결제하기");
+
+					/*// let listHTML = '<p class="name">학습개월 선택</p>';
+					let length = data.rows.length;
+					for(let i=0; i<length; i++){
+						let choiceDiv = $(".choice").eq(i);
+						choiceDiv.find(".ticket").text(data.rows[i].productName);
+						choiceDiv.find(".price").text(fn_numberFormat(data.rows[i].price));
+						if(true == fn_emptyCheck(data.rows[i].priceMonth)){
+							choiceDiv.find(".price").append("<span>(월 "+fn_numberFormat(data.rows[i].priceMonth)+")</span>");
+						}
+						choiceDiv.find(".discount").text(fn_numberFormat(data.rows[i].discountPrice)+"원");
+						/!*if(true == fn_emptyCheck(data.rows[i].discountPriceMonth)){
+							choiceDiv.find(".discount").append("<span>(월 "+fn_numberFormat(data.rows[i].discountPriceMonth)+")</span>");
+						}*!/
+						// choiceDiv.find(".period").text(data.rows[i].period+" 까지");
+						choiceDiv.find("[name=product]").val(data.rows[i].sbProductId);
+						choiceDiv.find("[name=discountPrice]").val(data.rows[i].discountPrice);
+					}
+
+					let id = $("[name=product]:checked").attr("id");
+					let num = id.substring(id.length-1, id.length);
+					let totalAmount = $("#discountPrice"+num).val();
+
+					$("#insertPaymentHistBtn").text(fn_numberFormat(totalAmount)+"원 결제하기");*/
+				}
+
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 결제 동의 조회
+****************************************************************************/
+function fn_selectPolicy2(){
+
+	let formData = new FormData();
+
+	$.ajax({
+		url: encodeURI('/webpolicy/selectPolicy2.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: false,
+		success: function(data){
+			if(data.msgCode=='0'){
+
+				$("input[name=count]").eq(0).val(0);
+				$("#policyContent").val(data.rows[0].content);
+				$("#policyTitle").val(data.rows[0].title);
+				$("#essentialYn").val(data.rows[0].essentialYn);
+				$("#policyId").val(data.rows[0].sbPolicyId);
+
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 결제 등록
+****************************************************************************/
+function fn_insertPaymentHist(){
+
+	let sbProductId = $("[name=product]:checked").val();
+	let paymentType = $("[name=paymentType]:checked").val();
+	let checkedPolicy = new Array();
+	let policyCheck = true;
+
+	if(true != fn_emptyCheck(sbProductId)){
+		modalEvent.warning("", "학습개월 정보가 없습니다.");
+
+		return;
+	}
+
+	if(true != fn_emptyCheck(paymentType)){
+		modalEvent.warning("", "결제방법 정보가 없습니다.");
+
+		return;
+	}
+
+	$("input[name=ch_policy]").each(function(){
+
+		let essentialYn = $("#essentialYn").val();
+		let checkYn     = $("#policy").is(":checked") == true?'Y':'N';
+		let policyTitle = $("#policyTitle").val();
+		let policyId    = $("#policyId").val();
+
+		if(essentialYn == 'Y'){
+
+			if(checkYn == 'Y'){
+				checkedPolicy.push(policyId);
+			}else{
+				modalEvent.warning("",policyTitle+"에 동의해주세요.");
+
+				policyCheck = false;
+
+				return false;
+			}
+		}else{
+			if(checkYn == 'Y'){
+				checkedPolicy.push(policyId);
+			}
+		}
+	});
+
+	if(false == policyCheck){
+		return;
+	}
+
+	modalEvent.info("", "결제하시겠습니까?", function(){
+
+		let formData = new FormData();
+		formData.append("paymentType", paymentType);
+		formData.append("sbProductId", sbProductId);
+		formData.append("checkedPolicy", checkedPolicy);
+
+		$.ajax({
+			url: encodeURI('/webpaymenthist/insertPaymentHist.do'),
+			data: formData,
+			dataType: 'json',
+			processData: false,
+			contentType: false,
+			type: 'POST',
+			success: function(data){
+				if(data.msgCode=='0'){
+					fn_paymentAPI(data);
+
+				}else if(data.msgCode=='-2'){
+                    modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                        fn_leftFormAction(data.returnUrl);
+                    });
+				}else{
+					modalEvent.danger("결제 오류", data.msgDesc);
+				}
+			},
+			error : function(xhr, status, error) {
+				modalEvent.danger("결제 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+			},
+			beforeSend:function(xhr){
+				xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+			},
+			complete:function(){
+
+			}
+		});
+	});
+}
+
+/****************************************************************************
+* PG 통합결제 API 결제요청   https://docs.iamport.kr/sdk/javascript-sdk?lang=ko#request_pay
+*****************************************************************************/
+function fn_paymentAPI(data) {
+	$(".page_cover").addClass("open");
+	IMP.request_pay({
+		pg: "html5_inicis.MOI9794673" // PG사 코드.상점ID
+	   ,pay_method: data.rows[0].paymentType
+	   ,merchant_uid: data.rows[0].merchantUid
+	   ,name: data.rows[0].productName
+	   ,amount: data.rows[0].amount
+	   ,buyer_email: ""
+	   ,buyer_name: data.rows[0].userName
+	   ,buyer_tel: data.rows[0].phoneNumber
+	   // ,display : {card_quota : [0]} // 할부개월수 제한
+	   ,m_redirect_url : encodeURI(fn_url()+"/webpaymenthist/selectPaymentHistCompleteMobileIntro.do") // 모바일 리다이렉트 url
+	   // ,buyer_addr: ""
+	   // ,buyer_postcode: ""
+	}, function (rsp) {
+
+		// 로그 히스토리 저장
+		fn_insertLogHistory2(rsp);
+
+		//DB저장
+		if (rsp.success) {
+			let formData = new FormData();
+			formData.append("success",rsp.success);
+			formData.append("status",rsp.status);
+			formData.append("receiptUrl",rsp.receipt_url);
+			formData.append("pgType",rsp.pg_type);
+			formData.append("pgTid",rsp.pg_tid);
+			formData.append("pgProvider",rsp.pg_provider);
+			formData.append("payMethod",rsp.pay_method);
+			formData.append("paidAt",rsp.paid_at);
+			formData.append("paidAmount",rsp.paid_amount);
+			formData.append("name",rsp.name);
+			formData.append("merchantUid",rsp.merchant_uid);
+			formData.append("impUid",rsp.imp_uid);
+			formData.append("customData",rsp.custom_data);
+			formData.append("currency",rsp.currency);
+			formData.append("cardQuota",rsp.card_quota);
+			formData.append("cardNumber",rsp.card_number);
+			formData.append("cardName",rsp.card_name);
+			formData.append("buyerTel",rsp.buyer_tel);
+			formData.append("buyerPostcode",rsp.buyer_postcode);
+			formData.append("buyerName",rsp.buyer_name);
+			formData.append("buyerEmail",rsp.buyer_email);
+			formData.append("buyerAddr",rsp.buyer_addr);
+			formData.append("bankName",rsp.bank_name);
+			formData.append("applyNum",rsp.apply_num);
+
+			formData.append("monthCount",data.rows[0].monthCount);
+			formData.append("sbProductId",data.rows[0].sbProductId);
+
+			$.ajax({
+				url: encodeURI('/webpaymenthist/updatePaymentHist.do'),
+				data: formData,
+				dataType: 'json',
+				processData: false,
+				contentType: false,
+				type: 'POST',
+				success: function(data){
+					if(data.msgCode=='0'){
+
+					}else if(data.msgCode=='-2'){
+                        modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                            fn_leftFormAction(data.returnUrl);
+                        });
+					}else{
+						modalEvent.danger("조회 오류", data.msgDesc);
+					}
+				},
+				error : function(xhr, status, error) {
+					modalEvent.danger("수정 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+				},
+				beforeSend:function(xhr){
+					xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+				},
+				complete:function(){
+
+				}
+			}).done(function (data) {
+				modalEvent.success("", data.msgDesc, function(){
+					let token = sessionStorage.getItem("token");
+					let pagingParam = "?token="+token;
+
+					location.href = fn_url()+"/weblogin/userLoginIntro.do"+pagingParam;
+				});
+				$(".page_cover").removeClass("open");
+			});
+		} else {
+
+			// 결제 실패 시 로직,
+ 			let formData = new FormData();
+         	formData.append("errorMsg",rsp.error_msg);
+         	formData.append("success",rsp.success);
+         	formData.append("status",rsp.status);
+         	formData.append("pgType",rsp.pg_type);
+         	formData.append("pgProvider",rsp.pg_provider);
+         	formData.append("payMethod",rsp.pay_method);
+         	formData.append("merchantUid",rsp.merchant_uid);
+         	formData.append("impUid",rsp.imp_uid);
+
+         	$.ajax({
+       			url: encodeURI('/webpaymenthist/updatePaymentHist.do'),
+       			data: formData,
+       			dataType: 'json',
+       			processData: false,
+       			contentType: false,
+       			type: 'POST',
+				success: function(data){
+					if(data.msgCode=='0'){
+
+					}else if(data.msgCode=='-2'){
+                        modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                            fn_leftFormAction(data.returnUrl);
+                        });
+					}else{
+						modalEvent.danger("조회 오류", data.msgDesc);
+					}
+				},
+				error : function(xhr, status, error) {
+					modalEvent.danger("수정 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+				},
+				beforeSend:function(xhr){
+					xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+				},
+				complete:function(){
+
+				}
+			}).done(function (data) {
+				modalEvent.success("", rsp.error_msg, function(){
+					fn_reload();
+				});
+				$(".page_cover").removeClass("open");
+			});
+		}
+	});
+}
+
+/****************************************************************************
+* 로그 히스토리 등록
+****************************************************************************/
+function fn_insertLogHistory2(rsp){
+
+	//object 선언 후 데이터 등록
+	let itemData = new Object();
+	itemData.rsp = rsp;
+
+	//json 변경
+	let rspData = JSON.stringify(itemData);
+
+	let formData = new FormData();
+	formData.append("IMPrsp", rspData);
+
+	$.ajax({
+		url: encodeURI('/loghistory/insertLogHistory2.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		success: function(data){
+
+		},
+		error : function(xhr, status, error) {
+
+		},
+		beforeSend:function(xhr){
+
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+</script>
+</body>
+</html>

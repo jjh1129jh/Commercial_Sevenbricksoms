@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+	<th:block th:replace="/admin/include/head :: layout_head"></th:block>
+</head>
+
+<body>
+<!--	<th:block th:replace="/admin/common/header :: layout_header"></th:block>-->
+
+	<!-- 왼쪽메뉴 -->
+	<th:block th:replace="/admin/common/leftMenu :: layout_leftMenu"></th:block>
+
+	<!-- 오른쪽내용 -->
+	<th:block layout:fragment="layout_content"></th:block>
+</body>
+</html>

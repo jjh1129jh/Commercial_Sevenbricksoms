@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="kr"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{/web/layout/managerLayout}">
+<th:block layout:fragment="layout_css">
+<link rel="stylesheet" href="/css/web/managerHeader.css?v1.1">
+<link rel="stylesheet" href="/css/web/manager/managerSelect.css?v1.0">
+</th:block>
+
+<th:block layout:fragment="layout_top_script">
+<script>
+
+</script>
+</th:block>
+
+<th:block layout:fragment="layout_content">
+<section class="content_section">
+    <!-- left -->
+    <div class="content_left">
+        <article>
+            <p class="user">홍길동 선생님</p>
+            <p class="working_hours">[월,화,수 12시 ~ 18시 근무]</p>
+        </article>
+    </div>
+
+    <!-- right -->
+    <div class="content_right">
+        <article>
+            <div class="button_box">
+                <button class="back_btn">
+                    <img src="/image/back.svg" alt="뒤로가기"/>
+                    <span>설정</span>
+                </button>
+            </div>
+
+            <h3>내정보</h3>
+            <div class="form_box">
+                <h5>기본정보</h5>
+                <div class="form_top">
+                    <ul>
+                        <li class="mg_none">
+                            <label>성함</label>
+                            <input type="text" id="managerName"/>
+                        </li>
+                        <li>
+                            <label>성별</label>
+                            <input type="text" value="여"/>
+                        </li>
+                        <li>
+                            <label>근무시작일</label>
+                            <input type="text" value="2024년 01월 01일"/>
+                        </li>
+                        <li class="mg_none">
+                            <label>나이</label>
+                            <input type="text" value="26"/>
+                        </li>
+                        <li class="change_box">
+                            <label>연락처</label>
+                            <input type="text" id="phoneNumber"/>
+                            <div class="button_box">
+                                <button class="change_btn">연락처 변경</button>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="form_bottom">
+                    <div class="form_bottom_left">
+                        <h5>계정정보</h5>
+                        <ul>
+                            <li>
+                                <label>아이디</label>
+                                <input type="text" id="loginId"/>
+                            </li>
+                            <li class="change_box">
+                                <label>비밀번호</label>
+                                <input type="password" value="0000"/>
+                                <div class="button_box">
+                                    <button class="change_btn">비밀번호 변경</button>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="form_bottom_right">
+                        <h5>수업정보</h5>
+                        <ul>
+                            <li>
+                                <label>근무일</label>
+                                <textarea>
+월 (12:00 ~ 18:00)
+화 (12:00 ~ 18:00) 
+수 (12:00 ~ 18:00)
+                                </textarea>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</th:block>
+
+<th:block layout:fragment="layout_content_modal">
+</th:block>
+
+<th:block layout:fragment="layout_script">
+<script>
+
+$(function(){
+    fn_selectManager();
+});
+
+/****************************************************************************
+* 수업 교실 리스트 조회
+****************************************************************************/
+function fn_selectManager(){
+
+	let formData = new FormData();
+
+	$.ajax({
+		url: encodeURI('/webmanager/selectManager.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: true,
+		success: function(data){
+			if(data.msgCode=='0'){
+                $("#managerName").val(data.rows[0].name);
+                $("#phoneNumber").val(data.rows[0].phoneNumber);
+                $("#loginId").val(data.rows[0].loginId);
+
+			}else if(data.msgCode=='-2'){
+				modalEvent.danger("로그인 오류", data.msgDesc, function(){
+					fn_leftFormAction(data.returnUrl);
+				});
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+			// 로딩열기
+			$(".loading-image-layer").show();
+		},
+		complete:function(){
+            // 로딩닫기
+            $(".loading-image-layer").hide();
+		}
+	});
+}
+
+/****************************************************************************
+* 설정 이동
+****************************************************************************/
+function fn_selectManagerSettingIntro(){
+	let pagingParam = "?token="+sessionStorage.getItem("token");
+
+	fn_leftFormAction("/webmanagersetting/selectManagerSettingIntro.do"+pagingParam);
+}
+
+    $('.change_btn').on('click', function(){
+        $(this).closest('li').addClass('change');
+        $(this).html('수정');
+    });
+</script>
+</th:block>
+</html>

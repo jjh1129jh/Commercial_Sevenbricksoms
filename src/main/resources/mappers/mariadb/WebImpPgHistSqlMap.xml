@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebImpPgHist">
+
+	<select id="selectImpPgHist" parameterType="hashmap" resultType="hashmap">
+		SELECT SIPH.SB_IMP_PG_HIST_ID  AS "sbImpPgHistId"
+		  FROM SB_IMP_PG_HIST AS SIPH
+		 WHERE SIPH.MERCHANT_UID = #{merchantUid}
+	     LIMIT 0, 1
+	</select>
+
+	<insert id="insertImpPgHist" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbImpPgHistId},LPAD((SELECT NEXTVAL(SB_IMP_PG_HIST_SEQ)), 10, 0))
+		</selectKey>
+		INSERT INTO SB_IMP_PG_HIST(
+					 SB_IMP_PG_HIST_ID
+					,SB_COMPANY_ID
+					,SB_USER_ID
+					,SB_PRODUCT_ID
+					,MERCHANT_UID
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,(SELECT SU.SB_COMPANY_ID
+		                FROM SB_USER AS SU
+		               WHERE SU.USE_YN = 'Y'
+		                 AND SU.SB_USER_ID = #{sbUserId}
+		               LIMIT 0, 1)
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{sbProductId, jdbcType=VARCHAR}
+					,#{merchantUid, jdbcType=VARCHAR}
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,NOW()
+		)
+	</insert>
+
+	<update id="updateImpPgHist" parameterType="hashmap">
+		UPDATE SB_IMP_PG_HIST
+		   SET MOD_ID           = #{modId}
+		      ,CUD_FLAG         = 'U'
+		      ,SUCCESS          = #{success, jdbcType=VARCHAR}
+			  ,ERROR_CODE       = #{errorCode, jdbcType=VARCHAR}
+			  ,ERROR_MSG        = #{errorMsg, jdbcType=VARCHAR}
+			  ,IMP_UID          = #{impUid, jdbcType=VARCHAR}
+			  ,PAY_METHOD       = #{payMethod, jdbcType=VARCHAR}
+			  ,PAID_AMOUNT      = #{paidAmount, jdbcType=VARCHAR}
+			  ,STATUS           = #{status, jdbcType=VARCHAR}
+			  ,NAME             = #{name, jdbcType=VARCHAR}
+			  ,PG_PROVIDER      = #{pgProvider, jdbcType=VARCHAR}
+			  ,EMB_PG_PROVIDER  = #{embPgProvider, jdbcType=VARCHAR}
+			  ,PG_TID           = #{pgTid, jdbcType=VARCHAR}
+			  ,BUYER_NAME       = #{buyerName, jdbcType=VARCHAR}
+			  ,BUYER_EMAIL      = #{buyerEmail, jdbcType=VARCHAR}
+			  ,BUYER_TEL        = #{buyerTel, jdbcType=VARCHAR}
+			  ,BUYER_ADDR       = #{buyerAddr, jdbcType=VARCHAR}
+			  ,BUYER_POSTCODE   = #{buyerPostCode, jdbcType=VARCHAR}
+			  ,CARD_NAME        = #{cardName, jdbcType=VARCHAR}
+			  ,CARD_NUMBER      = #{cardNumber, jdbcType=VARCHAR}
+			  ,CARD_QUOTA       = #{cardQuota, jdbcType=VARCHAR}
+			  ,CUSTOM_DATA      = #{customData, jdbcType=VARCHAR}
+			  ,PAID_AT          = #{paidAt, jdbcType=VARCHAR}
+			  ,RECEIPT_URL      = #{receiptUrl, jdbcType=VARCHAR}
+			  ,APPLY_NUM        = #{applyNum, jdbcType=VARCHAR}
+			  ,VBANK_NUM        = #{vbankNum, jdbcType=VARCHAR}
+			  ,VBANK_NAME       = #{vbankName, jdbcType=VARCHAR}
+			  ,VBANK_HOLDER     = #{vbankHolder, jdbcType=VARCHAR}
+			  ,VBANK_DATE       = #{vbankDate, jdbcType=VARCHAR}
+		      ,CUD_FLAG         = 'U'
+		 WHERE USE_YN            = 'Y'
+		   AND MERCHANT_UID      = #{merchantUid}
+		   AND SB_IMP_PG_HIST_ID = #{sbImpPgHistId}
+	</update>
+</mapper>

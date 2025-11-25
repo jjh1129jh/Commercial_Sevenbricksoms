@@ -1,0 +1,628 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebStudyTestMathematics">
+	
+	<!-- 수학 테스트 결과 리스트 조회 -->
+	<select id="selectListStudyTestMathematics" parameterType="hashmap" resultType="hashmap">
+		SELECT STM.SB_STUDY_TEST_MATHEMATICS_ID                          AS "sbStudyTestMathematicsId"
+		      ,STM.LEVEL_CI_NAME                                         AS "levelCIName"
+		      ,STM.CHAPTER                                               AS "chapter"
+		      ,STM.CHAPTER_ORIGIN                                        AS "chapterOrign"
+		      ,DATE_FORMAT(STM.STUDY_DATE, '%Y-%m-%d %H:%i:%s')          AS "studyDate"
+		      ,STM.TOTAL_TEST_COUNT                                      AS "totalTestCount"
+		      ,STM.ANSWER_TEST_COUNT                                     AS "answerTestCount"
+ 		      ,TIME_FORMAT(SEC_TO_TIME(STM.TOTAL_TEST_TIME), '%H:%i:%s') AS "totalTestTime"
+		      ,STM.FIRST_ANSWER_TEST_COUNT                               AS "firstAnswerTestCount"
+		      ,STM.FIRST_TEST_SCORE                                      AS "firstTestScore"
+		      ,STM.REVIEW_TEST_SCORE                                     AS "reviewTestScore"
+		      ,DATE_FORMAT(STM.REVIEW_DATE, '%Y-%m-%d')                  AS "reviewDate"
+		      ,STM.REVIEW_COUNT                                          AS "reviewCount"
+		      ,STM.BRICK                                                 AS "brick"
+		      ,CASE
+		       WHEN STM.TEST_TYPE = '1'
+		       THEN '최초학습'
+		       WHEN STM.TEST_TYPE = '2'
+		       THEN '복습'
+		       WHEN STM.TEST_TYPE = '3'
+		       THEN '진단평가'
+		       ELSE ''
+		       END                                                       AS "testType"
+		      ,STM.TEST_KIND                                             AS "testKind"
+		  FROM SB_STUDY_TEST_MATHEMATICS AS STM
+		 WHERE STM.USE_YN  = 'Y'
+		   AND STM.SB_USER_ID = #{sbUserId}
+		   AND DATE_FORMAT(STM.STUDY_DATE, '%Y-%m') = #{searchMonth}
+	  ORDER BY STM.STUDY_DATE DESC
+	</select>
+
+	<!-- 수학 테스트 결과 리스트 조회 (주간 학습 보고서) -->
+	<select id="selectListStudyTestMathematicsTestReportWeek" parameterType="hashmap" resultType="hashmap">
+		SELECT DATE_FORMAT(SSTM.STUDY_DATE, '%c월%e일')                                     AS "studyDate"
+			  ,DAYOFWEEK(SSTM.STUDY_DATE)                                                  AS "dayOfWeek"
+			  ,SSTM.CHAPTER_ORIGIN                                                         AS "chapterOrigin"
+			  ,SSTM.CHAPTER                                                                AS "chapter"
+			  ,SSTM.TOTAL_TEST_COUNT                                                       AS "totalTestCount"
+			  ,SSTM.FIRST_ANSWER_TEST_COUNT                                                AS "firstAnswerTestCount"
+			  ,MAX(SSTM.ANSWER_TEST_COUNT)                                                 AS "answerTestCountMax"
+			  ,(SELECT COUNT(*)
+				  FROM SB_STUDY_TEST_MATHEMATICS AS SSTM3
+				 WHERE SSTM3.USE_YN = 'Y'
+				   AND SSTM3.LEVEL_CI_CODE = #{levelCICode}
+				   AND SSTM3.TEST_TYPE = '2'
+				   AND SSTM3.CHAPTER_ORIGIN = SSTM.CHAPTER_ORIGIN
+				   AND DATE_FORMAT(SSTM3.STUDY_DATE, '%Y-%m-%d') = SSTM.STUDY_DATE)        AS "reviewCount"
+			  ,MAX(SSTM.BRICK)                                                             AS "brickMax"
+		  FROM (
+				SELECT DATE_FORMAT(SSTM.STUDY_DATE, '%Y-%m-%d') AS STUDY_DATE
+					  ,SSTM.CHAPTER_ORIGIN                      AS CHAPTER_ORIGIN
+					  ,SSTM.SB_USER_ID                          AS SB_USER_ID
+					  ,SSTM.FIRST_ANSWER_TEST_COUNT             AS FIRST_ANSWER_TEST_COUNT
+					  ,SSTM.ANSWER_TEST_COUNT                   AS ANSWER_TEST_COUNT
+					  ,SSTM.BRICK                               AS BRICK
+					  ,SSTM.SB_STUDY_TEST_MATHEMATICS_ID            AS SB_STUDY_TEST_MATHEMATICS_ID
+					  ,SSTM.CHAPTER                             AS CHAPTER
+					  ,SSTM.TOTAL_TEST_COUNT                    AS TOTAL_TEST_COUNT
+				  FROM SB_STUDY_TEST_MATHEMATICS AS SSTM
+			INNER JOIN (
+						SELECT SSTM2.STUDY_DATE
+							  ,SSTM2.CHAPTER_ORIGIN
+							  ,SSTM2.SB_USER_ID
+							  ,SSTM2.FIRST_ANSWER_TEST_COUNT
+						  FROM (
+								SELECT DATE_FORMAT(SSTM2.STUDY_DATE, '%Y-%m-%d') AS STUDY_DATE
+									  ,SSTM2.CHAPTER_ORIGIN                      AS CHAPTER_ORIGIN
+									  ,SSTM2.SB_USER_ID                          AS SB_USER_ID
+									  ,SSTM2.FIRST_ANSWER_TEST_COUNT             AS FIRST_ANSWER_TEST_COUNT
+								  FROM SB_STUDY_TEST_MATHEMATICS AS SSTM2
+								 WHERE SSTM2.USE_YN = 'Y'
+								   AND SSTM2.SB_USER_ID = #{sbUserId}
+								   AND SSTM2.LEVEL_CI_CODE = #{levelCICode}
+								   AND SSTM2.TEST_KIND = '1'
+								   AND SSTM2.STUDY_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+								   AND SSTM2.STUDY_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+						  ) AS SSTM2
+					  GROUP BY SSTM2.STUDY_DATE
+							  ,SSTM2.CHAPTER_ORIGIN
+							  ,SSTM2.SB_USER_ID
+							  ,SSTM2.FIRST_ANSWER_TEST_COUNT
+			) AS SSTM2
+					ON SSTM.STUDY_DATE &gt;= DATE_FORMAT(SSTM2.STUDY_DATE, '%Y-%m-%d 00:00:00')
+				   AND SSTM.STUDY_DATE &lt;= DATE_FORMAT(SSTM2.STUDY_DATE, '%Y-%m-%d 23:59:59')
+				   AND SSTM.CHAPTER_ORIGIN = SSTM2.CHAPTER_ORIGIN
+				   AND SSTM.SB_USER_ID = SSTM2.SB_USER_ID
+				   AND SSTM.FIRST_ANSWER_TEST_COUNT = SSTM2.FIRST_ANSWER_TEST_COUNT
+				   AND SSTM.USE_YN = 'Y'
+		  ) AS SSTM
+		GROUP BY SSTM.STUDY_DATE
+				,SSTM.CHAPTER_ORIGIN
+				,SSTM.CHAPTER
+				,SSTM.TOTAL_TEST_COUNT
+				,FIRST_ANSWER_TEST_COUNT
+		ORDER BY SSTM.STUDY_DATE ASC
+				,SSTM.CHAPTER_ORIGIN*1 ASC
+	</select>
+
+	<!-- 수학 테스트 결과 리스트 조회 (월간 학습 보고서) -->
+	<select id="selectListStudyTestMathematicsTestReportMonth" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTM.CONTENT_CODE  AS "contentCode"
+			  ,SSTM.CONTENT_NAME  AS "contentName"
+			  ,SSTM.TOTAL_COUNT   AS "totalCount"
+			  ,SSTM.ANSWER_COUNT  AS "answerCount"
+		  FROM (
+				SELECT SCI.CODE                                     AS CONTENT_CODE
+					  ,SCI.NAME                                     AS CONTENT_NAME
+					  ,IFNULL(SSTM.TOTAL_COUNT, 0)                  AS TOTAL_COUNT
+					  ,IFNULL(SSTM.ANSWER_COUNT, 0)                 AS ANSWER_COUNT
+					  ,SCI.REMARK2
+					  ,SCI.REMARK3
+				  FROM SB_CATEGORY_ITEM AS SCI
+			 LEFT JOIN (
+							SELECT SSTM.CONTENT_CODE                                     AS CONTENT_CODE
+								  ,SSTM.CONTENT_NAME                                     AS CONTENT_NAME
+								  ,COUNT(*)                                              AS TOTAL_COUNT
+								  ,COUNT(CASE WHEN SSTM.USER_ANSWER_YN = 'Y' THEN 1 END) AS ANSWER_COUNT
+							  FROM SB_STUDY_TEST_MATHEMATICS_DETAIL AS SSTM
+							 WHERE SSTM.USE_YN = 'Y'
+							   AND SSTM.SB_USER_ID = #{sbUserId}
+							   AND SSTM.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+							   AND SSTM.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+							   AND SSTM.LEVEL_CI_CODE = #{levelCICode}
+							   AND SSTM.SB_STUDY_TEST_MATHEMATICS_ID IN (
+																	SELECT SSTM2.SB_STUDY_TEST_MATHEMATICS_ID
+																	  FROM SB_STUDY_TEST_MATHEMATICS AS SSTM2
+																	 WHERE SSTM2.USE_YN = 'Y'
+																	   AND SSTM2.SB_USER_ID = #{sbUserId}
+																	   AND SSTM2.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+																	   AND SSTM2.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+																	   AND SSTM2.LEVEL_CI_CODE = #{levelCICode}
+																	   AND SSTM2.TEST_KIND = #{testKind}
+								 )
+							GROUP BY SSTM.CONTENT_CODE
+									,SSTM.CONTENT_NAME
+			 ) AS SSTM
+					ON SCI.CODE = SSTM.CONTENT_CODE
+				   AND SCI.NAME = SSTM.CONTENT_NAME
+		  ) AS SSTM
+		 WHERE SSTM.REMARK3 = 'MA_CONTENT'
+		   AND SSTM.REMARK2 LIKE CONCAT('%', #{testKind}, '%')
+	</select>
+
+	<!-- 수학 테스트 결과 레벨 그룹 리스트 조회 (월간 학습 보고서) -->
+	<select id="selectListStudyTestMathematicsTestReportMonthLevelGroup" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTM.LEVEL_CI_CODE   AS "levelCICode"
+		      ,SSTM.LEVEL_CI_NAME   AS "levelCIName"
+		  FROM SB_STUDY_TEST_MATHEMATICS AS SSTM
+		 WHERE SSTM.USE_YN = 'Y'
+		   AND SSTM.SB_USER_ID = #{sbUserId}
+		   AND SSTM.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+		   AND SSTM.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+		   AND SSTM.TEST_KIND IN ('1', '2')
+	  GROUP BY SSTM.LEVEL_CI_CODE
+		      ,SSTM.LEVEL_CI_NAME
+	</select>
+
+	<!-- 수학 테스트 결과 어제 학습 회차 갯수 조회 (배치) -->
+	<select id="selectListStudyTestMathematicsCountStudyMonthBatch" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*) AS "count"
+		  FROM (
+				SELECT SSTM.CHAPTER_ORIGIN
+				  FROM SB_STUDY_TEST_MATHEMATICS AS SSTM
+				 WHERE SSTM.USE_YN = 'Y'
+				   AND SSTM.SB_USER_ID = #{sbUserId}
+<!--				   AND SSTM.LEVEL_CI_CODE = #{levelCICode}-->
+				   AND SSTM.STUDY_DATE &gt;= DATE_FORMAT(#{studyDate}, '%Y-%m-%d 00:00:00')
+				   AND SSTM.STUDY_DATE &lt;= DATE_FORMAT(#{studyDate}, '%Y-%m-%d 23:59:59')
+				   AND SSTM.TEST_KIND != '5'
+				   AND SSTM.TEST_TYPE != '3'
+			  GROUP BY SSTM.CHAPTER_ORIGIN
+		  ) AS SSTM
+	</select>
+
+	<!-- 월간 학습 보고서 평균 정답률, 상위 조회 (배치) -->
+	<select id="selectStudyTestMathematicsAverageScoreBatch" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTM.RATE             AS "mathematicsAverageScore"
+			  ,CASE
+			   WHEN SSTM.RATE &gt;= 95
+			   THEN '5'
+			   WHEN SSTM.RATE &gt;= 90
+			   THEN '10'
+			   WHEN SSTM.RATE &gt;= 85
+			   THEN '15'
+			   WHEN SSTM.RATE &gt;= 80
+			   THEN '20'
+			   WHEN SSTM.RATE &gt;= 75
+			   THEN '25'
+			   WHEN SSTM.RATE &gt;= 70
+			   THEN '30'
+			   WHEN SSTM.RATE &gt;= 65
+			   THEN '35'
+			   WHEN SSTM.RATE &gt;= 60
+			   THEN '40'
+			   WHEN SSTM.RATE &gt;= 55
+			   THEN '45'
+			   WHEN SSTM.RATE &gt;= 50
+			   THEN '50'
+			   WHEN SSTM.RATE &gt;= 45
+			   THEN '55'
+			   WHEN SSTM.RATE &gt;= 40
+			   THEN '60'
+			   WHEN SSTM.RATE &gt;= 35
+			   THEN '65'
+			   WHEN SSTM.RATE &gt;= 30
+			   THEN '70'
+			   WHEN SSTM.RATE &gt;= 25
+			   THEN '75'
+			   WHEN SSTM.RATE &gt;= 20
+			   THEN '80'
+			   WHEN SSTM.RATE &gt;= 15
+			   THEN '85'
+			   WHEN SSTM.RATE &gt;= 10
+			   THEN '90'
+			   WHEN SSTM.RATE &gt;= 5
+			   THEN '95'
+			   ELSE '100'
+			   END                   AS "mathematicsTopPercent"
+		  FROM (
+				SELECT IFNULL(ROUND(SSTM.ANSWER_COUNT / SSTM.TOTAL_COUNT * 100), 0) AS RATE
+				  FROM (
+						SELECT COUNT(*) AS TOTAL_COUNT
+							  ,COUNT(CASE WHEN SSTM.USER_ANSWER_YN = 'Y' THEN 1 END) AS ANSWER_COUNT
+						  FROM SB_STUDY_TEST_MATHEMATICS_DETAIL AS SSTM
+						 WHERE SSTM.USE_YN = 'Y'
+						   AND SSTM.SB_USER_ID = #{sbUserId}
+						   AND SSTM.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+						   AND SSTM.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+						   AND SSTM.SB_STUDY_TEST_MATHEMATICS_ID IN (
+																SELECT SSTM2.SB_STUDY_TEST_MATHEMATICS_ID
+																  FROM SB_STUDY_TEST_MATHEMATICS AS SSTM2
+																 WHERE SSTM2.USE_YN = 'Y'
+																   AND SSTM2.SB_USER_ID = #{sbUserId}
+																   AND SSTM2.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+																   AND SSTM2.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+																   AND SSTM2.TEST_KIND IN ('1', '2')
+							 )
+				  ) AS SSTM
+		  ) AS SSTM
+	</select>
+
+	<!-- 수학 테스트 결과 상세 조회 -->
+	<select id="selectStudyTestMathematics" parameterType="hashmap" resultType="hashmap">
+		SELECT STK.SB_STUDY_TEST_MATHEMATICS_ID                          AS "sbStudyTestMathematicsId"
+		      ,STK.LEVEL_CI_NAME                                         AS "levelCIName"
+		      ,STK.CHAPTER                                               AS "chapter"
+		      ,STK.CHAPTER_ORIGIN                                        AS "chapterOrign"
+		      ,DATE_FORMAT(STK.STUDY_DATE, '%Y-%m-%d')                   AS "studyDate"
+		      ,STK.TOTAL_TEST_COUNT                                      AS "totalTestCount"
+		      ,STK.ANSWER_TEST_COUNT                                     AS "answerTestCount"
+ 		      ,TIME_FORMAT(SEC_TO_TIME(STK.TOTAL_TEST_TIME), '%H:%i:%s') AS "totalTestTime"
+		      ,STK.FIRST_ANSWER_TEST_COUNT                               AS "firstAnswerTestCount"
+		      ,STK.FIRST_TEST_SCORE                                      AS "firstTestScore"
+		      ,STK.REVIEW_TEST_SCORE                                     AS "reviewTestScore"
+		      ,DATE_FORMAT(STK.REVIEW_DATE, '%Y-%m-%d')                  AS "reviewDate"
+		      ,STK.REVIEW_COUNT                                          AS "reviewCount"
+		      ,STK.BRICK                                                 AS "brick"
+		      ,CASE
+		       WHEN STK.TEST_TYPE = '1'
+		       THEN '최초학습'
+		       WHEN STK.TEST_TYPE = '2'
+		       THEN '복습'
+		       WHEN STK.TEST_TYPE = '3'
+		       THEN '진단평가'
+		       ELSE ''
+		       END                                                       AS "testType"
+		  FROM SB_STUDY_TEST_MATHEMATICS AS STK
+		 WHERE STK.USE_YN  = 'Y'
+		   AND STK.SB_USER_ID = #{sbUserId}
+		   AND STK.SB_STUDY_TEST_MATHEMATICS_ID = #{sbStudyTestMathematicsId}
+		 LIMIT 0, 1
+	</select>
+
+	<!-- 수학 학습 가능 체크 -->
+	<select id="selectStudyTestMathematicsCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*)             AS "checkCount"
+		  FROM SB_STUDY_TEST_MATHEMATICS AS STM
+		 WHERE STM.USE_YN      = 'Y'
+		   AND STM.SB_USER_ID  = #{sbUserId}
+		   AND STM.TEST_TYPE   = '1'
+		   AND STM.TEST_END_YN = 'Y'
+		   AND DATE_FORMAT(STM.STUDY_DATE, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m-%d')
+		   AND STM.SB_USER_ID NOT IN ('U169327411345300000000009', 'U169337386319900000000013') <!-- 테스트 아이디는 체크하지 않음 -->
+	</select>
+
+	<!-- 최초학습 결과 조회 -->
+	<select id="selectFirstStudyTestMathematics" parameterType="hashmap" resultType="hashmap">
+		SELECT STM.SB_STUDY_TEST_MATHEMATICS_ID         			AS "sbStudyTestMathematicsId"
+			  ,STM.SB_USER_ID							AS "sbUserId"
+			  ,IFNULL(STM.TEST_KIND,'')					AS "testKind"
+			  ,CASE
+			   WHEN '1' = STM.TEST_KIND
+			   THEN '일일테스트'
+			   WHEN '2' = STM.TEST_KIND
+			   THEN '주간테스트'
+			   WHEN '3' = STM.TEST_KIND
+			   THEN '중간고사'
+			   WHEN '4' = STM.TEST_KIND
+			   THEN '기말고사'
+			   END										AS "testKindNmae"
+			  ,IFNULL(STM.TEST_TYPE,'')					AS "testType"
+			  ,IFNULL(STM.LEVEL_CI_CODE,'')				AS "levelCICode"
+			  ,IFNULL(STM.LEVEL_CI_NAME,'')				AS "levelCIName"
+			  ,IFNULL(STM.CHAPTER,'')					AS "chapter"
+			  ,IFNULL(STM.CHAPTER_ORIGIN,'')			AS "chapterOrigin"
+			  ,IFNULL(STM.TOTAL_TEST_COUNT,'0')			AS "totalTestCount"
+			  ,IFNULL(STM.ANSWER_TEST_COUNT,'0')		AS "answerTestCount"
+			  ,IFNULL(STM.FIRST_ANSWER_TEST_COUNT,'0')	AS "firstAnswerTestCount"
+			  ,IFNULL(STM.FIRST_TEST_SCORE,'0')			AS "firstTestScore"
+			  ,IFNULL(STM.FIRST_BRICK,'')				AS "firstBrick"
+			  ,IFNULL(STM.REVIEW_TEST_SCORE,'')			AS "reviewTestScore"
+			  ,IFNULL(STM.REVIEW_COUNT,'0')				AS "reviewCount"
+			  ,IFNULL(STM.TEST_END_YN,'')				AS "testEndYn"
+			  ,IFNULL(STM.BRICK,'')						AS "brick"
+			  ,DATE_FORMAT(STM.STUDY_DATE, '%Y-%m-%d')  AS "studyDate"
+			  ,DATE_FORMAT(STM.REVIEW_DATE, '%Y-%m-%d') AS "reviewDate"
+		  FROM SB_STUDY_TEST_MATHEMATICS AS STM
+		 WHERE STM.USE_YN  = 'Y'
+		   AND STM.SB_USER_ID = #{sbUserId}
+		   AND STM.LEVEL_CI_CODE = #{levelCICode}
+		   AND STM.CHAPTER_ORIGIN = #{chapterOrigin}
+		   AND STM.TEST_TYPE = '1'
+		 LIMIT 0, 1
+	</select>
+
+	<!-- 해당 학습 복습 횟수 조회 -->
+	<select id="selectReviewStudyTestMathematicsCount" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*)				AS "totalCount"
+		  FROM SB_STUDY_TEST_MATHEMATICS AS STM
+		 WHERE STM.USE_YN  = 'Y'
+		   AND STM.SB_USER_ID = #{sbUserId}
+		   AND STM.LEVEL_CI_CODE = #{levelCICode}
+		   AND STM.CHAPTER_ORIGIN = #{chapterOrigin}
+		   AND STM.TEST_TYPE = '2'
+	</select>
+	
+	<!-- 학습 레벨 갯수 조회 (한 달에 한 번 바꾸기 위한 조회) -->
+	<select id="selectMathematicsLevelCount" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTM.LEVEL_CI_CODE
+		  FROM SB_STUDY_TEST_MATHEMATICS AS SSTM
+		 WHERE SSTM.USE_YN = 'Y'
+		   AND SSTM.SB_USER_ID = #{sbUserId}
+		   AND SSTM.WRITE_DATE &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+		   AND SSTM.WRITE_DATE &lt;= DATE_FORMAT(LAST_DAY(NOW()), '%Y-%m-%d 23:59:59')
+	  GROUP BY SSTM.LEVEL_CI_CODE
+	</select>
+
+	<!-- 수학 테스트 결과 마지막 챕터 조회 -->
+	<select id="selectStudyTestMathematicsLastChapter" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTM.CHAPTER_ORIGIN  AS "chapterOrigin"
+		  FROM SB_STUDY_TEST_MATHEMATICS AS SSTM
+		 WHERE SSTM.USE_YN = 'Y'
+		   AND SSTM.SB_USER_ID = #{sbUserId}
+		   AND SSTM.LEVEL_CI_CODE = #{levelCICode}
+		   AND SSTM.TEST_KIND != '5' <!-- 진단평가는 제외 -->
+	  ORDER BY SSTM.WRITE_DATE DESC
+		  LIMIT 0, 1
+	</select>
+
+	<!-- 수학 테스트 결과 학습 챕터 조회 -->
+	<select id="selectStudyTestMathematicsChapterCountBatch" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*) AS "count"
+		  FROM (
+		      	SELECT SSTM.CHAPTER_ORIGIN
+				  FROM SB_STUDY_TEST_MATHEMATICS AS SSTM
+				 WHERE SSTM.USE_YN = 'Y'
+				   AND SSTM.SB_USER_ID = #{sbUserId}
+				   AND SSTM.WRITE_DATE &gt;= DATE_FORMAT(#{startDate}, '%Y-%m-%d 00:00:00')
+				   AND SSTM.WRITE_DATE &lt;= DATE_FORMAT(#{endDate}, '%Y-%m-%d 23:59:59')
+				   AND SSTM.TEST_KIND = '1'
+			  GROUP BY SSTM.CHAPTER_ORIGIN
+		  ) AS SSTM
+	</select>
+
+	<!-- 수학 테스트 결과 조회 (진단 보고서) -->
+	<select id="selectStudyTestMathematicsLevelTestReport" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTM.CONTENT_CODE                                     AS "contentCode"
+			  ,SSTM.CONTENT_NAME                                     AS "contentName"
+			  ,COUNT(*)                                              AS "totalCount"
+			  ,COUNT(CASE WHEN SSTM.USER_ANSWER_YN = 'Y' THEN 1 END) AS "answerCount"
+		  FROM SB_STUDY_TEST_MATHEMATICS_DETAIL AS SSTM
+		 WHERE SSTM.USE_YN = 'Y'
+		   AND SSTM.SB_USER_ID = #{sbUserId}
+		   AND SSTM.SB_STUDY_TEST_MATHEMATICS_ID = #{sbStudyTestMathematicsId}
+		GROUP BY SSTM.CONTENT_CODE
+				,SSTM.CONTENT_NAME
+		ORDER BY SSTM.CONTENT_CODE ASC
+	</select>
+
+	<!-- 최초 학습 결과 등록 -->
+	<insert id="insertStudyTestMathematicsFirst" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbStudyTestMathematicsId},LPAD((SELECT NEXTVAL(SB_STUDY_TEST_MATHEMATICS_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO SB_STUDY_TEST_MATHEMATICS(
+					 SB_STUDY_TEST_MATHEMATICS_ID
+					,SB_COMPANY_ID
+					,SB_USER_ID
+					,TEST_KIND
+					,TEST_TYPE
+					<if test="previewYn != null and previewYn != ''">
+					,PREVIEW_YN
+					</if>
+					,LEVEL_CI_CODE
+					,LEVEL_CI_NAME
+					,CHAPTER
+					,CHAPTER_ORIGIN
+					,TOTAL_TEST_COUNT
+					,ANSWER_TEST_COUNT
+					,FIRST_ANSWER_TEST_COUNT
+					,FIRST_TEST_SCORE
+					,FIRST_BRICK
+					,TEST_END_YN
+					,TOTAL_TEST_TIME
+					,BRICK
+					,STUDY_DATE
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{sbCompanyId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{testKind, jdbcType=VARCHAR}
+					,'1'
+		   			<if test="previewYn != null and previewYn != ''">
+					,#{previewYn}
+					</if>
+					,#{levelCICode, jdbcType=VARCHAR}
+					,(SELECT CI.NAME
+					    FROM SB_CATEGORY_ITEM AS CI
+					   WHERE CI.USE_YN = 'Y'
+					     AND CI.CODE = #{levelCICode}
+					   LIMIT 0,1)
+					,#{chapter, jdbcType=VARCHAR}
+					,#{chapterOrigin, jdbcType=VARCHAR}
+					,#{totalTestCount, jdbcType=VARCHAR}
+					,#{answerTestCount, jdbcType=VARCHAR}
+					,#{firstAnswerTestCount, jdbcType=VARCHAR}
+					,#{firstTestScore, jdbcType=VARCHAR}
+					,#{firstBrick, jdbcType=VARCHAR}
+					,'Y'
+					,#{totalTestTime, jdbcType=VARCHAR}
+					,#{brick, jdbcType=VARCHAR}
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,NOW()
+		)
+	</insert>
+	
+	<!-- 복습 학습 결과 등록 -->
+	<insert id="insertStudyTestMathematicsReview" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbStudyTestMathematicsId},LPAD((SELECT NEXTVAL(SB_STUDY_TEST_MATHEMATICS_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO SB_STUDY_TEST_MATHEMATICS(
+					 SB_STUDY_TEST_MATHEMATICS_ID
+					,SB_COMPANY_ID
+					,SB_USER_ID
+					,TEST_KIND
+					,TEST_TYPE
+					,LEVEL_CI_CODE
+					,LEVEL_CI_NAME
+					,CHAPTER
+					,CHAPTER_ORIGIN
+					,TOTAL_TEST_COUNT
+					,ANSWER_TEST_COUNT
+					,FIRST_ANSWER_TEST_COUNT
+					,FIRST_TEST_SCORE
+					,FIRST_BRICK
+					,REVIEW_TEST_SCORE
+					,REVIEW_COUNT
+					,TEST_END_YN
+					,TOTAL_TEST_TIME
+					,BRICK
+					,REVIEW_DATE
+					,STUDY_DATE
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{sbCompanyId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{testKind, jdbcType=VARCHAR}
+					,'2'
+					,#{levelCICode, jdbcType=VARCHAR}
+					,(SELECT CI.NAME
+					    FROM SB_CATEGORY_ITEM AS CI
+					   WHERE CI.USE_YN = 'Y'
+					     AND CI.CODE = #{levelCICode}
+					   LIMIT 0,1)
+					,#{chapter, jdbcType=VARCHAR}
+					,#{chapterOrigin, jdbcType=VARCHAR}
+					,#{totalTestCount, jdbcType=VARCHAR}
+					,#{answerTestCount, jdbcType=VARCHAR}
+					,#{firstAnswerTestCount, jdbcType=VARCHAR}
+					,#{firstTestScore, jdbcType=VARCHAR}
+					,#{firstBrick, jdbcType=VARCHAR}
+					,#{reviewTestScore, jdbcType=VARCHAR}
+					,#{reviewCount, jdbcType=VARCHAR}
+					,'Y'
+					,#{totalTestTime, jdbcType=VARCHAR}
+					,#{brick, jdbcType=VARCHAR}
+					,NOW()
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,NOW()
+		)
+	</insert>
+
+	<!-- 진단평가 결과 등록 -->
+	<insert id="insertStudyTestMathematicsLevelTest" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbStudyTestMathematicsId},LPAD((SELECT NEXTVAL(SB_STUDY_TEST_MATHEMATICS_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO SB_STUDY_TEST_MATHEMATICS(
+					 SB_STUDY_TEST_MATHEMATICS_ID
+					,SB_COMPANY_ID
+					,SB_USER_ID
+					,TEST_KIND
+					,TEST_TYPE
+					,LEVEL_CI_CODE
+					,LEVEL_CI_NAME
+					,CHAPTER
+					,CHAPTER_ORIGIN
+					,TOTAL_TEST_COUNT
+					,ANSWER_TEST_COUNT
+					,FIRST_ANSWER_TEST_COUNT
+					,FIRST_TEST_SCORE
+					,FIRST_BRICK
+					,REVIEW_TEST_SCORE
+					,REVIEW_COUNT
+					,TEST_END_YN
+					,TOTAL_TEST_TIME
+					,BRICK
+					,REVIEW_DATE
+					,STUDY_DATE
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{sbCompanyId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{testKind, jdbcType=VARCHAR}
+					,'3'
+					,#{levelCICode, jdbcType=VARCHAR}
+					,(SELECT CI.NAME
+					    FROM SB_CATEGORY_ITEM AS CI
+					   WHERE CI.USE_YN = 'Y'
+					     AND CI.CODE = #{levelCICode}
+					   LIMIT 0,1)
+					,#{chapter, jdbcType=VARCHAR}
+					,#{chapterOrigin, jdbcType=VARCHAR}
+					,#{totalTestCount, jdbcType=VARCHAR}
+					,#{answerTestCount, jdbcType=VARCHAR}
+					,#{firstAnswerTestCount, jdbcType=VARCHAR}
+					,#{firstTestScore, jdbcType=VARCHAR}
+					,#{firstBrick, jdbcType=VARCHAR}
+					,#{reviewTestScore, jdbcType=VARCHAR}
+					,#{reviewCount, jdbcType=VARCHAR}
+					,'Y'
+					,#{totalTestTime, jdbcType=VARCHAR}
+					,#{brick, jdbcType=VARCHAR}
+					,NOW()
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,NOW()
+		)
+	</insert>
+
+	<!--체험 학생 사용 여부 수정 -->
+	<update id="updateStudyTestMathematicsUseYnUserTypeD" parameterType="hashmap">
+		UPDATE SB_STUDY_TEST_MATHEMATICS
+		   SET MOD_ID         = #{modId}
+		      ,MOD_DATE       = NOW()
+		      ,CUD_FLAG       = 'U'
+		      ,USE_YN      = #{newUseYn}
+		 WHERE USE_YN      = #{oldUseYn}
+   		   AND SB_USER_ID  = #{sbUserId}
+	</update>
+</mapper>

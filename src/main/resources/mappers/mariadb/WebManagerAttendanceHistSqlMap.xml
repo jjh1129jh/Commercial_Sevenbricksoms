@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebManagerAttendanceHist">
+
+	<select id="selectTotalManagerAttendanceHistCount" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*)      AS "totalCount"
+		  FROM CHAT_MANAGER_ATTENDANCE_HIST AS CMAH
+		 WHERE CMAH.USE_YN = 'Y'
+		   AND CMAH.SB_MANAGER_ID = #{sbManagerId}
+		   AND CMAH.ATTENDANCE_DATE &gt;= #{searchDate}
+		   AND CMAH.ATTENDANCE_DATE &lt;= LAST_DAY(#{searchDate})
+	</select>
+	
+	<select id="selectListManagerAttendanceHist" parameterType="hashmap" resultType="hashmap">
+		SELECT DATE_FORMAT(CMAH.ATTENDANCE_DATE, '%Y-%m-%d')                  AS "attendanceDate"
+			  ,IFNULL(DATE_FORMAT(CMAH.ATTENDANCE_START_TIME, '%H:%i'), '-')  AS "attendanceStartTime"
+			  ,IFNULL(DATE_FORMAT(CMAH.ATTENDANCE_END_TIME, '%H:%i'), '-')    AS "attendanceEndTime"
+			  ,IFNULL(DATE_FORMAT(CMAH.WORK_START_DATE, '%H:%i'), '')        AS "workStartTime"
+			  ,IFNULL(DATE_FORMAT(CMAH.WORK_END_DATE, '%H:%i'), '')          AS "workEndTime"
+		      ,CAST(@RNUM:=@RNUM + 1 AS CHAR)                                 AS "rowNum"
+		  FROM (
+				SELECT CMAH.ATTENDANCE_DATE                                                            AS ATTENDANCE_DATE
+					  ,CMAH.START_TIME                                                                 AS ATTENDANCE_START_TIME
+					  ,CMAH.END_TIME                                                                   AS ATTENDANCE_END_TIME
+					  ,(SELECT MIN(START_DATE)
+						  FROM CHAT_CLASS_MANAGER_RELATION AS CCMR
+						 WHERE CCMR.USE_YN = 'Y'
+						   AND CCMR.SB_MANAGER_ID = CMAH.SB_MANAGER_ID
+						   AND CCMR.START_DATE &gt;= CONCAT(CMAH.ATTENDANCE_DATE, ' ', CMAH.START_TIME)
+						   AND CCMR.END_DATE &lt;= CONCAT(CMAH.ATTENDANCE_DATE, ' ', CMAH.END_TIME)
+						 LIMIT 0, 1)                                                                   AS WORK_START_DATE
+					  ,(SELECT MAX(END_DATE)
+						  FROM CHAT_CLASS_MANAGER_RELATION AS CCMR
+						 WHERE CCMR.USE_YN = 'Y'
+						   AND CCMR.SB_MANAGER_ID = CMAH.SB_MANAGER_ID
+						   AND CCMR.START_DATE &gt;= CONCAT(CMAH.ATTENDANCE_DATE, ' ', CMAH.START_TIME)
+						   AND CCMR.END_DATE &lt;= CONCAT(CMAH.ATTENDANCE_DATE, ' ', CMAH.END_TIME)
+						 LIMIT 0, 1)                                                                   AS WORK_END_DATE
+				  FROM CHAT_MANAGER_ATTENDANCE_HIST AS CMAH
+				 WHERE CMAH.USE_YN = 'Y'
+				   AND CMAH.SB_MANAGER_ID = #{sbManagerId}
+				   AND CMAH.ATTENDANCE_DATE &gt;= #{searchDate}
+				   AND CMAH.ATTENDANCE_DATE &lt;= LAST_DAY(#{searchDate})
+		      ORDER BY CMAH.ATTENDANCE_DATE DESC
+		              ,CMAH.START_TIME DESC
+				 LIMIT 18446744073709551615
+		  ) AS CMAH, (SELECT @RNUM:=0) R
+	</select>
+	
+	<select id="selectManagerAttendanceHist" parameterType="hashmap" resultType="hashmap">
+		SELECT CMAH.CHAT_MANAGER_ATTENDANCE_HIST_ID  AS "chatManagerAttendanceHistId"
+		      ,CMAH.SB_MANAGER_ID                    AS "sbManagerId"
+		      ,CMAH.ATTENDANCE_DATE                  AS "attendanceDate"
+		      ,DATE_FORMAT(CMAH.START_TIME, '%H:%i') AS "startTime"
+		      ,DATE_FORMAT(CMAH.END_TIME, '%H:%i')   AS "endTime"
+		      ,(SELECT IFNULL(SM.ORG_NAME, '')
+		          FROM SB_MANAGER AS SM
+		         WHERE SM.USE_YN = 'Y'
+		           AND SM.SB_MANAGER_ID = CMAH.SB_MANAGER_ID
+		         LIMIT 0, 1)                         AS "orgManagerName"
+		  FROM CHAT_MANAGER_ATTENDANCE_HIST AS CMAH
+		 WHERE CMAH.USE_YN = 'Y'
+		   AND CMAH.CHAT_MANAGER_ATTENDANCE_HIST_ID = #{chatManagerAttendanceHistId}
+		 LIMIT 0, 1
+	</select>
+
+	<select id="selectManagerAttendanceHistEndYnCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT IFNULL(CMAH.CHAT_MANAGER_ATTENDANCE_HIST_ID, '')  AS "chatManagerAttendanceHistId"
+		      ,IFNULL(CMAH.END_YN, 'N')                          AS "endYn"
+		  FROM (
+		      	SELECT CMAH.CHAT_MANAGER_ATTENDANCE_HIST_ID  AS CHAT_MANAGER_ATTENDANCE_HIST_ID
+					  ,CMAH.END_YN                           AS END_YN
+				  FROM CHAT_MANAGER_ATTENDANCE_HIST AS CMAH
+				 WHERE CMAH.USE_YN = 'Y'
+				   AND CMAH.SB_MANAGER_ID = #{sbManagerId}
+				   AND CMAH.ATTENDANCE_DATE = DATE_FORMAT(NOW(), '%Y-%m-%d')
+			  ORDER BY CMAH.WRITE_DATE DESC
+				 LIMIT 0, 1
+		  ) AS CMAH
+	</select>
+
+	<select id="selectManagerAttendanceHistLast" parameterType="hashmap" resultType="hashmap">
+		SELECT CMAH.CHAT_MANAGER_ATTENDANCE_HIST_ID AS "chatManagerAttendanceHistId"
+		  FROM CHAT_MANAGER_ATTENDANCE_HIST AS CMAH
+		 WHERE CMAH.USE_YN = 'Y'
+		   AND CMAH.SB_MANAGER_ID = #{sbManagerId}
+		   AND CMAH.ATTENDANCE_DATE = DATE_FORMAT(NOW(), '%Y-%m-%d')
+		   AND CMAH.END_TIME IS NULL
+	  ORDER BY CMAH.WRITE_DATE DESC
+		 LIMIT 0, 1
+	</select>
+
+	<insert id="insertManagerAttendanceHist" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{chatManagerAttendanceHistId},LPAD((SELECT NEXTVAL(CHAT_MANAGER_ATTENDANCE_HIST_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO CHAT_MANAGER_ATTENDANCE_HIST(
+					 CHAT_MANAGER_ATTENDANCE_HIST_ID
+					,SB_MANAGER_ID
+					,ATTENDANCE_DATE
+					,START_TIME
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{sbManagerId, jdbcType=VARCHAR}
+					,NOW()
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,#{tDate}
+		)
+	</insert>
+	
+	<update id="updateManagerAttendanceHist" parameterType="hashmap">
+		UPDATE CHAT_MANAGER_ATTENDANCE_HIST
+		   SET MOD_ID        = #{modId}
+			  ,MOD_DATE      = NOW()
+			  ,CUD_FLAG      = 'U'
+			  ,END_TIME      = NOW()
+			  ,END_YN        = 'Y'
+		 WHERE USE_YN        = 'Y'
+		   AND CHAT_MANAGER_ATTENDANCE_HIST_ID = #{chatManagerAttendanceHistId}
+		   AND SB_MANAGER_ID = #{sbManagerId}
+	</update>
+</mapper>

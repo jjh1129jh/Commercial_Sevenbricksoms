@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="kr"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{/web/layout/managerLayout3}">
+<th:block layout:fragment="layout_css">
+<link rel="stylesheet" href="/css/web/managerHeader.css?v1.1">
+<link rel="stylesheet" href="/css/web/managerattendancehist/managerattendancehistSelectList.css?v1.0">
+<link rel="stylesheet" href="/js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.css">
+</th:block>
+
+<th:block layout:fragment="layout_top_script">
+<style>
+    .project_wrap .header_section .header_content .header_left img { width:150px; }
+    .project_wrap .header_section .header_content .header_left {display: table; line-height:80px; float:left;}
+</style>
+<script>
+let changeYn = "Y";
+let managerName = "[[${managerName}]]";
+</script>
+</th:block>
+
+<th:block layout:fragment="layout_content">
+<section class="content_section">
+    <!-- left -->
+    <div class="content_left">
+        <article>
+            <p class="user"><span id="managerName"></span> 선생님</p>
+            <!--<p class="working_hours">[월,화,수 12시 ~ 18시 근무]</p>-->
+        </article>
+    </div>
+
+    <!-- right -->
+    <div class="content_right">
+        <article>
+            <div class="button_box">
+                <button class="back_btn" onClick="fn_back()">
+                    <img src="/image/back.svg" alt="뒤로가기"/>
+                    <span>뒤로가기</span>
+                </button>
+            </div>
+
+            <h3>출퇴근 기록</h3>
+
+            <div class="attendance_box">
+                <div class="calendar_box">
+                    <button class="prev_btn" onclick="fn_selectNextPrevMonth('-1')"><img src='/image/arrow_black.svg' alt="이전"/></button>
+                    <div class="date_box">
+                        <img src="/image/calendar.svg">
+                        <input type="text" class="date_picker" id="searchDate">
+                        <!--<input type="date" class="date_picker" id="hidden_userCareerStartDate0" onchange="javascript:fn_selectDateTime('userCareerStartDate0', this.value);" style="display:none">
+                        <p class="warning" id="userCareerStartDateEssential0" style="display:none;"></p>-->
+                    </div>
+                    <button class="next_btn" onclick="fn_selectNextPrevMonth('1')"><img src='/image/arrow_black.svg' alt="이전"/></button>
+                </div>
+
+                <div class="table_box">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>순서</th>
+                                <th>일자</th>
+                                <!--<th>근무시간</th>-->
+                                <th>출근시간</th>
+                                <th>퇴근시간</th>
+                            </tr>
+                        </thead>
+                        <tbody id="list">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</th:block>
+
+<th:block layout:fragment="layout_content_modal">
+</th:block>
+
+<th:block layout:fragment="layout_script">
+<script>
+
+
+$(function(){
+
+    $("#managerName").text(managerName);
+
+    $("#searchDate").val(fn_getToDate());
+    $("#searchDate").datetimepicker({
+        allowInputToggle: true,
+        format: 'YYYY-MM',
+    }).on("dp.change", function(e){
+        // 날짜가 변경될 때 실행
+        if("Y" == changeYn){
+            fn_selectListManagerAttendanceHist();
+        }
+        // console.log(e.oldDate.format("YYYY-MM-DD"));
+        // console.log(e.date.format("YYYY-MM-DD"));
+
+        changeYn = "Y";
+    });
+
+   fn_selectListManagerAttendanceHist();
+
+});
+
+/****************************************************************************
+* 다음달, 전달 구하기
+****************************************************************************/
+function fn_selectNextPrevMonth(param){
+    let nowDate = $("#searchDate").val()+"-01";
+    let tempDate = new Date(nowDate);
+    tempDate.setMonth(tempDate.getMonth() + parseInt(param));
+
+    let year = tempDate.getFullYear();
+    let month = tempDate.getMonth()+1;
+
+    let date = fn_formatToDate(year, 4)+"-"+fn_formatToDate(month, 2);
+
+    $("#searchDate").val(date);
+
+    fn_selectListManagerAttendanceHist();
+
+    changeYn = "N";
+}
+
+/****************************************************************************
+* 출퇴근 이력 리스트 조회
+****************************************************************************/
+function fn_selectListManagerAttendanceHist(){
+
+    let searchDate = $("#searchDate").val()+"-01";
+
+	let formData = new FormData();
+    formData.append("searchDate", searchDate);
+
+	$.ajax({
+		url: encodeURI('/webmanagerattendancehist/selectListManagerAttendanceHist.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: true,
+		success: function(data){
+			if(data.msgCode=='0'){
+				let listHTML = '';
+				if(data.rows.length>0){
+					for(let i=0; i<data.rows.length; i++) {
+                        listHTML += '<tr>';
+                        listHTML += '    <td>'+data.rows[i].rowNum+'</td>';
+                        listHTML += '    <td>'+data.rows[i].attendanceDate/*if(true != fn_emptyCheck(data.rows[i].workStartTime) && true != fn_emptyCheck(data.rows[i].workEndTime)){
+                            listHTML += '    <td>-</td>';
+                        }else{
+                            listHTML += '    <td>'+data.rows[i].workStartTime+' ~ '+data.rows[i].workEndTime+'</td>';
+                        }*/+'</td>';
+
+                        listHTML += '    <td>'+data.rows[i].attendanceStartTime+'</td>';
+                        listHTML += '    <td>'+data.rows[i].attendanceEndTime+'</td>';
+                        listHTML += '</tr>';
+                    }
+
+                    $("#list").empty().html(listHTML).trigger("create");
+
+                } else {
+                    $("#list").empty();
+                }
+
+            } else if (data.msgCode == '-2') {
+                modalEvent.danger("로그인 오류", data.msgDesc, function () {
+                    fn_leftFormAction(data.returnUrl);
+                });
+            } else {
+                modalEvent.danger("조회 오류", data.msgDesc);
+            }
+
+        },
+        error: function (xhr, status, error) {
+            modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+			// 로딩열기
+			$(".loading-image-layer").show();
+		},
+		complete:function(){
+            // 로딩닫기
+            $(".loading-image-layer").hide();
+		}
+	});
+}
+</script>
+</th:block>
+</html>

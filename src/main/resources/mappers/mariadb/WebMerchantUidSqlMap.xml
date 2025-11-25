@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebMerchantUid">
+
+	<!--아이템 정보 조회-->
+	<select id="selectMerchantUid" parameterType="hashmap" resultType="hashmap">
+		SELECT CONCAT(#{tId},LPAD((SELECT NEXTVAL(MERCHANT_UID_SEQ)),12,0)) AS "merchantUid"
+	</select>
+
+</mapper>

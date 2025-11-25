@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="kr"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{/web/layout/managerLayout3}">
+<th:block layout:fragment="layout_css">
+<link rel="stylesheet" href="/css/web/managerHeader.css?v1.1">
+<link rel="stylesheet" href="/css/web/managersetting/managersettingSelect.css?v1.0">
+</th:block>
+
+<th:block layout:fragment="layout_top_script">
+<script>
+let managerName = "[[${managerName}]]";
+</script>
+</th:block>
+
+<th:block layout:fragment="layout_content">
+<section class="content_section">
+    <!-- left -->
+    <div class="content_left">
+        <article>
+            <p class="user"><span id="managerName"></span> 선생님</p>
+            <p class="working_hours">[월,화,수 12시 ~ 18시 근무]</p>
+        </article>
+    </div>
+
+    <!-- right -->
+    <div class="content_right">
+        <article>
+            <div class="button_box">
+                <button class="back_btn" onClick="fn_selectManagerClassIntro()">
+                    <img src="/image/back.svg" alt="뒤로가기"/>
+                    <span>홈</span>
+                </button>
+            </div>
+
+            <nav>
+                <ul>
+                    <li>
+                        <a href="javascript:fn_selectManagerIntro()">
+                            <span class="nav_list">내정보</span>
+                            <span class="nav_list_explanation">선생님의 기본 정보 및 수업정보를 확인 및 수정 할 수 있습니다.</span>
+                            <img src="/image/arrow.svg"/>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="javascript:fn_selectListManagerAttendanceHistIntro()">
+                            <span class="nav_list">촐퇴근 기록</span>
+                            <span class="nav_list_explanation">선생님의 출퇴근 근무 정보를 월 단위로 확인 할 수 있습니다.</span>
+                            <img src="/image/arrow.svg"/>
+                        </a>
+                    </li>
+                    <!--<li>
+                        <a href="/webmanagernotice/selectListManagerNoticeIntro.do">
+                            <span class="nav_list">공지알림</span>
+                            <span class="nav_list_explanation">시스템 운영에 관한 공지를 확인 할 수 있습니다.</span>
+                            <img src="/image/arrow.svg"/>
+                        </a>
+                    </li>-->
+                </ul>
+            </nav>
+        </article>
+    </div>
+</section>
+</th:block>
+
+<th:block layout:fragment="layout_content_modal">
+</th:block>
+
+<th:block layout:fragment="layout_script">
+<script>
+
+$(function(){
+    $("#managerName").text(managerName);
+});
+
+/****************************************************************************
+* 홈 이동
+****************************************************************************/
+function fn_selectManagerClassIntro(){
+	let pagingParam = "?token="+sessionStorage.getItem("token");
+
+	fn_leftFormAction("/webmanagerclass/selectListManagerClassIntro.do"+pagingParam);
+}
+
+/****************************************************************************
+* 내정보 이동
+****************************************************************************/
+function fn_selectManagerIntro(){
+	let pagingParam = "?token="+sessionStorage.getItem("token");
+
+	fn_leftFormAction("/webmanager/selectManagerIntro.do"+pagingParam);
+}
+
+/****************************************************************************
+* 출퇴근 기록 이동
+****************************************************************************/
+function fn_selectListManagerAttendanceHistIntro(){
+	let pagingParam = "?token="+sessionStorage.getItem("token");
+
+	fn_leftFormAction("/webmanagerattendacehist/selectListManagerAttendanceHistIntro.do"+pagingParam);
+}
+</script>
+</th:block>
+</html>

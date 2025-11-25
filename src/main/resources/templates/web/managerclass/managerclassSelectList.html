@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="kr"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{/web/layout/managerLayout2}">
+<th:block layout:fragment="layout_css">
+<link rel="stylesheet" href="/css/web/managerHeader.css?v1.1">
+<link rel="stylesheet" href="/css/web/managerHeader_style.css?v1.1">
+<link rel="stylesheet" href="/css/web/managerclass/managerclassSelectList.css?v1.1">
+<link rel="stylesheet" href="/css/web/managerclass/managerclassSelectList_style.css?v1.1">
+<link rel="stylesheet" href="/css/web/managerclass/managerclassSelectListModal.css?v1.0">
+</th:block>
+
+<th:block layout:fragment="layout_top_script">
+<script>
+
+</script>
+</th:block>
+
+<th:block layout:fragment="layout_content">
+<section class="content_section">
+    <div class="entrance_box">
+        <h2>수업 교실 선택</h2>
+
+        <ul class="class_list" id="classList">
+        </ul>
+    </div>
+</section>
+</th:block>
+
+<th:block layout:fragment="layout_content_modal">
+</th:block>
+
+<th:block layout:fragment="layout_script">
+<script>
+
+$(function(){
+    fn_selectListManagerClass();
+});
+
+
+/****************************************************************************
+* 수업 교실 리스트 조회
+****************************************************************************/
+function fn_selectListManagerClass(){
+
+	let formData = new FormData();
+
+	$.ajax({
+		url: encodeURI('/webmanagerclass/selectListManagerClass.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: true,
+		success: function(data){
+			if(data.msgCode=='0'){
+				let listHTML = '';
+				if(data.rows.length>0){
+					for(let i=0; i<data.rows.length; i++){
+                        if(0 == i){
+                            listHTML += '<li class="class_box first">';
+                            /*if(true == fn_emptyCheck(data.rows[i].managerName)){
+                                listHTML += '<li class="class_box first disabled">';
+                            }else{
+                                listHTML += '<li class="class_box first">';
+                            }*/
+                        }else{
+                            listHTML += '<li class="class_box">';
+                            /*if(true == fn_emptyCheck(data.rows[i].managerName)){
+                                listHTML += '<li class="class_box disabled">';
+                            }else{
+                                listHTML += '<li class="class_box">';
+                            }*/
+                        }
+                        listHTML += '    <p class="personnel">';
+                        listHTML += '        <span>'+data.rows[i].nowUserCount+'</span>';
+                        listHTML += '            /';
+                        listHTML += '        <span>'+data.rows[i].maxUserCount+'</span>';
+                        listHTML += '    </p>';
+
+                        listHTML += '    <div class="class_name_box">';
+                        listHTML += '        <p>'+data.rows[i].rowNum+'</p>';
+                        listHTML += '    </div>';
+
+                        listHTML += '    <div class="class_info_box">';
+                        if(true == fn_emptyCheck(data.rows[i].managerName)){
+                            listHTML += '        <p>'+data.rows[i].title+'<span>('+data.rows[i].managerName+')</span></p>';
+                        }else{
+                            listHTML += '        <p>'+data.rows[i].title+'</p>';
+                        }
+                        listHTML += '        <p>방 운영시간 '+data.rows[i].startTime+' ~ '+data.rows[i].endTime+'</p>';
+                        listHTML += '    </div>';
+
+                        listHTML += '    <div class="button_box">';
+                        listHTML += '        <button class="entering_btn" onclick="fn_selectManagerAttendanceHistEndYnCheck(\''+data.rows[i].chatClassId+'\', \''+data.rows[i].chatClassDetailId+'\', \''+data.rows[i].title+'\', \''+data.rows[i].screenYn+'\', \''+data.rows[i].managerName+'\')">입실하기</button>';
+                        /*if(true == fn_emptyCheck(data.rows[i].managerName)){
+                            listHTML += '        <button class="entering_btn" disabled>입실하기</button>';
+                        }else{
+                            listHTML += '        <button class="entering_btn" onclick="fn_selectManagerAttendanceHistEndYnCheck(\''+data.rows[i].chatClassId+'\', \''+data.rows[i].chatClassDetailId+'\', \''+data.rows[i].title+'\', \''+data.rows[i].screenYn+'\', \''+data.rows[i].enterYn+'\')">입실하기</button>';
+                        }*/
+
+                        listHTML += '    </div>';
+                        listHTML += '</li>';
+					}
+
+					$("#classList").empty().html(listHTML).trigger("create");
+
+				}else{
+					$("#classList").empty();
+				}
+
+			}else if(data.msgCode=='-2'){
+				modalEvent.danger("로그인 오류", data.msgDesc, function(){
+					fn_leftFormAction(data.returnUrl);
+				});
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+			// 로딩열기
+			$(".loading-image-layer").show();
+		},
+		complete:function(){
+            // 로딩닫기
+            $(".loading-image-layer").hide();
+		}
+	});
+}
+
+/****************************************************************************
+* 수업 교실 상세 이동
+****************************************************************************/
+function fn_selectClassIntro(param, param2, param3, param4){
+    let pagingParam = "?token="+sessionStorage.getItem("token");
+    pagingParam    += "&chatClassId="+param;
+    pagingParam    += "&chatClassDetailId="+param2;
+    pagingParam    += "&classTitle="+param3;
+    pagingParam    += "&screenYn="+param4;
+
+    fn_leftFormAction("/webmanagerclass/selectManagerClassIntro.do"+pagingParam);
+}
+
+/****************************************************************************
+* 선생님 출근 체크
+****************************************************************************/
+function fn_selectManagerAttendanceHistEndYnCheck(param, param2, param3, param4, param5){
+
+    // if("Y" == param5){
+        let formData = new FormData();
+
+        $.ajax({
+            url: encodeURI('/webmanagerattendancehist/selectManagerAttendanceHistEndYnCheck.do'),
+            data: formData,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            type: 'POST',
+            async: true,
+            success: function(data){
+                if(data.msgCode=='0'){
+
+                    if("Y" == data.checkYn){
+                        if(true == fn_emptyCheck(param5)){
+                            modalEvent.info("", "("+param5+") 이미 입실되어 있습니다.\n그래도 입실하시겠습니까?", function(){
+                                fn_updateClassManagerRelationLogout(param, param2, param3, param4);
+                            });
+                        }else{
+                            fn_selectClassIntro(param, param2, param3, param4);
+                        }
+
+                    }else{
+                        modalEvent.warning("", data.msgDesc);
+                    }
+
+                }else if(data.msgCode=='-2'){
+                    modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                        fn_leftFormAction(data.returnUrl);
+                    });
+                }else{
+                    modalEvent.danger("조회 오류", data.msgDesc);
+                }
+
+            },
+            error : function(xhr, status, error) {
+                modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+            },
+            beforeSend:function(xhr){
+                xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+                // 로딩열기
+                $(".loading-image-layer").show();
+            },
+            complete:function(){
+                // 로딩닫기
+                $(".loading-image-layer").hide();
+            }
+        });
+    // }else{
+    //     modalEvent.warning("", "운영시간이 아니므로 입실할 수 없습니다.");
+    // }
+}
+
+/****************************************************************************
+* 입실중인 선생님 로그아웃
+****************************************************************************/
+function fn_updateClassManagerRelationLogout(param, param2, param3, param4){
+
+    let formData = new FormData();
+
+    $.ajax({
+        url: encodeURI('/webclassmanagerrelation/updateClassManagerRelationLogout.do'),
+        data: formData,
+        dataType: 'json',
+        processData: false,
+        contentType: false,
+        type: 'POST',
+        async: true,
+        success: function(data){
+            if(data.msgCode=='0'){
+
+                fn_selectClassIntro(param, param2, param3, param4);
+
+            }else if(data.msgCode=='-2'){
+                modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                    fn_leftFormAction(data.returnUrl);
+                });
+            }else{
+                modalEvent.danger("조회 오류", data.msgDesc);
+            }
+        },
+        error : function(xhr, status, error) {
+            modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+        },
+        beforeSend:function(xhr){
+            xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+            // 로딩열기
+            $(".loading-image-layer").show();
+        },
+        complete:function(){
+            // 로딩닫기
+            $(".loading-image-layer").hide();
+        }
+    });
+}
+</script>
+</th:block>
+</html>

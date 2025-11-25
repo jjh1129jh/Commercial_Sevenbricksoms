@@ -1,0 +1,129 @@
+<!-- 화면명 : 브라우저 업데이트 페이지 -->
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+	<meta charset="utf-8" />
+
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="keyword" content="HTML, meta, tag, element, reference">
+	<meta name="description" content="HTML meta tag page">
+	<meta name="author" content="리얼스터디">
+	<meta name="description" content={props.description} data-react-helmet="true" />
+
+	<meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+	<meta http-equiv="Cache-Control" content="No-Cache" />
+	<meta http-equiv="pragma" content="No-cache" />
+	<meta http-equiv="expires" content="0" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+	<!-- sns미리보기 -->
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://samhago.com/">
+	<meta property="og:image" content="">
+	<meta property="og:title" content="쌤하고">
+	<meta property="og:description" content="스스로 공부하는 아아를 만드는 최고의 서비스!">
+
+	<!-- 사이트등록및소유확인 -->
+	<meta name="naver-site-verification" content="" />
+
+	<title>쌤하고</title>
+
+	<!-- 파비콘 -->
+	<link rel="shortcut icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+	<link rel="icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+
+	<!-- 베이스css -->
+	<link rel="stylesheet" href="/bootstrap/bootstrap-3.4.1-dist/css/bootstrap.min.css">
+
+	<!-- 적용css -->
+	<link rel="stylesheet" href="/css/web/common.css?v1.2">
+	<link rel="stylesheet" href="/css/web/modal.css?v2.0">
+	<link rel="stylesheet" href="/css/web/jquery-ui.css">
+	<link rel="stylesheet" href="/css/web/loadingAnimations2.css">
+    <link rel="stylesheet" type="text/css" href="/css/web/browser.css?v1.0"/>
+
+	<!-- 베이스script -->
+	<script src="/js/web/jquery.min.js"></script>
+	<script src="/bootstrap/bootstrap-3.4.1-dist/js/bootstrap.min.js"></script>
+
+	<!-- 적용script -->
+	<script src="/js/web/jquery-ui.js"></script>
+	<script src="/js/web/common.js"></script>
+</head>
+
+<body>
+<div class="wrap">
+    <!-- header 영역 -->
+    <header class="header">
+        <div class="headerWrap">
+            <img src="/image/logo_B.png">
+        </div>
+    </header>
+    <form name="login" class="login" onsubmit="return false;">
+    </form>
+    <!-- 배너영역 -->
+    <div class="update">
+        <div class="updatebox">
+            <div class="namebox">
+                <p>브라우저를 <span>업데이트</span>해 주세요.</p>
+            </div>
+
+            <p class="text">한국동물용의약품판매협회 EDU KAPMA에서 지원하지 않는<br>Internet Explorer 버전을 사용중입니다.<br>
+                한국동물용의약품판매협회 EDU KAPMA를 사용하기 위해서<br>최신 버전의 브라우저를 설치해 주세요.</p>
+            <a href="microsoft-edge:http://edukapma.or.kr" class="btnChrome">
+                <img src="/image/edge_logo.png">
+                <span>Microsoft Edge 이동</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="logoUtilWrap">
+			<div class="logoBox">
+				<img src="/image/logoW.png">
+			</div>
+
+			<ul>
+				<li>(우)16263</li>
+				<li>경기 수원시 팔달구 정조로 751-7(중동2-2) 2층</li>
+				<li>tel. 031-224-0842 | FAX. 031-252-0842</li>
+			</ul>
+			<p class="copyright">COPYRIGHT(C) 2021 KAPMA ALL RIGHTS RESERVED.</p>
+		</div>
+    </div>
+</div>
+</body>
+<script type="text/javascript">
+$(function(){
+	const agent = window.navigator.userAgent.toLowerCase();
+
+	if(agent.includes("edg")){
+		alert("edge => browser update");
+	}else if(agent.includes("whale")){
+		alert("whale => browser update");
+	}else if(agent.includes("chrome")){
+		location.href = "/";
+	// }else if(agent.includes("firefox")){
+	// 	alert("firefox => browser update");
+	}else if(agent.includes("safari")){
+		alert("safari => browser update");
+	}
+});
+
+
+// $(function(){
+// 	var agent = navigator.userAgent.toLowerCase();
+// 	if ((navigator.appName == 'Netscape' && navigator.userAgent.search('Trident') != -1) || (agent.indexOf("msie") != -1) ) {
+//
+// 	}else{
+// 		location.href = "../";
+// 	}
+//
+// })
+</script>
+</html>

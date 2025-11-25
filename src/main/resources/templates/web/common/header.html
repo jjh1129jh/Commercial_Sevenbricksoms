@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lagn="ko" xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="layout_header_user">
+	<header class="header_section">
+		<div class="header_content">
+			<div class="header_left">
+				<img src="/image/logo2.svg" alt="logo"/>
+			</div>
+
+			<!--<div class="header_center">
+				<p><img src='/image/alarm.svg' alt="알림"/>선생님께서 상담요청을 하였습니다.</p>
+			</div>-->
+
+			<div class="header_right">
+				<p>학습시간 <span id="studyTimeText">00:00:00</span></p>
+				<button class="updatePassword_btn" onClick="fn_updatePasswordIntro()">비밀번호 변경</button>
+				<button class="moveRoom_btn" onClick="fn_moveRoom()">교육지원</button>
+				<button class="ezHelp_btn" onClick="fn_ezHelpIntro()">원격지원</button>
+				<!--<button class="deviceSetting_btn">장치설정</button>-->
+				<button class="payment_out_btn" onClick="fn_insertPaymentHistIntro()">결제하기</button>
+				<button class="check_out_btn" onClick="fn_userLogout()">학습종료</button>
+			</div>
+		</div>
+	</header>
+
+<script>
+// 학습시간 interval
+let orgSeconds = 0;
+let studyTimeInterval;
+
+function fn_studyTimeInterval(){
+	let hours, minutes, seconds;
+
+		hours	= parseInt(orgSeconds / 3600, 10);
+		minutes = parseInt((orgSeconds - hours*3600) / 60, 10);
+		seconds = parseInt(orgSeconds % 60, 10);
+
+		hours 	= hours < 10 ? "0" + hours : hours;
+		minutes = minutes < 10 ? "0" + minutes : minutes;
+		seconds = seconds < 10 ? "0" + seconds : seconds;
+
+		$("#studyTimeText").text(hours+":"+minutes+":"+seconds);
+
+		orgSeconds++;
+}
+
+/****************************************************************************
+* 학습종료 (로그아웃)
+****************************************************************************/
+function fn_userLogout(){
+
+	modalEvent.info("학습종료", "학습을 종료하시겠습니까?\n학습종료시 시스템에서 로그아웃됩니다.", function(){
+		// interval 종료
+		clearInterval(studyTimeInterval);
+
+		if(true != fn_emptyCheck(chatClassDetailId)){
+			modalEvent.warning("", "수업 교실 상세 정보가 없습니다.");
+
+			return;
+		}
+
+		let chatSessionId = $("#chatSessionId").val();
+
+		let formData = new FormData();
+		formData.append("chatClassDetailId", chatClassDetailId);
+		formData.append("chatSessionId", chatSessionId);
+
+		$.ajax({
+			url: encodeURI('/webclassuserrelation/updateClassUserRelation.do'),
+			data: formData,
+			dataType: 'json',
+			processData: false,
+			contentType: false,
+			type: 'POST',
+			async: true,
+			success: function(data){
+				if(data.msgCode=='0'){
+
+					let studyTime = $("#studyTimeText").text();
+					let studyTimeArr = studyTime.split(":"); // 시:분:초
+
+					// relation 업데이트
+					modalEvent.success("학습종료", "총 "+studyTimeArr[0]+"시 "+studyTimeArr[1]+"분 "+studyTimeArr[2]+"초 학습을\n진행하셨습니다.", function(){
+						// 로그아웃
+						location.href = "/weblogin/tokenLogout.do";
+					});
+				}else{
+					modalEvent.danger("등록 오류", data.msgDesc);
+				}
+			},
+			error : function(xhr, status, error) {
+				modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+			},
+			beforeSend:function(xhr){
+				xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+				// 로딩열기
+				$(".loading-image-layer").show();
+			},
+			complete:function(){
+				// 로딩닫기
+				$(".loading-image-layer").hide();
+			}
+		});
+
+	}, function(){
+		// interval 재시작
+		// studyTimeInterval = setInterval(fn_studyTimeInterval, 1000);
+	});
+}
+
+/****************************************************************************
+* 원격지원
+****************************************************************************/
+function fn_ezHelpIntro(){
+
+	window.open("https://939.co.kr/ntsoft");
+}
+
+/****************************************************************************
+* 비밀번호 변경 이동
+****************************************************************************/
+function fn_updatePasswordIntro(){
+
+	// 초기화
+	$("#updatePasswordModal #password").val("");
+	$("#updatePasswordModal #newPassword").val("");
+	$("#updatePasswordModal #newPasswordConfirm").val("");
+
+	$("#updatePasswordModal").modal({keyboard:false, backdrop:'static'});
+}
+
+/****************************************************************************
+* 비밀번호 변경
+****************************************************************************/
+function fn_updatePassword(){
+
+	let password            = $("#updatePasswordModal #password").val();
+	let newPassword         = $("#updatePasswordModal #newPassword").val();
+	let newPasswordConfirm  = $("#updatePasswordModal #newPasswordConfirm").val();
+	let reg_password = /^(?=.*[a-zA-Z])((?=.*\d)(?=.*\W)).{8,20}$/;
+
+	if(true != fn_emptyCheck(password)) {
+		modalEvent.warning("", "현재 비밀번호 정보가 없습니다.");
+
+		return;
+	}else{
+		if(!reg_password.test(password)) {
+			// modalEvent.warning("", "현재 비밀번호는 숫자,영문,특수문자 조합 최소 8자리 최대 20자리로 입력해야합니다.");
+
+			// return;
+		}else if(true != fn_lengthCheck(password, 20)) {
+			modalEvent.warning("", "현재 비밀번호 정보는 20자를 넘을 수 없습니다.");
+
+			return;
+		}
+	}
+
+	if(true != fn_emptyCheck(newPassword)) {
+		modalEvent.warning("", "신규 비밀번호 정보가 없습니다.");
+
+		return;
+	}else{
+		if(!reg_password.test(newPassword)) {
+			modalEvent.warning("", "신규 비밀번호는 숫자,영문,특수문자 조합 최소 8자리 최대 20자리로 입력해야합니다.");
+
+			return;
+		}else if(true != fn_lengthCheck(newPassword, 20)) {
+			modalEvent.warning("", "신규 비밀번호 정보는 20자를 넘을 수 없습니다.");
+
+			return;
+		}
+	}
+
+	if(newPassword!=newPasswordConfirm){
+		modalEvent.warning("", "신규 비밀번호와 신규 비밀번호 확인 정보가 일치하지 않습니다.");
+
+		return;
+	}
+
+	modalEvent.info("", "비밀번호를 변경하시겠습니까?", function(){
+
+		let formData = new FormData();
+		formData.append("oldPassword", password);
+		formData.append("newPassword", newPassword);
+		formData.append("newPasswordConfirm", newPasswordConfirm);
+
+		$.ajax({
+			url: encodeURI('/webuser/updatePassword.do'),
+			data: formData,
+			dataType: 'json',
+			processData: false,
+			contentType: false,
+			type: 'POST',
+			async: true,
+			success: function(data){
+				if(data.msgCode=='0'){
+
+					modalEvent.success("", data.msgDesc, function(){
+						$("#password").val("");
+						$("#newPassword").val("");
+						$("#newPasswordConfirm").val("");
+
+						$("#updatePasswordModal").modal("hide");
+					});
+
+				}else if(data.msgCode=='-2'){
+                    modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                        fn_leftFormAction(data.returnUrl);
+                    });
+				}else{
+					modalEvent.danger("", data.msgDesc);
+				}
+			},
+			error : function(xhr, status, error) {
+				modalEvent.danger("", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+			},
+			beforeSend:function(xhr){
+				xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+				// 로딩열기
+				$(".loading-image-layer").show();
+			},
+			complete:function(){
+				// 로딩닫기
+				$(".loading-image-layer").hide();
+			}
+		});
+	});
+}
+
+/****************************************************************************
+* 결제 페이지 이동
+****************************************************************************/
+function fn_insertPaymentHistIntro(){
+	let pagingParam = "?token="+sessionStorage.getItem("token");
+
+	fn_leftFormAction("/webpaymenthist/insertPaymentHistIntro.do"+pagingParam);
+}
+
+</script>
+</th:block>
+
+<th:block th:fragment="layout_header_manager">
+	<header class="header_section">
+		<div class="header_content">
+			<div class="header_left">
+				<p class="class_name" id="classTitle"></p>
+			</div>
+
+			<!--<div class="header_center">
+				<p><img src='/image/alarm.svg' alt="알림"/>78번 홍길동 학생이 상담요청을 하였습니다.</p>
+			</div>-->
+
+			<div class="header_right">
+				<!--<button class="check_out_btn" onClick="fn_deleteRoom()">방 종료</button>-->
+				<button class="ezHelp_btn" onClick="fn_ezHelpIntro()">원격지원</button>
+				<button class="check_out_btn" onClick="fn_leaveClass()">퇴실하기</button>
+			</div>
+		</div>
+	</header>
+
+<script>
+
+/****************************************************************************
+* 뒤로가기 (퇴실)
+****************************************************************************/
+function fn_leaveClass(){
+
+	let classTitle = $("#classTitle").text()
+	modalEvent.info("", classTitle+"에서 퇴실하시겠습니까?", function(){
+		let token = sessionStorage.getItem("token");
+		fn_leftFormAction("/webmanagerclass/selectListManagerClassIntro.do?token="+token);
+	});
+}
+
+/****************************************************************************
+* 원격지원
+****************************************************************************/
+function fn_ezHelpIntro(){
+
+	window.open("https://939.co.kr/ntsoft");
+}
+
+
+</script>
+</th:block>
+
+<th:block th:fragment="layout_header_manager2">
+	<header class="header_section">
+		<div class="header_content">
+			<div class="header_left">
+				<img src="/image/logo2.svg" alt="로고"/>
+			</div>
+
+			<div class="header_right">
+				<!--<button class="setting_btn" onClick="fn_selectManagerSettingIntro()">설정</button>-->
+				<button class="setting_btn" onClick="fn_selectListManagerAttendanceHistIntro()">출퇴근 기록</button>
+				<button class="check_in_btn" onClick="fn_insertManagerAttendanceHist()" th:if="${'Y' == endYn}">출근하기</button>
+				<button class="check_out_btn" onClick="fn_updateManagerAttendanceHist()" th:if="${'N' == endYn}">퇴근하기</button>
+			</div>
+		</div>
+	</header>
+
+<script>
+/****************************************************************************
+* 설정 이동
+****************************************************************************/
+function fn_selectManagerSettingIntro(){
+	let pagingParam = "?token="+sessionStorage.getItem("token");
+
+	fn_leftFormAction("/webmanagersetting/selectManagerSettingIntro.do"+pagingParam);
+}
+
+/****************************************************************************
+* 출퇴근 기록 이동
+****************************************************************************/
+function fn_selectListManagerAttendanceHistIntro(){
+	let pagingParam = "?token="+sessionStorage.getItem("token");
+
+	fn_leftFormAction("/webmanagerattendacehist/selectListManagerAttendanceHistIntro.do"+pagingParam);
+}
+
+/****************************************************************************
+* 출퇴근 이력 등록 (출근)
+****************************************************************************/
+function fn_insertManagerAttendanceHist(){
+	modalEvent.info("", "출근처리 하시겠습니까?", function(){
+
+		let formData = new FormData();
+
+		$.ajax({
+			url: encodeURI('/webmanagerattendancehist/insertManagerAttendanceHist.do'),
+			data: formData,
+			dataType: 'json',
+			processData: false,
+			contentType: false,
+			type: 'POST',
+			async: true,
+			success: function(data){
+				if(data.msgCode=='0'){
+
+					modalEvent.success("", "출근처리 되었습니다.", function(){
+						fn_reload();
+					});
+
+				}else{
+					modalEvent.danger("등록 오류", data.msgDesc);
+				}
+			},
+			error : function(xhr, status, error) {
+				modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+			},
+			beforeSend:function(xhr){
+				xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+				// 로딩열기
+				$(".loading-image-layer").show();
+			},
+			complete:function(){
+				// 로딩닫기
+				$(".loading-image-layer").hide();
+			}
+		});
+	});
+}
+
+/****************************************************************************
+* 출퇴근 이력 수정 (퇴근)
+****************************************************************************/
+function fn_updateManagerAttendanceHist(){
+	modalEvent.info("", "퇴근처리 하시겠습니까?", function(){
+
+		let formData = new FormData();
+
+		$.ajax({
+			url: encodeURI('/webmanagerattendancehist/updateManagerAttendanceHist.do'),
+			data: formData,
+			dataType: 'json',
+			processData: false,
+			contentType: false,
+			type: 'POST',
+			async: true,
+			success: function(data){
+				if(data.msgCode=='0'){
+
+					let startTime = data.rows[0].startTime;
+					let endTime = data.rows[0].endTime;
+
+					modalEvent.success("", "오늘 하루도 수고하셨습니다.\n정상적으로 퇴근처리 되셨습니다.\n"+startTime+" ~ "+endTime+"", function(){
+						// 로그아웃
+						fn_logout();
+					});
+
+				}else{
+					modalEvent.danger("등록 오류", data.msgDesc);
+				}
+			},
+			error : function(xhr, status, error) {
+				modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+			},
+			beforeSend:function(xhr){
+				xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+				// 로딩열기
+				$(".loading-image-layer").show();
+			},
+			complete:function(){
+				// 로딩닫기
+				$(".loading-image-layer").hide();
+			}
+		});
+	});
+}
+
+</script>
+</th:block>
+
+<th:block th:fragment="layout_header_manager3">
+	<header class="header_section">
+		<div class="header_content">
+			<div class="header_left">
+				<img src="/image/logo2.svg" alt="로고"/>
+			</div>
+
+			<div class="header_right">
+			</div>
+		</div>
+	</header>
+<script>
+
+
+</script>
+</th:block>
+</html>

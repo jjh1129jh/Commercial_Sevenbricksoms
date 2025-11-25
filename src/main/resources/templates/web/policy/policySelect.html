@@ -1,0 +1,193 @@
+<!DOCTYPE html> 
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	  layout:decorate="~{/web/layout/loginLayout}">
+	<th:block layout:fragment="layout_css">
+		<link rel="stylesheet" href="/css/web/policy/policy.css?v1.7">
+	</th:block>
+
+<th:block layout:fragment="layout_top_script">
+<script>
+let couponNumber = "[[${param.couponNumber}]]";
+let recommenderCode = "[[${param.recommenderCode}]]";
+</script>
+</th:block>
+
+	<th:block layout:fragment="layout_content">
+		<p class="title">회원가입</p>
+
+		<div class="terms_wrap">
+			<!--check-->
+			<div class="check_wrap check_all">
+				<label>
+					<input id="ch_policyAll" class="checkHide" type="checkbox" onClick="fn_checkAll()">
+					<div class="checkShow first"></div>
+					<span>이용 약관 개인정보 수집 및<br class="mb"> 이용에 모두 동의합니다.</span>
+				</label>
+			</div>
+
+			<div class="check_wrap">
+				<label>
+					<input id="policy0" class="checkHide" type="checkbox" name="ch_policy" onChange="fn_checkYn()">
+					<div class="checkShow"></div>
+					<span>이용 약관 동의 *</span>
+				</label>
+				<input type="hidden" name="count">
+				<input type="hidden" id="policyTitle0" value="">
+				<input type="hidden" id="essentialYn0" value="">
+				<input type="hidden" id="policyId0" value="">
+			</div>
+
+			<p class="gray_box first" id="policyContent0" readonly>
+			</p>
+
+			<div class="check_wrap">
+				<label>
+					<input id="policy1" class="checkHide" type="checkbox" name="ch_policy" onChange="fn_checkYn()">
+					<div class="checkShow"></div>
+					<span>개인 정보 수집 동의 *</span>
+				</label>
+				<input type="hidden" name="count">
+				<input type="hidden" id="policyTitle1" value="">
+				<input type="hidden" id="essentialYn1" value="">
+				<input type="hidden" id="policyId1" value="">
+			</div>
+
+			<p class="gray_box" id="policyContent1" readonly>
+			</p>
+		</div>
+
+		<div class="button_wrap">
+			<button type="button" class="btn left_btn" onClick="fn_cancel()">취소</button>
+			<button type="button" class="btn right_btn" onClick="fn_insertUserIntro()">다음</button>
+		</div>
+	</th:block>
+
+<th:block layout:fragment="layout_script">
+<script>
+$(function(){
+	fn_selectPolicy();
+});
+
+/****************************************************************************
+* 약관 조회
+****************************************************************************/
+function fn_selectPolicy(){
+
+	let formData = new FormData();
+
+	$.ajax({
+		url: encodeURI('/webpolicy/selectPolicy.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: false,
+		success: function(data){
+			if(data.msgCode=='0'){
+
+				if(data.rows.length>0){
+					for(let i=0; i<data.rows.length; i++){
+						$("input[name=count]").eq(i).val(i);
+						$("#policyContent"+i).empty().text(data.rows[i].content);
+						$("#policyTitle"+i).val(data.rows[i].title);
+						$("#essentialYn"+i).val(data.rows[i].essentialYn);
+						$("#policyId"+i).val(data.rows[i].sbPolicyId);
+					}
+				}
+
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 전체선택
+****************************************************************************/
+function fn_checkAll(){
+	if( $("#ch_policyAll").is(':checked') ){
+		$("input[name=ch_policy]").prop("checked", true);
+	}else{
+		$("input[name=ch_policy]").prop("checked", false);
+	}
+}
+
+/****************************************************************************
+* 전체선택 확인
+****************************************************************************/
+function fn_checkYn(){
+	let rowsCount      = $("input:checkbox[name=ch_policy]").length;
+	let rowsCheckCount = $("input:checkbox[name=ch_policy]:checked").length;
+
+	if(rowsCount==rowsCheckCount){
+		$("#ch_policyAll").prop("checked", true);
+	}else{
+		$("#ch_policyAll").prop("checked", false);
+	}
+}
+
+/****************************************************************************
+* 취소
+****************************************************************************/
+function fn_cancel(){
+	fn_leftFormAction("/weblogin/loginIntro.do");
+}
+
+/****************************************************************************
+* 회원가입 이동
+****************************************************************************/
+function fn_insertUserIntro(){
+
+	let checkedPolicy = new Array();
+
+	let policyCheck = true;
+
+	$("input[name=ch_policy]").each(function(){
+
+		let num         = $(this).parent().siblings("[name=count]").val();
+		let essentialYn = $("#essentialYn"+num).val();
+		let checkYn     = $("#policy"+num).is(":checked") == true?'Y':'N';
+		let policyTitle = $("#policyTitle"+num).val();
+		let policyId    = $("#policyId"+num).val();
+
+		if(essentialYn == 'Y'){
+
+			if(checkYn == 'Y'){
+				checkedPolicy.push(policyId);
+			}else{
+				modalEvent.warning("",policyTitle+"에 동의해주세요.");
+
+				policyCheck = false;
+
+				return false;
+			}
+		}else{
+			if(checkYn == 'Y'){
+				checkedPolicy.push(policyId);
+			}
+		}
+	});
+
+	if(policyCheck == false){
+		return;
+	}else{
+		fn_leftFormAction("/webuser/insertUserIntro.do?checkedPolicy="+checkedPolicy+"&couponNumber="+couponNumber+"&recommenderCode="+recommenderCode);
+	}
+}
+</script>
+</th:block>
+</html>

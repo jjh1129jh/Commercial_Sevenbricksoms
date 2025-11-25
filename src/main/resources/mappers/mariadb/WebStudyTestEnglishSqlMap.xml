@@ -1,0 +1,732 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebStudyTestEnglish">
+	
+	<!-- 영어 테스트 결과 리스트 조회 -->
+	<select id="selectListStudyTestEnglish" parameterType="hashmap" resultType="hashmap">
+		SELECT STE.SB_STUDY_TEST_ENGLISH_ID                              AS "sbStudyTestEnglishId"
+		      ,STE.LEVEL_CI_NAME                                         AS "levelCIName"
+		      ,STE.CHAPTER                                               AS "chapter"
+		      ,STE.CHAPTER_ORIGIN                                        AS "chapterOrign"
+		      ,DATE_FORMAT(STE.STUDY_DATE, '%Y-%m-%d %H:%i:%s')          AS "studyDate"
+		      ,STE.TOTAL_TEST_COUNT                                      AS "totalTestCount"
+		      ,STE.ANSWER_TEST_COUNT                                     AS "answerTestCount"
+ 		      ,TIME_FORMAT(SEC_TO_TIME(STE.TOTAL_TEST_TIME), '%H:%i:%s') AS "totalTestTime"
+		      ,STE.FIRST_ANSWER_TEST_COUNT                               AS "firstAnswerTestCount"
+		      ,STE.FIRST_TEST_SCORE                                      AS "firstTestScore"
+		      ,STE.REVIEW_TEST_SCORE                                     AS "reviewTestScore"
+		      ,DATE_FORMAT(STE.REVIEW_DATE, '%Y-%m-%d')                  AS "reviewDate"
+		      ,STE.REVIEW_COUNT                                          AS "reviewCount"
+		      ,STE.BRICK                                                 AS "brick"
+		      ,CASE
+		       WHEN STE.TEST_TYPE = '1'
+		       THEN '최초학습'
+		       WHEN STE.TEST_TYPE = '2'
+		       THEN '복습'
+		       WHEN STE.TEST_TYPE = '3'
+		       THEN '진단평가'
+		       ELSE ''
+		       END                                                       AS "testType"
+		      ,STE.TEST_KIND                                             AS "testKind"
+		  FROM SB_STUDY_TEST_ENGLISH AS STE
+		 WHERE STE.USE_YN  = 'Y'
+		   AND STE.SB_USER_ID = #{sbUserId}
+		   AND DATE_FORMAT(STE.STUDY_DATE, '%Y-%m') = #{searchMonth}
+	  ORDER BY STE.STUDY_DATE DESC
+	</select>
+
+	<!-- 영어 테스트 결과 리스트 조회 (주간 학습 보고서) -->
+	<select id="selectListStudyTestEnglishTestReportWeek" parameterType="hashmap" resultType="hashmap">
+		SELECT DATE_FORMAT(SSTE.STUDY_DATE, '%c월%e일')                                     AS "studyDate"
+			  ,DAYOFWEEK(SSTE.STUDY_DATE)                                                  AS "dayOfWeek"
+			  ,SSTE.CHAPTER_ORIGIN                                                         AS "chapterOrigin"
+			  ,SSTE.CHAPTER                                                                AS "chapter"
+			  ,SSTE.TOTAL_TEST_COUNT                                                       AS "totalTestCount"
+			  ,SSTE.FIRST_ANSWER_TEST_COUNT                                                AS "firstAnswerTestCount"
+			  ,MAX(SSTE.ANSWER_TEST_COUNT)                                                 AS "answerTestCountMax"
+			  ,(SELECT COUNT(*)
+				  FROM SB_STUDY_TEST_ENGLISH AS SSTE3
+				 WHERE SSTE3.USE_YN = 'Y'
+				   AND SSTE3.LEVEL_CI_CODE = #{levelCICode}
+				   AND SSTE3.TEST_TYPE = '2'
+				   AND SSTE3.CHAPTER_ORIGIN = SSTE.CHAPTER_ORIGIN
+				   AND DATE_FORMAT(SSTE3.STUDY_DATE, '%Y-%m-%d') = SSTE.STUDY_DATE)        AS "reviewCount"
+			  ,MAX(SSTE.BRICK)                                                             AS "brickMax"
+		  FROM (
+				SELECT DATE_FORMAT(SSTE.STUDY_DATE, '%Y-%m-%d') AS STUDY_DATE
+					  ,SSTE.CHAPTER_ORIGIN                      AS CHAPTER_ORIGIN
+					  ,SSTE.SB_USER_ID                          AS SB_USER_ID
+					  ,SSTE.FIRST_ANSWER_TEST_COUNT             AS FIRST_ANSWER_TEST_COUNT
+					  ,SSTE.ANSWER_TEST_COUNT                   AS ANSWER_TEST_COUNT
+					  ,SSTE.BRICK                               AS BRICK
+					  ,SSTE.SB_STUDY_TEST_ENGLISH_ID            AS SB_STUDY_TEST_ENGLISH_ID
+					  ,SSTE.CHAPTER                             AS CHAPTER
+					  ,SSTE.TOTAL_TEST_COUNT                    AS TOTAL_TEST_COUNT
+				  FROM SB_STUDY_TEST_ENGLISH AS SSTE
+			INNER JOIN (
+						SELECT SSTE2.STUDY_DATE
+							  ,SSTE2.CHAPTER_ORIGIN
+							  ,SSTE2.SB_USER_ID
+							  ,SSTE2.FIRST_ANSWER_TEST_COUNT
+						  FROM (
+								SELECT DATE_FORMAT(SSTE2.STUDY_DATE, '%Y-%m-%d') AS STUDY_DATE
+									  ,SSTE2.CHAPTER_ORIGIN                      AS CHAPTER_ORIGIN
+									  ,SSTE2.SB_USER_ID                          AS SB_USER_ID
+									  ,SSTE2.FIRST_ANSWER_TEST_COUNT             AS FIRST_ANSWER_TEST_COUNT
+								  FROM SB_STUDY_TEST_ENGLISH AS SSTE2
+								 WHERE SSTE2.USE_YN = 'Y'
+								   AND SSTE2.SB_USER_ID = #{sbUserId}
+								   AND SSTE2.LEVEL_CI_CODE = #{levelCICode}
+								   AND SSTE2.TEST_KIND = '1'
+								   AND SSTE2.STUDY_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+								   AND SSTE2.STUDY_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+						  ) AS SSTE2
+					  GROUP BY SSTE2.STUDY_DATE
+							  ,SSTE2.CHAPTER_ORIGIN
+							  ,SSTE2.SB_USER_ID
+							  ,SSTE2.FIRST_ANSWER_TEST_COUNT
+			) AS SSTE2
+					ON SSTE.STUDY_DATE &gt;= DATE_FORMAT(SSTE2.STUDY_DATE, '%Y-%m-%d 00:00:00')
+				   AND SSTE.STUDY_DATE &lt;= DATE_FORMAT(SSTE2.STUDY_DATE, '%Y-%m-%d 23:59:59')
+				   AND SSTE.CHAPTER_ORIGIN = SSTE2.CHAPTER_ORIGIN
+				   AND SSTE.SB_USER_ID = SSTE2.SB_USER_ID
+				   AND SSTE.FIRST_ANSWER_TEST_COUNT = SSTE2.FIRST_ANSWER_TEST_COUNT
+				   AND SSTE.USE_YN = 'Y'
+		  ) AS SSTE
+		GROUP BY SSTE.STUDY_DATE
+				,SSTE.CHAPTER_ORIGIN
+				,SSTE.CHAPTER
+				,SSTE.TOTAL_TEST_COUNT
+				,FIRST_ANSWER_TEST_COUNT
+		ORDER BY SSTE.STUDY_DATE ASC
+				,SSTE.CHAPTER_ORIGIN*1 ASC
+	</select>
+
+	<!-- 영어 테스트 결과 리스트 조회 (월간 학습 보고서) -->
+	<select id="selectListStudyTestEnglishTestReportMonth" parameterType="hashmap" resultType="hashmap">
+		SELECT 'A_TYPE'                                                  AS "contentCodeA"
+		      ,'단어 읽기'                                                AS "contentNameA"
+		      ,COUNT(SSTE.USER_ANSWER_YN_A)                              AS "totalCountA"
+		      ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_A = 'Y' THEN 1 END)   AS "answerCountA"
+		      ,'B_TYPE'                                                  AS "contentCodeB"
+		      ,'단어 듣기'                                                AS "contentNameB"
+		      ,COUNT(SSTE.USER_ANSWER_YN_B)                              AS "totalCountB"
+		      ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_B = 'Y' THEN 1 END)   AS "answerCountB"
+		      ,'C_TYPE'                                                  AS "contentCodeC"
+		      ,'문장 듣기'                                                AS "contentNameC"
+		      ,COUNT(SSTE.USER_ANSWER_YN_C)                              AS "totalCountC"
+		      ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_C = 'Y' THEN 1 END)   AS "answerCountC"
+		      ,'D_TYPE'                                                  AS "contentCodeD"
+		      ,'스펠링 입력'                                               AS "contentNameD"
+		      ,COUNT(SSTE.USER_ANSWER_YN_D)                              AS "totalCountD"
+		      ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_D = 'Y' THEN 1 END)   AS "answerCountD"
+		  FROM SB_STUDY_TEST_ENGLISH_DETAIL AS SSTE
+		 WHERE SSTE.USE_YN = 'Y'
+		   AND SSTE.SB_USER_ID = #{sbUserId}
+		   AND SSTE.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+		   AND SSTE.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+		   AND SSTE.LEVEL_CI_CODE = #{levelCICode}
+		   AND SSTE.SB_STUDY_TEST_ENGLISH_ID IN (
+												SELECT SSTE2.SB_STUDY_TEST_ENGLISH_ID
+												  FROM SB_STUDY_TEST_ENGLISH AS SSTE2
+												 WHERE SSTE2.USE_YN = 'Y'
+												   AND SSTE2.SB_USER_ID = #{sbUserId}
+												   AND SSTE2.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+												   AND SSTE2.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+												   AND SSTE2.LEVEL_CI_CODE = #{levelCICode}
+												   AND SSTE2.TEST_KIND = #{testKind}
+			 )
+	</select>
+
+	<!-- 영어 테스트 결과 레벨 그룹 리스트 조회 (월간 학습 보고서) -->
+	<select id="selectListStudyTestEnglishTestReportMonthLevelGroup" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTE.LEVEL_CI_CODE   AS "levelCICode"
+		      ,SSTE.LEVEL_CI_NAME   AS "levelCIName"
+		  FROM SB_STUDY_TEST_ENGLISH AS SSTE
+		 WHERE SSTE.USE_YN = 'Y'
+		   AND SSTE.SB_USER_ID = #{sbUserId}
+		   AND SSTE.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+		   AND SSTE.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+		   AND SSTE.TEST_KIND IN ('1', '2')
+	  GROUP BY SSTE.LEVEL_CI_CODE
+		      ,SSTE.LEVEL_CI_NAME
+	</select>
+
+	<!-- 영어 테스트 결과 어제 학습 회차 갯수 조회 (배치) -->
+	<select id="selectListStudyTestEnglishCountStudyMonthBatch" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*) AS "count"
+		  FROM (
+				SELECT SSTE.CHAPTER_ORIGIN
+				  FROM SB_STUDY_TEST_ENGLISH AS SSTE
+				 WHERE SSTE.USE_YN = 'Y'
+				   AND SSTE.SB_USER_ID = #{sbUserId}
+<!--				   AND SSTE.LEVEL_CI_CODE = #{levelCICode}-->
+				   AND SSTE.STUDY_DATE &gt;= DATE_FORMAT(#{studyDate}, '%Y-%m-%d 00:00:00')
+				   AND SSTE.STUDY_DATE &lt;= DATE_FORMAT(#{studyDate}, '%Y-%m-%d 23:59:59')
+				   AND SSTE.TEST_KIND != '5'
+				   AND SSTE.TEST_TYPE != '3'
+			  GROUP BY SSTE.CHAPTER_ORIGIN
+		  ) AS SSTE
+	</select>
+
+	<!-- 월간 학습 보고서 평균 정답률, 상위 조회 (배치) -->
+	<select id="selectStudyTestEnglishAverageScoreBatch" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTE.RATE             AS "englishAverageScore"
+			  ,CASE
+			   WHEN SSTE.RATE &gt;= 95
+			   THEN '5'
+			   WHEN SSTE.RATE &gt;= 90
+			   THEN '10'
+			   WHEN SSTE.RATE &gt;= 85
+			   THEN '15'
+			   WHEN SSTE.RATE &gt;= 80
+			   THEN '20'
+			   WHEN SSTE.RATE &gt;= 75
+			   THEN '25'
+			   WHEN SSTE.RATE &gt;= 70
+			   THEN '30'
+			   WHEN SSTE.RATE &gt;= 65
+			   THEN '35'
+			   WHEN SSTE.RATE &gt;= 60
+			   THEN '40'
+			   WHEN SSTE.RATE &gt;= 55
+			   THEN '45'
+			   WHEN SSTE.RATE &gt;= 50
+			   THEN '50'
+			   WHEN SSTE.RATE &gt;= 45
+			   THEN '55'
+			   WHEN SSTE.RATE &gt;= 40
+			   THEN '60'
+			   WHEN SSTE.RATE &gt;= 35
+			   THEN '65'
+			   WHEN SSTE.RATE &gt;= 30
+			   THEN '70'
+			   WHEN SSTE.RATE &gt;= 25
+			   THEN '75'
+			   WHEN SSTE.RATE &gt;= 20
+			   THEN '80'
+			   WHEN SSTE.RATE &gt;= 15
+			   THEN '85'
+			   WHEN SSTE.RATE &gt;= 10
+			   THEN '90'
+			   WHEN SSTE.RATE &gt;= 5
+			   THEN '95'
+			   ELSE '100'
+			   END                   AS "englishTopPercent"
+		  FROM (
+				SELECT IFNULL(ROUND(SSTE.ANSWER_COUNT / SSTE.TOTAL_COUNT * 100), 0) AS RATE
+          FROM (
+                SELECT ANSWER_COUNT_A + ANSWER_COUNT_B + ANSWER_COUNT_C + ANSWER_COUNT_D AS ANSWER_COUNT
+                      ,TOTAL_COUNT_A + TOTAL_COUNT_B + TOTAL_COUNT_C + TOTAL_COUNT_D     AS TOTAL_COUNT
+                  FROM (
+                        SELECT COUNT(SSTE.USER_ANSWER_YN_A)                              AS TOTAL_COUNT_A
+                              ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_A = 'Y' THEN 1 END)   AS ANSWER_COUNT_A
+                              ,COUNT(SSTE.USER_ANSWER_YN_B)                              AS TOTAL_COUNT_B
+                              ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_B = 'Y' THEN 1 END)   AS ANSWER_COUNT_B
+                              ,COUNT(SSTE.USER_ANSWER_YN_C)                              AS TOTAL_COUNT_C
+                              ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_C = 'Y' THEN 1 END)   AS ANSWER_COUNT_C
+                              ,COUNT(SSTE.USER_ANSWER_YN_D)                              AS TOTAL_COUNT_D
+                              ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_D = 'Y' THEN 1 END)   AS ANSWER_COUNT_D
+                          FROM SB_STUDY_TEST_ENGLISH_DETAIL AS SSTE
+                         WHERE SSTE.USE_YN = 'Y'
+                           AND SSTE.SB_USER_ID = #{sbUserId}
+                           AND SSTE.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+                           AND SSTE.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+                           AND SSTE.SB_STUDY_TEST_ENGLISH_ID IN (
+                                                                SELECT SSTE2.SB_STUDY_TEST_ENGLISH_ID
+                                                                  FROM SB_STUDY_TEST_ENGLISH AS SSTE2
+                                                                 WHERE SSTE2.USE_YN = 'Y'
+                                                                   AND SSTE2.SB_USER_ID = #{sbUserId}
+                                                                   AND SSTE2.WRITE_DATE &gt;= DATE_FORMAT(#{searchStartDate}, '%Y-%m-%d 00:00:00')
+                                                                   AND SSTE2.WRITE_DATE &lt;= DATE_FORMAT(#{searchEndDate}, '%Y-%m-%d 23:59:59')
+                                                                   AND SSTE2.TEST_KIND IN ('1', '2')
+                             )
+                  ) AS SSTE
+          ) AS SSTE
+		  ) AS SSTE
+	</select>
+
+	<!-- 영어 테스트 결과 상세 조회 -->
+	<select id="selectStudyTestEnglish" parameterType="hashmap" resultType="hashmap">
+		SELECT STK.SB_STUDY_TEST_ENGLISH_ID                               AS "sbStudyTestEnglishId"
+		      ,STK.LEVEL_CI_NAME                                         AS "levelCIName"
+		      ,STK.CHAPTER                                               AS "chapter"
+		      ,STK.CHAPTER_ORIGIN                                        AS "chapterOrign"
+		      ,DATE_FORMAT(STK.STUDY_DATE, '%Y-%m-%d')                   AS "studyDate"
+		      ,STK.TOTAL_TEST_COUNT                                      AS "totalTestCount"
+		      ,STK.ANSWER_TEST_COUNT                                     AS "answerTestCount"
+ 		      ,TIME_FORMAT(SEC_TO_TIME(STK.TOTAL_TEST_TIME), '%H:%i:%s') AS "totalTestTime"
+		      ,STK.FIRST_ANSWER_TEST_COUNT                               AS "firstAnswerTestCount"
+		      ,STK.FIRST_TEST_SCORE                                      AS "firstTestScore"
+		      ,STK.REVIEW_TEST_SCORE                                     AS "reviewTestScore"
+		      ,DATE_FORMAT(STK.REVIEW_DATE, '%Y-%m-%d')                  AS "reviewDate"
+		      ,STK.REVIEW_COUNT                                          AS "reviewCount"
+		      ,STK.BRICK                                                 AS "brick"
+		      ,CASE
+		       WHEN STK.TEST_TYPE = '1'
+		       THEN '최초학습'
+		       WHEN STK.TEST_TYPE = '2'
+		       THEN '복습'
+		       WHEN STK.TEST_TYPE = '3'
+		       THEN '진단평가'
+		       ELSE ''
+		       END                                                       AS "testType"
+		  FROM SB_STUDY_TEST_ENGLISH AS STK
+		 WHERE STK.USE_YN  = 'Y'
+		   AND STK.SB_USER_ID = #{sbUserId}
+		   AND STK.SB_STUDY_TEST_ENGLISH_ID = #{sbStudyTestEnglishId}
+		 LIMIT 0, 1
+	</select>
+
+	<!-- 영어 학습 가능 체크 -->
+	<select id="selectStudyTestEnglishCheck" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*)             AS "checkCount"
+		  FROM SB_STUDY_TEST_ENGLISH AS STE
+		 WHERE STE.USE_YN      = 'Y'
+		   AND STE.SB_USER_ID  = #{sbUserId}
+		   AND STE.TEST_TYPE   = '1'
+		   AND STE.TEST_END_YN = 'Y'
+		   AND DATE_FORMAT(STE.STUDY_DATE, '%Y-%m-%d') = DATE_FORMAT(NOW(), '%Y-%m-%d')
+	</select>
+
+	<!-- 최초학습 결과 조회 -->
+	<select id="selectFirstStudyTestEnglish" parameterType="hashmap" resultType="hashmap">
+		SELECT STE.SB_STUDY_TEST_ENGLISH_ID         			AS "sbStudyTestEnglishId"
+			  ,STE.SB_USER_ID							AS "sbUserId"
+			  ,IFNULL(STE.TEST_KIND,'')					AS "testKind"
+			  ,CASE
+			   WHEN '1' = STE.TEST_KIND
+			   THEN '일일테스트'
+			   WHEN '2' = STE.TEST_KIND
+			   THEN '주간테스트'
+			   WHEN '3' = STE.TEST_KIND
+			   THEN '중간고사'
+			   WHEN '4' = STE.TEST_KIND
+			   THEN '기말고사'
+			   END										AS "testKindNmae"
+			  ,IFNULL(STE.TEST_TYPE,'')					AS "testType"
+			  ,IFNULL(STE.LEVEL_CI_CODE,'')				AS "levelCICode"
+			  ,IFNULL(STE.LEVEL_CI_NAME,'')				AS "levelCIName"
+			  ,IFNULL(STE.CHAPTER,'')					AS "chapter"
+			  ,IFNULL(STE.CHAPTER_ORIGIN,'')			AS "chapterOrigin"
+			  ,IFNULL(STE.TOTAL_TEST_COUNT,'0')			AS "totalTestCount"
+			  ,IFNULL(STE.ANSWER_TEST_COUNT,'0')		AS "answerTestCount"
+			  ,IFNULL(STE.FIRST_ANSWER_TEST_COUNT,'0')  AS "firstAnswerTestCount"
+			  ,IFNULL(STE.FIRST_TEST_SCORE,'0')			AS "firstTestScore"
+			  ,IFNULL(STE.FIRST_BRICK,'')				AS "firstBrick"
+			  ,IFNULL(STE.REVIEW_TEST_SCORE,'')			AS "reviewTestScore"
+			  ,IFNULL(STE.REVIEW_COUNT,'0')				AS "reviewCount"
+			  ,IFNULL(STE.TEST_END_YN,'')				AS "testEndYn"
+			  ,IFNULL(STE.BRICK,'')						AS "brick"
+			  ,DATE_FORMAT(STE.STUDY_DATE, '%Y-%m-%d')  AS "studyDate"
+			  ,DATE_FORMAT(STE.REVIEW_DATE, '%Y-%m-%d') AS "reviewDate"
+		  FROM SB_STUDY_TEST_ENGLISH AS STE
+		 WHERE STE.USE_YN  = 'Y'
+		   AND STE.SB_USER_ID = #{sbUserId}
+		   AND STE.LEVEL_CI_CODE = #{levelCICode}
+		   AND STE.CHAPTER_ORIGIN = #{chapterOrigin}
+		   AND STE.TEST_TYPE = '1'
+		 LIMIT 0, 1
+	</select>
+
+	<!-- 해당 학습 복습 횟수 조회 -->
+	<select id="selectReviewStudyTestEnglishCount" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*)				AS "totalCount"
+		  FROM SB_STUDY_TEST_ENGLISH AS STE
+		 WHERE STE.USE_YN  = 'Y'
+		   AND STE.SB_USER_ID = #{sbUserId}
+		   AND STE.LEVEL_CI_CODE = #{levelCICode}
+		   AND STE.CHAPTER_ORIGIN = #{chapterOrigin}
+		   AND STE.TEST_TYPE = '2'
+	</select>
+	
+	<!-- 학습 레벨 갯수 조회 (한 달에 한 번 바꾸기 위한 조회) -->
+	<select id="selectEnglishLevelCount" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTE.LEVEL_CI_CODE
+		  FROM SB_STUDY_TEST_ENGLISH AS SSTE
+		 WHERE SSTE.USE_YN = 'Y'
+		   AND SSTE.SB_USER_ID = #{sbUserId}
+		   AND SSTE.WRITE_DATE &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+		   AND SSTE.WRITE_DATE &lt;= DATE_FORMAT(LAST_DAY(NOW()), '%Y-%m-%d 23:59:59')
+	  GROUP BY SSTE.LEVEL_CI_CODE
+	</select>
+
+	<!-- 영어 테스트 결과 마지막 챕터 조회 -->
+	<select id="selectStudyTestEnglishLastChapter" parameterType="hashmap" resultType="hashmap">
+		SELECT SSTE.CHAPTER_ORIGIN   AS "chapterOrigin"
+		  FROM SB_STUDY_TEST_ENGLISH AS SSTE
+		 WHERE SSTE.USE_YN = 'Y'
+		   AND SSTE.SB_USER_ID = #{sbUserId}
+		   AND SSTE.LEVEL_CI_CODE = #{levelCICode}
+		   AND SSTE.TEST_KIND != '5' <!-- 진단평가는 제외 -->
+	  ORDER BY SSTE.WRITE_DATE DESC
+		 LIMIT 0, 1
+	</select>
+
+	<!-- 영어 테스트 결과 학습 챕터 조회 -->
+	<select id="selectStudyTestEnglishChapterCountBatch" parameterType="hashmap" resultType="hashmap">
+		SELECT COUNT(*) AS "count"
+		  FROM (
+		      	SELECT SSTE.CHAPTER_ORIGIN
+				  FROM SB_STUDY_TEST_ENGLISH AS SSTE
+				 WHERE SSTE.USE_YN = 'Y'
+				   AND SSTE.SB_USER_ID = #{sbUserId}
+				   AND SSTE.WRITE_DATE &gt;= DATE_FORMAT(#{startDate}, '%Y-%m-%d 00:00:00')
+				   AND SSTE.WRITE_DATE &lt;= DATE_FORMAT(#{endDate}, '%Y-%m-%d 23:59:59')
+				   AND SSTE.TEST_KIND = '1'
+			  GROUP BY SSTE.CHAPTER_ORIGIN
+		  ) AS SSTE
+	</select>
+
+	<!-- 영어 테스트 결과 학습 챕터 조회 -->
+	<select id="selectStudyTestEnglishLevelTestReport" parameterType="hashmap" resultType="hashmap">
+		SELECT 'A_TYPE'                                                      AS "contentCodeA"
+		      ,'단어 읽기'                                                    AS "contentNameA"
+		      ,COUNT(CASE WHEN LEFT(SSTE.QUESTION_TYPE,1) = 'A' THEN 1 END)  AS "totalCountA"
+		      ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_A = 'Y' THEN 1 END)       AS "answerCountA"
+		      ,'B_TYPE'                                                      AS "contentCodeB"
+		      ,'단어 듣기'                                                    AS "contentNameB"
+		      ,COUNT(CASE WHEN LEFT(SSTE.QUESTION_TYPE,1) = 'B' THEN 1 END)  AS "totalCountB"
+		      ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_B = 'Y' THEN 1 END)       AS "answerCountB"
+		      ,'C_TYPE'                                                      AS "contentCodeC"
+		      ,'문장 듣기'                                                    AS "contentNameC"
+		      ,COUNT(CASE WHEN LEFT(SSTE.QUESTION_TYPE,1) = 'C' THEN 1 END)  AS "totalCountC"
+		      ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_C = 'Y' THEN 1 END)       AS "answerCountC"
+		      ,'D_TYPE'                                                      AS "contentCodeD"
+		      ,'스펠링 입력'                                                   AS "contentNameD"
+		      ,COUNT(CASE WHEN LEFT(SSTE.QUESTION_TYPE,1) = 'D' THEN 1 END)  AS "totalCountD"
+		      ,COUNT(CASE WHEN SSTE.USER_ANSWER_YN_D = 'Y' THEN 1 END)       AS "answerCountD"
+		  FROM SB_STUDY_TEST_ENGLISH_DETAIL AS SSTE
+		 WHERE SSTE.USE_YN = 'Y'
+		   AND SSTE.SB_USER_ID = #{sbUserId}
+		   AND SSTE.SB_STUDY_TEST_ENGLISH_ID = #{sbStudyTestEnglishId}
+	</select>
+
+	<!-- 최초 학습 결과 등록 -->
+	<insert id="insertStudyTestEnglishFirst" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbStudyTestEnglishId},LPAD((SELECT NEXTVAL(SB_STUDY_TEST_ENGLISH_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO SB_STUDY_TEST_ENGLISH(
+					 SB_STUDY_TEST_ENGLISH_ID
+					,SB_COMPANY_ID
+					,SB_USER_ID
+					,TEST_KIND
+					,TEST_TYPE
+					<if test="previewYn != null and previewYn != ''">
+					,PREVIEW_YN
+					</if>
+					,LEVEL_CI_CODE
+					,LEVEL_CI_NAME
+					,CHAPTER
+					,CHAPTER_ORIGIN
+					,TOTAL_TEST_COUNT
+					,ANSWER_TEST_COUNT
+					,FIRST_ANSWER_TEST_COUNT
+					,FIRST_TEST_SCORE
+					,FIRST_BRICK
+					,TEST_END_YN
+					,TOTAL_TEST_TIME
+					,BRICK
+					,STUDY_DATE
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{sbCompanyId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{testKind, jdbcType=VARCHAR}
+					,'1'
+		   			<if test="previewYn != null and previewYn != ''">
+					,#{previewYn}
+					</if>
+					,#{levelCICode, jdbcType=VARCHAR}
+					,(SELECT CI.NAME
+					    FROM SB_CATEGORY_ITEM AS CI
+					   WHERE CI.USE_YN = 'Y'
+					     AND CI.CODE = #{levelCICode}
+					   LIMIT 0,1)
+					,#{chapter, jdbcType=VARCHAR}
+					,#{chapterOrigin, jdbcType=VARCHAR}
+					,#{totalTestCount, jdbcType=VARCHAR}
+					,#{answerTestCount, jdbcType=VARCHAR}
+					,#{firstAnswerTestCount, jdbcType=VARCHAR}
+					,#{firstTestScore, jdbcType=VARCHAR}
+					,#{firstBrick, jdbcType=VARCHAR}
+					,'Y'
+					,#{totalTestTime, jdbcType=VARCHAR}
+					,#{brick, jdbcType=VARCHAR}
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,NOW()
+		)
+	</insert>
+	
+	<!-- 복습 학습 결과 등록 -->
+	<insert id="insertStudyTestEnglishReview" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbStudyTestEnglishId},LPAD((SELECT NEXTVAL(SB_STUDY_TEST_ENGLISH_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO SB_STUDY_TEST_ENGLISH(
+					 SB_STUDY_TEST_ENGLISH_ID
+					,SB_COMPANY_ID
+					,SB_USER_ID
+					,TEST_KIND
+					,TEST_TYPE
+					,LEVEL_CI_CODE
+					,LEVEL_CI_NAME
+					,CHAPTER
+					,CHAPTER_ORIGIN
+					,TOTAL_TEST_COUNT
+					,ANSWER_TEST_COUNT
+					,FIRST_ANSWER_TEST_COUNT
+					,FIRST_TEST_SCORE
+					,FIRST_BRICK
+					,REVIEW_TEST_SCORE
+					,REVIEW_COUNT
+					,TEST_END_YN
+					,TOTAL_TEST_TIME
+					,BRICK
+					,REVIEW_DATE
+					,STUDY_DATE
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{sbCompanyId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{testKind, jdbcType=VARCHAR}
+					,'2'
+					,#{levelCICode, jdbcType=VARCHAR}
+					,(SELECT CI.NAME
+					    FROM SB_CATEGORY_ITEM AS CI
+					   WHERE CI.USE_YN = 'Y'
+					     AND CI.CODE = #{levelCICode}
+					   LIMIT 0,1)
+					,#{chapter, jdbcType=VARCHAR}
+					,#{chapterOrigin, jdbcType=VARCHAR}
+					,#{totalTestCount, jdbcType=VARCHAR}
+					,#{answerTestCount, jdbcType=VARCHAR}
+					,#{firstAnswerTestCount, jdbcType=VARCHAR}
+					,#{firstTestScore, jdbcType=VARCHAR}
+					,#{firstBrick, jdbcType=VARCHAR}
+					,#{reviewTestScore, jdbcType=VARCHAR}
+					,#{reviewCount, jdbcType=VARCHAR}
+					,'Y'
+					,#{totalTestTime, jdbcType=VARCHAR}
+					,#{brick, jdbcType=VARCHAR}
+					,NOW()
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,NOW()
+		)
+	</insert>
+
+	<!-- 복습 학습 결과 등록2 (오늘 학습시 복습하는 경우) -->
+	<insert id="insertStudyTestEnglishReview2" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbStudyTestEnglishId},LPAD((SELECT NEXTVAL(SB_STUDY_TEST_ENGLISH_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO SB_STUDY_TEST_ENGLISH(
+					 SB_STUDY_TEST_ENGLISH_ID
+					,SB_COMPANY_ID
+					,SB_USER_ID
+					,TEST_KIND
+					,TEST_TYPE
+					,LEVEL_CI_CODE
+					,LEVEL_CI_NAME
+					,CHAPTER
+					,CHAPTER_ORIGIN
+					,TOTAL_TEST_COUNT
+					,ANSWER_TEST_COUNT
+					,FIRST_ANSWER_TEST_COUNT
+					,FIRST_TEST_SCORE
+					,FIRST_BRICK
+					,REVIEW_TEST_SCORE
+					,REVIEW_COUNT
+					,TEST_END_YN
+					,TOTAL_TEST_TIME
+					,BRICK
+					,REVIEW_DATE
+					,STUDY_DATE
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{sbCompanyId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{testKind, jdbcType=VARCHAR}
+					,'2'
+					,#{levelCICode, jdbcType=VARCHAR}
+					,(SELECT CI.NAME
+					    FROM SB_CATEGORY_ITEM AS CI
+					   WHERE CI.USE_YN = 'Y'
+					     AND CI.CODE = #{levelCICode}
+					   LIMIT 0,1)
+					,#{chapter, jdbcType=VARCHAR}
+					,#{chapterOrigin, jdbcType=VARCHAR}
+					,#{totalTestCount, jdbcType=VARCHAR}
+					,#{answerTestCount, jdbcType=VARCHAR}
+					,(SELECT SSTE.FIRST_ANSWER_TEST_COUNT
+					    FROM SB_STUDY_TEST_ENGLISH AS SSTE
+					   WHERE SSTE.USE_YN = 'Y'
+					     AND SSTE.SB_USER_ID = #{sbUserId}
+					     AND SSTE.LEVEL_CI_CODE = #{levelCICode}
+					     AND SSTE.CHAPTER_ORIGIN = #{chapterOrigin}
+					     AND SSTE.TEST_TYPE = '1'
+					   LIMIT 0, 1)
+					,(SELECT SSTE.FIRST_TEST_SCORE
+					    FROM SB_STUDY_TEST_ENGLISH AS SSTE
+					   WHERE SSTE.USE_YN = 'Y'
+					     AND SSTE.SB_USER_ID = #{sbUserId}
+					     AND SSTE.LEVEL_CI_CODE = #{levelCICode}
+					     AND SSTE.CHAPTER_ORIGIN = #{chapterOrigin}
+					     AND SSTE.TEST_TYPE = '1'
+					   LIMIT 0, 1)
+					,#{firstBrick, jdbcType=VARCHAR}
+					,#{reviewTestScore, jdbcType=VARCHAR}
+					,(SELECT COUNT(*)+1
+					    FROM SB_STUDY_TEST_ENGLISH AS SSTE
+					   WHERE SSTE.USE_YN = 'Y'
+					     AND SSTE.SB_USER_ID = #{sbUserId}
+					     AND SSTE.LEVEL_CI_CODE = #{levelCICode}
+					     AND SSTE.CHAPTER_ORIGIN = #{chapterOrigin}
+					     AND SSTE.TEST_TYPE = '2'
+					   LIMIT 0, 1)
+					,'Y'
+					,#{totalTestTime, jdbcType=VARCHAR}
+					,#{brick, jdbcType=VARCHAR}
+					,NOW()
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,NOW()
+		)
+	</insert>
+
+	<!-- 진단평가 결과 등록 -->
+	<insert id="insertStudyTestEnglishLevelTest" parameterType="hashmap">
+		<selectKey resultType="string" keyProperty="id" order="BEFORE">
+			SELECT CONCAT(#{sbStudyTestEnglishId},LPAD((SELECT NEXTVAL(SB_STUDY_TEST_ENGLISH_SEQ)), 9, 0))
+		</selectKey>
+		INSERT INTO SB_STUDY_TEST_ENGLISH(
+					 SB_STUDY_TEST_ENGLISH_ID
+					,SB_COMPANY_ID
+					,SB_USER_ID
+					,TEST_KIND
+					,TEST_TYPE
+					,LEVEL_CI_CODE
+					,LEVEL_CI_NAME
+					,CHAPTER
+					,CHAPTER_ORIGIN
+					,TOTAL_TEST_COUNT
+					,ANSWER_TEST_COUNT
+					,FIRST_ANSWER_TEST_COUNT
+					,FIRST_TEST_SCORE
+					,FIRST_BRICK
+					,REVIEW_TEST_SCORE
+					,REVIEW_COUNT
+					,TEST_END_YN
+					,TOTAL_TEST_TIME
+					,BRICK
+					,REVIEW_DATE
+					,STUDY_DATE
+					,WRITE_DATE
+					,CUD_FLAG
+					,USE_YN
+					,REG_ID
+					,REG_DATE
+					,MOD_ID
+					,MOD_DATE
+					,T_ID
+					,T_DATE
+		)VALUES(
+					 #{id}
+					,#{sbCompanyId, jdbcType=VARCHAR}
+					,#{sbUserId, jdbcType=VARCHAR}
+					,#{testKind, jdbcType=VARCHAR}
+					,'3'
+					,#{levelCICode, jdbcType=VARCHAR}
+					,(SELECT CI.NAME
+					    FROM SB_CATEGORY_ITEM AS CI
+					   WHERE CI.USE_YN = 'Y'
+					     AND CI.CODE = #{levelCICode}
+					   LIMIT 0,1)
+					,#{chapter, jdbcType=VARCHAR}
+					,#{chapterOrigin, jdbcType=VARCHAR}
+					,#{totalTestCount, jdbcType=VARCHAR}
+					,#{answerTestCount, jdbcType=VARCHAR}
+					,#{firstAnswerTestCount, jdbcType=VARCHAR}
+					,#{firstTestScore, jdbcType=VARCHAR}
+					,#{firstBrick, jdbcType=VARCHAR}
+					,#{reviewTestScore, jdbcType=VARCHAR}
+					,#{reviewCount, jdbcType=VARCHAR}
+					,'Y'
+					,#{totalTestTime, jdbcType=VARCHAR}
+					,#{brick, jdbcType=VARCHAR}
+					,NOW()
+					,NOW()
+					,NOW()
+					,'C'
+					,'Y'
+					,#{regId}
+					,NOW()
+					,#{modId}
+					,NOW()
+					,#{tId}
+					,NOW()
+		)
+	</insert>
+
+	<!--체험 학생 사용 여부 수정 -->
+	<update id="updateStudyTestEnglishUseYnUserTypeD" parameterType="hashmap">
+		UPDATE SB_STUDY_TEST_ENGLISH
+		   SET MOD_ID         = #{modId}
+		      ,MOD_DATE       = NOW()
+		      ,CUD_FLAG       = 'U'
+		      ,USE_YN      = #{newUseYn}
+		 WHERE USE_YN      = #{oldUseYn}
+   		   AND SB_USER_ID  = #{sbUserId}
+	</update>
+</mapper>

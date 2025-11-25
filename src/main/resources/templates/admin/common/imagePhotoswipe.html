@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lagn="ko" xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="layout_photoswipe">
+<link rel="stylesheet" href="/js/admin/PhotoSwipe-4.1.2/dist/photoswipe.css">
+<link rel="stylesheet" href="/js/admin/PhotoSwipe-4.1.2/dist/default-skin/default-skin.css">
+
+
+<!-- 포토 스와이프 영역(화면 표시X) -->
+<div id="setup_content_img_hidden" class="my-gallery" itemscope itemtype="http://schema.org/ImageGallery" style="width:0; height:0; display:none;">
+</div>
+
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+	<div class="pswp__bg"></div>
+
+	<div class="pswp__scroll-wrap">
+
+		<div class="pswp__container">
+			<div class="pswp__item"></div>
+			<div class="pswp__item"></div>
+			<div class="pswp__item"></div>
+		</div>
+
+		<div class="pswp__ui pswp__ui--hidden">
+
+			<div class="pswp__top-bar">
+			
+				<div class="pswp__counter"></div>
+
+				<button class="pswp__button pswp__button--close" title="닫기"></button>
+				<button class="pswp__button pswp__button--zoom" title="확대/축소"></button>
+				
+				<div class="pswp__preloader">
+					<div class="pswp__preloader__icn">
+					  <div class="pswp__preloader__cut">
+						<div class="pswp__preloader__donut"></div>
+					  </div>
+					</div>
+				</div>
+			</div>
+
+			<div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+				<div class="pswp__share-tooltip"></div> 
+			</div>
+
+			<div class="pswp__caption">
+				<div class="pswp__caption__center"></div>
+			</div>
+
+		  </div>
+
+		</div>
+
+</div>
+
+<script type="text/javascript">
+//이미지 선택 함수
+function fn_swipeImage(num){
+	$("#btn_img_swiper"+num).click();
+}
+
+
+function fn_swipeImageReset(){
+	imgNum = 1;
+	$("#setup_content_img_hidden").empty();
+}
+//id 초기화용 변수
+let imgNum = 1;
+
+function renderPhotoSwipe(url){
+	let listHTML = '';
+	listHTML += '	<figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject">';
+	listHTML += '		<a id="btn_img' + imgNum + '" href="'+url+'" itemprop="contentUrl" data-size="720x400" itemscope itemtype="http://schema.org/ImageObject">';
+	listHTML += '			<img id="btn_img_swiper' + imgNum + '" src="'+url+'" width="50" itemprop="thumbnail" alt="Image description" />';
+	listHTML += '		</a>';
+	listHTML += '	</figure>';
+
+	$('#setup_content_img_hidden').append(listHTML);
+	
+	let str = '<a href="javascript:fn_swipeImage('+imgNum+');"><img src="'+url+'" style="width:35px;height:35px;"/></a>';
+	
+	// 각 함수 실행별로 실행당시의 var를 저장
+	let imgNumTmp = imgNum++;
+	
+	// 타임랙을 준뒤 크기 리사이즈
+	setTimeout(function(){
+		let widthTemp = $("#btn_img_swiper" + imgNumTmp)[0].naturalWidth;
+		let heightTemp = $("#btn_img_swiper" + imgNumTmp)[0].naturalHeight;
+		
+		$("#btn_img"+imgNumTmp).attr("data-size",widthTemp+"x"+heightTemp);
+	},500);
+	
+	return str;
+}
+
+$(function(){
+	// id 초기화용 변수
+	let imgNum = 1;
+	
+	function renderPhotoSwipe(url){
+		let listHTML = '';
+		listHTML += '	<figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject">';
+		listHTML += '		<a id="btn_img' + imgNum + '" href="'+url+'" itemprop="contentUrl" data-size="720x400" itemscope itemtype="http://schema.org/ImageObject">';
+		listHTML += '			<img id="btn_img_swiper' + imgNum + '" src="'+url+'" width="50" itemprop="thumbnail" alt="Image description" />';
+		listHTML += '		</a>';
+		listHTML += '	</figure>';
+		$('#setup_content_img_hidden').append(listHTML);
+		
+		let str = '<a href="javascript:fn_swipeImage('+imgNum+');"><img src="'+url+'" style="width:35px;height:35px;"/></a>';
+		
+		// 각 함수 실행별로 실행당시의 var를 저장
+		let imgNumTmp = imgNum++;
+		
+		// 타임랙을 준뒤 크기 리사이즈
+		setTimeout(function(){
+			let widthTemp = $("#btn_img_swiper" + imgNumTmp)[0].naturalWidth;
+			let heightTemp = $("#btn_img_swiper" + imgNumTmp)[0].naturalHeight;
+			
+			$("#btn_img"+imgNumTmp).attr("data-size",widthTemp+"x"+heightTemp);
+		},500);
+		
+		return str;
+	}
+});
+</script>
+
+<script src="/js/admin/PhotoSwipe-4.1.2/dist/photoswipe.min.js"></script>
+<script src="/js/admin/PhotoSwipe-4.1.2/dist/photoswipe-ui-default.min.js"></script>
+<script src="/js/admin/index.js"></script>
+</th:block>
+</html>

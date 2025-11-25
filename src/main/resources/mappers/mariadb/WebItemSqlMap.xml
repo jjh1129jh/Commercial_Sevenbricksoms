@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebItem">
+
+	<!--아이템 정보 리스트 조회 (List)-->
+	<select id="selectListItem" parameterType="hashmap" resultType="hashmap">
+		SELECT SB_ITEM_ID             AS "sbItemId"
+			  ,SB_CATEGORY_ITEM_ID    AS "sbCategoryItemId"
+			  ,SB_CATEGORY_ITEM_CODE  AS "sbCategoryItemCode"
+			  ,POSITION               AS "position"
+			  ,NAME                   AS "name"
+			  ,POINT                  AS "point"
+			  ,THUMB_FILE_NAME        AS "thumbFileName"
+			  ,ORG_FILE_NAME          AS "orgFileName"
+			  ,APPLY_YN               AS "applyYn"
+			  ,HAVE_YN                AS "haveYn"
+		  FROM (
+				SELECT SI.SB_ITEM_ID             AS SB_ITEM_ID
+					  ,SI.SB_CATEGORY_ITEM_ID    AS SB_CATEGORY_ITEM_ID
+					  ,SI.SB_CATEGORY_ITEM_CODE  AS SB_CATEGORY_ITEM_CODE
+					  ,SI.POSITION               AS POSITION
+					  ,SI.NAME                   AS NAME
+					  ,SI.POINT                  AS POINT
+					  ,SI.THUMB_FILE_NAME        AS THUMB_FILE_NAME
+					  ,SI.ORG_FILE_NAME          AS ORG_FILE_NAME
+					  ,IFNULL(SUR.APPLY_YN, 'N') AS APPLY_YN
+					  ,CASE
+					   WHEN SUR.SB_UI_RELATION_ID IS NOT NULL
+					   THEN 'Y'
+					   ELSE 'N'
+					   END                       AS HAVE_YN
+				  FROM (
+						SELECT SI.SB_ITEM_ID             AS SB_ITEM_ID
+							  ,SI.SB_CATEGORY_ITEM_ID    AS SB_CATEGORY_ITEM_ID
+							  ,SI.SB_CATEGORY_ITEM_CODE  AS SB_CATEGORY_ITEM_CODE
+							  ,SI.POSITION               AS POSITION
+							  ,SI.NAME                   AS NAME
+							  ,SI.POINT                  AS POINT
+							  ,SI.THUMB_FILE_NAME        AS THUMB_FILE_NAME
+							  ,SI.ORG_FILE_NAME          AS ORG_FILE_NAME
+						  FROM SB_ITEM AS SI
+						 WHERE SI.USE_YN = 'Y'
+				  ) AS SI
+			 LEFT JOIN SB_UI_RELATION AS SUR
+					ON SI.SB_ITEM_ID = SUR.SB_ITEM_ID
+				   AND SUR.USE_YN = 'Y'
+				   AND SUR.SB_USER_ID = #{sbUserId}
+		  ) AS SI
+		 WHERE 1 = 1
+		   AND SI.SB_CATEGORY_ITEM_CODE = #{sbCategoryItemCode}
+		<if test="haveYn eq 'Y'.toString()">
+		   AND SI.HAVE_YN = 'Y'
+		</if>
+	</select>
+
+	<!--아이템 정보 리스트 조회 (List) - 기본 아이템-->
+	<select id="selectListItemDefault" parameterType="hashmap" resultType="hashmap">
+		SELECT SI.SB_ITEM_ID    AS "sbItemId"
+		      ,SI.POSITION      AS "position"
+		      ,SI.ORG_FILE_NAME AS "orgFileName"
+		  FROM SB_ITEM AS SI
+		 WHERE SI.USE_YN     = 'Y'
+		   AND SI.DEFAULT_YN = 'Y'
+	</select>
+
+	<!--아이템 정보 조회-->
+	<select id="selectItem" parameterType="hashmap" resultType="hashmap">
+		SELECT SI.SB_ITEM_ID     AS "sbItemId"
+			  ,SI.POSITION       AS "position"
+			  ,SI.POINT          AS "point"
+			  ,SI.ORG_FILE_NAME  AS "orgFileName"
+		  FROM SB_ITEM AS SI
+		 WHERE SI.USE_YN     = 'Y'
+		   AND SI.SB_ITEM_ID = #{sbItemId}
+	</select>
+
+</mapper>

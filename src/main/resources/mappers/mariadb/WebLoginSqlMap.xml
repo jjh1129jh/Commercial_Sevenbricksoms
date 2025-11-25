@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebLogin">
+    
+    <!-- 사용자 로그인 -->
+    <select id="userLogin" parameterType="hashmap" resultType="hashmap">
+        SELECT SU.SB_USER_ID               AS "sbUserId"
+              ,SU.SB_COMPANY_ID            AS "sbCompanyId"
+              ,SU.LOGIN_ID                 AS "loginId"
+              ,SU.NAME                     AS "userName"
+              ,SU.KOREAN_TEST_YN           AS "koreanTestYn"
+              ,SU.MATHEMATICS_TEST_YN      AS "mathematicsTestYn"
+              ,CASE
+               WHEN DATE_FORMAT(NOW(), '%Y-%m-%d') &gt;= SU.PASSWORD_CHANGE_DATE
+               THEN 'Y'
+               ELSE 'N'
+                END                        AS "passwordChangeDateCheckYn"
+              ,SU.FIRST_LOGIN_YN           AS "firstLoginYn"
+              ,SU.LEVEL_TEST_YN            AS "levelTestYn"
+              ,SU.USER_TYPE                AS "userType"
+              ,DATE_FORMAT(NOW(), '%e')    AS "day"
+              ,IFNULL((SELECT CCLSR.SB_LINK_SERVICE_ID
+                         FROM CHAT_USER_LINK_SERVICE_RELATION AS CCLSR
+                        WHERE CCLSR.USE_YN = 'Y'
+                          AND CCLSR.SB_USER_ID = SU.SB_USER_ID
+                        LIMIT 0, 1), '')                               AS "sbLinkServiceId"
+              ,CASE
+               WHEN SU.USER_TYPE = 'C'  <!-- B2C 학생 -->
+                AND SU.OMS_YN = 'Y'
+               THEN 'Y'
+               WHEN SU.USER_TYPE = 'B'  <!-- B2B 학생 -->
+                <!--AND SU.OMS_YN = 'Y'-->
+                AND SC.OMS_YN = 'Y'
+               THEN 'Y'
+               ELSE 'N'
+                END                                                    AS "omsYn"
+          FROM SB_USER AS SU
+    INNER JOIN SB_COMPANY AS SC
+            ON SU.SB_COMPANY_ID = SC.SB_COMPANY_ID
+           AND SU.USE_YN = 'Y'
+           AND SC.USE_YN = 'Y'
+           AND SU.LOGIN_ID = #{loginId}
+           AND SU.PASSWORD = #{password}
+    </select>
+
+    <!-- 사용자 로그인 -->
+    <select id="managerLogin" parameterType="hashmap" resultType="hashmap">
+        SELECT SB_MANAGER_ID                                           AS "sbManagerId"
+              ,(SELECT SCR.SB_COMPANY_ID
+                  FROM SB_CM_RELATION AS SCR
+                 WHERE SCR.USE_YN = 'Y'
+                   AND SCR.SB_MANAGER_ID = SU.SB_MANAGER_ID
+                 LIMIT 0, 1)                                           AS "sbCompanyId"
+              ,LOGIN_ID                                                AS "loginId"
+              ,PASSWORD                                                AS "password"
+              ,NAME                                                    AS "name"
+              ,PHONE_NUMBER                                            AS "phoneNumber"
+              ,SB_MANAGER_AUTH_ID                                      AS "type"
+              ,(SELECT SMA.AUTH_CODE
+                  FROM SB_MANAGER_AUTH SMA
+                 WHERE SMA.USE_YN = 'Y'
+                   AND SMA.SB_MANAGER_AUTH_ID = SU.SB_MANAGER_AUTH_ID)  AS "managerCode"
+              ,CONFIRM_STATUS                                          AS "confirmStatus"
+              ,USE_YN                                                  AS "useYn"
+              ,REG_ID                                                  AS "regId"
+              ,MOD_ID                                                  AS "modId"
+              ,CASE
+               WHEN DATE_FORMAT(NOW(), '%Y-%m-%d') >= PASSWORD_CHANGE_DATE
+               THEN 'Y'
+               ELSE 'N'
+                END                                                    AS "passwordChangeDateCheckYn"
+              ,IFNULL((SELECT CCLSR.SB_LINK_SERVICE_ID
+                         FROM CHAT_MANAGER_LINK_SERVICE_RELATION AS CCLSR
+                        WHERE CCLSR.USE_YN = 'Y'
+                          AND CCLSR.SB_MANAGER_ID = SU.SB_MANAGER_ID
+                        LIMIT 0, 1), '')                               AS "sbLinkServiceId"
+              ,OMS_YN                                                  AS "omsYn"
+          FROM SB_MANAGER AS SU
+         WHERE USE_YN = 'Y'
+           AND LOGIN_ID = #{loginId}
+           AND PASSWORD = #{password}
+    </select>
+
+    <!--아이디 찾기-->
+    <select id="selectLoginId" parameterType="hashmap" resultType="hashmap">
+        SELECT SU.SB_USER_ID                         AS "sbUserId"
+              ,SU.LOGIN_ID                           AS "loginId"
+              ,DATE_FORMAT(SU.JOIN_DATE, '%Y-%m-%d') AS "joinDate"
+          FROM SB_USER AS SU
+         WHERE SU.USE_YN       = 'Y'
+           AND SU.PARENT_NAME         = #{parentName}
+           AND SU.PARENT_PHONE_NUMBER = #{parentPhoneNumber}
+    </select>
+
+    <!--비밀번호 찾기-->
+    <select id="selectPassword" parameterType="hashmap" resultType="hashmap">
+        SELECT SU.SB_USER_ID      AS "sbUserId"
+              ,SU.LOGIN_ID        AS "loginId"
+              ,SU.PARENT_PHONE_NUMBER        AS "parentPhoneNumber"
+          FROM SB_USER AS SU
+         WHERE SU.USE_YN    = 'Y'
+           AND SU.NAME      = #{userName}
+           AND SU.LOGIN_ID  = #{loginId}
+    </select>
+
+    <!--최근 로그인 날짜 갱신-->
+	<update id="updateLastLoginDateUser" parameterType="hashmap">
+		UPDATE SB_USER
+		   SET MOD_DATE        = NOW()
+			  ,MOD_ID          = #{modId}
+			  ,LAST_LOGIN_DATE = NOW()
+		 WHERE USE_YN   = 'Y'
+		   AND SB_USER_ID       = #{sbUserId}
+	</update>
+
+    <!--최근 로그인 날짜 갱신-->
+	<update id="updateLastLoginDateManager" parameterType="hashmap">
+		UPDATE SB_MANAGER
+		   SET MOD_DATE        = NOW()
+			  ,MOD_ID          = #{modId}
+			  ,LAST_LOGIN_DATE = NOW()
+		 WHERE USE_YN   = 'Y'
+		   AND SB_MANAGER_ID       = #{sbManagerId}
+	</update>
+
+</mapper>

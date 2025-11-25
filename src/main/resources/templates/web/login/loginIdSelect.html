@@ -1,0 +1,168 @@
+<!DOCTYPE html> 
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	  layout:decorate="~{/web/layout/loginLayout}">
+	<th:block layout:fragment="layout_css">
+		<link rel="stylesheet" href="/css/web/login/loginIdSelect.css?v1.5">
+	</th:block>
+
+<th:block layout:fragment="layout_top_script">
+<script>
+let couponNumber = "[[${param.couponNumber}]]";
+let recommenderCode = "[[${param.recommenderCode}]]";
+</script>
+</th:block>
+
+	<th:block layout:fragment="layout_content">
+		<p class="title">아이디 찾기</p>
+		<div id="selectDiv">
+			<div class="form_wrap">
+				<div class="input_wrap first">
+					<label>학부모 성함</label>
+					<input type="text" placeholder="" id="parentName">
+					<p class="warning" id="parentNameEssential" style="display:none;"></p>
+				</div>
+
+				<div class="input_wrap">
+					<label>휴대폰 번호</label>
+					<input type="number" placeholder="" id="parentPhoneNumber">
+					<p class="warning" id="parentPhoneNumberEssential" style="display:none;"></p>
+				</div>
+			</div>
+
+			<div class="button_wrap">
+				<button type="button" class="btn left_btn" onClick="fn_cancel()">취소</button>
+				<button type="button" class="btn right_btn" onClick="fn_selectLoginId()">아이디 찾기</button>
+			</div>
+		</div>
+
+		<!-- 결과 -->
+		<div id="confirmDiv" style="display: none;">
+			<div id="confirmDiv2" class="search_warp">
+			</div>
+
+			<div class="button_wrap">
+				<button type="button" class="btn right_btn" onClick="fn_ok()" style="margin:0;">확인</button>
+			</div>
+		</div>
+	</th:block>
+
+<th:block layout:fragment="layout_script">
+<script>
+
+/****************************************************************************
+* 아이디 찾기
+****************************************************************************/
+function fn_selectLoginId(){
+
+	let parentName        = $("#parentName").val();
+	let parentPhoneNumber = $("#parentPhoneNumber").val();
+	let reg_tel = /^[0-9]{8,11}$/;
+
+	if(true != fn_emptyCheck(parentName)){
+		$("#parentNameEssential").text("필수 입력 정보입니다.").show();
+
+		return;
+	}else{
+		$("#parentNameEssential").text("").hide();
+	}
+
+	if(true != fn_emptyCheck(parentPhoneNumber)){
+		$("#parentPhoneNumberEssential").text("필수 입력 정보입니다.").show();
+
+		return;
+	}else{
+		if(reg_tel.test(parentPhoneNumber) != true) {
+			$("#parentPhoneNumberEssential").text("휴대폰 번호는 숫자 8~11자리여야 합니다.").show();
+
+			return;
+		}else{
+			parentPhoneNumber = parentPhoneNumber.replace("-", "");
+			$("#parentPhoneNumberEssential").text("").hide();
+		}
+	}
+
+	let formData = new FormData();
+	formData.append("parentName", parentName);
+	formData.append("parentPhoneNumber", parentPhoneNumber);
+
+	$.ajax({
+		url: encodeURI('/weblogin/selectLoginId.do'),
+		data: formData,
+		dataType: 'json',
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: true,
+		success: function(data){
+			if(data.msgCode=='0'){
+
+				let listHTML = '';
+				if(data.rows.length>0){
+					for(let i=0; i<data.rows.length; i++){
+						if(i==0){
+							listHTML += '<div class="id_search_box first">';
+						}else{
+							listHTML += '<div class="id_search_box">';
+						}
+						listHTML += '	<p class="find_text">';
+						listHTML += '		회원님의 아이디는 <span>'+data.rows[i].loginId+'</span> 입니다.<br>';
+						listHTML += '		가입일자는 <span>'+data.rows[i].joinDate+'</span> 입니다.';
+						listHTML += '	</p>';
+						listHTML += '</div>';
+					}
+
+					$("#confirmDiv2").empty().html(listHTML).trigger("create");
+
+					$("#selectDiv").hide();
+					$("#confirmDiv").show();
+				}
+
+			}else{
+				modalEvent.danger("", data.msgDesc);
+			}
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 취소
+****************************************************************************/
+function fn_cancel(){
+	let pagingParam = "";
+	if(true == fn_emptyCheck(couponNumber)){
+		pagingParam += "?couponNumber="+couponNumber;
+	}
+	if(true == fn_emptyCheck(recommenderCode)){
+		pagingParam += "?recommenderCode="+recommenderCode;
+	}
+	fn_leftFormAction("/weblogin/loginIntro.do"+pagingParam);
+}
+
+/****************************************************************************
+* 확인
+****************************************************************************/
+function fn_ok(){
+	let pagingParam = "";
+	if(true == fn_emptyCheck(couponNumber)){
+		pagingParam += "?couponNumber="+couponNumber;
+	}
+	if(true == fn_emptyCheck(recommenderCode)){
+		pagingParam += "?recommenderCode="+recommenderCode;
+	}
+	fn_leftFormAction("/weblogin/loginIntro.do"+pagingParam);
+}
+
+</script>
+</th:block>
+</html>

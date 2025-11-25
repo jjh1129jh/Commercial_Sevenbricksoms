@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lagn="ko"
+	  xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+	<meta charset="utf-8" />
+
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="keyword" content="HTML, meta, tag, element, reference">
+	<meta name="description" content="HTML meta tag page">
+	<meta name="author" content="리얼스터디">
+	<meta name="description" content={props.description} data-react-helmet="true" />
+
+	<meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+	<meta http-equiv="Cache-Control" content="No-Cache" />
+	<meta http-equiv="pragma" content="No-cache" />
+	<meta http-equiv="expires" content="0" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+	<!-- sns미리보기 -->
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://samhago.com/">
+	<meta property="og:image" content="">
+	<meta property="og:title" content="쌤하고">
+	<meta property="og:description" content="스스로 공부하는 아아를 만드는 최고의 서비스!">
+
+	<!-- 사이트등록및소유확인 -->
+	<meta name="naver-site-verification" content="" />
+
+	<title>쌤하고</title>
+
+	<!-- 파비콘 -->
+	<link rel="shortcut icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+	<link rel="icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+
+	<!-- 베이스css -->
+	<link rel="stylesheet" href="/bootstrap-3.4.1-dist/css/bootstrap.min.css">
+
+	<!-- 적용css -->
+	<link rel="stylesheet" href="/css/web/common.css?v1.2">
+	<link rel="stylesheet" href="/css/web/modal.css?v2.0">
+	<link rel="stylesheet" href="/css/web/jquery-ui.css">
+	<link rel="stylesheet" href="/css/web/loadingAnimations2.css">
+	<link rel="stylesheet" href="/css/web/policyTypeSelect.css?v1.1">
+
+	<!-- 베이스script -->
+	<script src="/js/web/jquery.min.js"></script>
+	<script src="/bootstrap-3.4.1-dist/js/bootstrap.min.js"></script>
+
+	<!-- 적용script -->
+	<script src="/js/web/jquery-ui.js"></script>
+	<script src="/js/web/common.js"></script>
+
+	<th:block th:replace="/web/include/modal :: layout_modal"></th:block>
+
+<style>
+.bd-placeholder-img {
+	font-size: 1.125rem;
+	text-anchor: middle;
+	-webkit-manager-select: none;
+	-moz-manager-select: none;
+	-ms-manager-select: none;
+	manager-select: none;
+}
+
+@media (min-width: 768px) {
+	.bd-placeholder-img-lg {
+		font-size: 3.5rem;
+	}
+}
+</style>
+
+</head>
+	<body>
+		<p class="title" id="title" style="float:left; width:calc(100% - 200px);"></p>
+		<div id="policy_box" style="width:200px; float:left; padding:10px 20px 0 0;"></div>
+		<textarea id="content" readonly="" style="outline:none;"></textarea>
+	</body>
+<script>
+	let sbPolicyId = "[[${param.sbPolicyId}]]";
+	let policyType = "[[${param.policyType}]]";
+
+	$(function(){
+		fn_selectListPolicyOption();
+
+		fn_selectPolicy(sbPolicyId);
+	});
+
+/****************************************************************************
+* 약관 정보 조회(option)
+****************************************************************************/
+function fn_selectListPolicyOption(){
+	let formData = new FormData();
+	formData.append("policyType", policyType);
+
+	$.ajax({
+		url: '/webpolicy/selectListPolicyOption.do',
+		data: formData,
+		dataType: "json",
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		async: false,
+		success: function(data){
+			if(data.msgCode=='0'){
+				let choiceBoxHTML = '<select class="form-control" id="sel_policyId">';
+				for(let i = 0; i < data.rows.length; i++){
+
+					choiceBoxHTML += '	<option value="'+data.rows[i].sbPolicyId+'">시행일자 '+data.rows[i].writeDate+'</option>';
+				}
+				choiceBoxHTML += '</select>';
+
+				$("#policy_box").empty().html(choiceBoxHTML).trigger("create");
+
+				// 약관 선택 시 내용 셋팅
+				$("#sel_policyId").change(function(){
+					fn_selectPolicy(this.value);
+				});
+
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+
+/****************************************************************************
+* 상세 정보 조회
+****************************************************************************/
+function fn_selectPolicy(param){
+
+	let formData = new FormData();
+	formData.append("sbPolicyId", param);
+	formData.append("type", policyType);
+
+	$.ajax({
+		url: '/webpolicy/selectPolicy3.do',
+		data: formData,
+		dataType: "json",
+		processData: false,
+		contentType: false,
+		type: 'POST',
+		success: function(data){
+			if(data.msgCode=='0'){
+
+				$("#title").text(data.rows[0].title);
+				$("#content").val(data.rows[0].content);
+
+			}else{
+				modalEvent.danger("조회 오류", data.msgDesc);
+			}
+
+		},
+		error : function(xhr, status, error) {
+			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+		},
+		beforeSend:function(xhr){
+			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+		},
+		complete:function(){
+
+		}
+	});
+}
+</script>
+</html>

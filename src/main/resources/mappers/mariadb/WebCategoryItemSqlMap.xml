@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebCategoryItem">
+
+	<!--분류 아이템 정보 리스트 조회 (option)-->
+	<select id="selectListCategoryItemOption" parameterType="hashmap" resultType="hashmap">
+		SELECT SCI.SB_CATEGORY_ITEM_ID  AS "sbCategoryItemId"
+			  ,SCI.CODE                 AS "categoryItemCode"
+			  ,SCI.NAME                 AS "categoryItemName"
+		  FROM SB_CATEGORY_ITEM AS SCI
+	INNER JOIN SB_CATEGORY AS SC
+		  	ON SCI.SB_CATEGORY_ID = SC.SB_CATEGORY_ID
+		   AND SCI.USE_YN  = 'Y'
+		   AND SC.USE_YN   = 'Y'
+		   AND SC.CODE     = #{categoryCode}
+	  ORDER BY SCI.ORDER_NUMBER ASC
+	</select>
+
+	<!--분류 아이템 정보 리스트 조회 (배치 - 과목별 레벨)-->
+	<select id="selectListCategoryItemLevelBatch" parameterType="hashmap" resultType="hashmap">
+		SELECT SCI.CODE         AS "code"
+		  FROM SB_CATEGORY_ITEM AS SCI
+		 WHERE SCI.USE_YN = 'Y'
+		   AND SCI.REMARK3 = #{contentType}
+	</select>
+
+	<!--분류 아이템 코드 상세 조회-->
+	<select id="selectCategoryItem" parameterType="hashmap" resultType="hashmap">
+		SELECT SCI.NAME                 AS "categoryItemName"
+		  FROM SB_CATEGORY_ITEM AS SCI
+		 WHERE SCI.USE_YN  = 'Y'
+		   AND SCI.CODE = #{levelCICode}
+		 LIMIT 0, 1
+	</select>
+
+	<!--분류 아이템 코드 조회 (회원가입시 학년 - 레벨)-->
+	<select id="selectCategoryItemCode" parameterType="hashmap" resultType="hashmap">
+		SELECT SCI.SB_CATEGORY_ITEM_ID  AS "sbCategoryItemId"
+			  ,SCI.CODE                 AS "code"
+			  ,SCI.NAME                 AS "name"
+		  FROM SB_CATEGORY_ITEM AS SCI
+		 WHERE SCI.USE_YN  = 'Y'
+		   AND SCI.REMARK2 LIKE CONCAT('%', #{grade}, '%')
+		   AND SCI.REMARK3 = #{contentType}
+	</select>
+</mapper>

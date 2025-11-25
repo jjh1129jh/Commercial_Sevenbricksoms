@@ -1,0 +1,16 @@
+/* bradley 추가 시작 */
+.project_wrap .content_section .content_left .left_top_article .mypage .shareBtn {line-height:25px; float:right; border-radius:20px; background:#1e869f; color:#fff;}
+.project_wrap .content_section .content_left .left_top_article .mypage .shareBtn:hover {background:#207b91;}
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .chat_activate_btn:disabled {cursor:not-allowed;}
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .chat_cancel_btn { width:100%; color:#fff; border-radius:8px; background:#C9CFD8; }
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .chat_cancel_btn:hover { background:#B2B7BE; }
+.project_wrap .content_section .content_left .left_bottom_article .chat_box.chat_start .send_box .chat_cancel_btn { display:none; }
+.project_wrap .content_section .content_right article .tab-content .tab-pane .table_box_top .button_box .todo_btn {margin-left:10px;}
+.project_wrap .content_section .content_right article .tab-content .tab-pane .table_box_top .button_box .todo_btn:hover {background:#207b91;}
+.project_wrap .content_section .content_right article .tab_panel .nav_box {padding-bottom:unset;}
+.project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs li.active {border-bottom: 2px solid #1E869F;}
+/* bradley 추가 종료 */
+
+@media only screen and (max-width:1280px) {
+    .project_wrap .content_section .content_right article .tab-content .tab-pane .table_box_top .button_box .todo_btn { margin-left:5px; }
+}

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebPolicy">
+
+	<!--약관 리스트 조회 (option)-->
+	<select id="selectListPolicyOption" parameterType="hashmap" resultType="hashmap">
+		SELECT SP.SB_POLICY_ID                         AS "nmPolicyId"
+			  ,SP.POLICY_TYPE                          AS "policyType"
+			  ,SP.TITLE                                AS "title"
+			  ,SP.VERSION                              AS "version"
+		      ,DATE_FORMAT(SP.WRITE_DATE, '%Y-%m-%d')  AS "writeDate"
+   		  FROM SB_POLICY AS SP
+		 WHERE SP.USE_YN = 'Y'
+		   AND SP.POLICY_TYPE = #{policyType}
+	  ORDER BY SP.WRITE_DATE DESC
+			  ,SP.VERSION DESC
+	</select>
+
+	<!--약관 정보 조회 (회원가입)-->
+	<select id="selectPolicy" parameterType="hashmap" resultType="hashmap">
+		SELECT SP.SB_POLICY_ID       AS "sbPolicyId"
+			  ,SP.TITLE              AS "title"
+			  ,SP.CONTENT            AS "content"
+			  ,SP.POLICY_TYPE        AS "policyType"
+			  ,SP.ESSENTIAL_YN       AS "essentialYn"
+			  ,SP.VERSION            AS "version"
+		  FROM SB_POLICY AS SP
+	INNER JOIN (
+				SELECT SP2.POLICY_TYPE  AS POLICY_TYPE
+					  ,MAX(SP2.VERSION) AS VERSION
+				  FROM SB_POLICY AS SP2
+				 WHERE SP2.USE_YN = 'Y'
+			  	   AND SP2.POLICY_TYPE = 'A'
+			   ) AS SP2
+			ON SP.POLICY_TYPE = SP2.POLICY_TYPE
+		   AND SP.VERSION = SP2.VERSION
+
+		UNION ALL
+
+		SELECT SP.SB_POLICY_ID       AS "sbPolicyId"
+			  ,SP.TITLE              AS "title"
+			  ,SP.CONTENT            AS "content"
+			  ,SP.POLICY_TYPE        AS "policyType"
+			  ,SP.ESSENTIAL_YN       AS "essentialYn"
+			  ,SP.VERSION            AS "version"
+		  FROM SB_POLICY AS SP
+	INNER JOIN (
+				SELECT SP2.POLICY_TYPE  AS POLICY_TYPE
+					  ,MAX(SP2.VERSION) AS VERSION
+				  FROM SB_POLICY AS SP2
+				 WHERE SP2.USE_YN = 'Y'
+			  	   AND SP2.POLICY_TYPE = 'B'
+			   ) AS SP2
+			ON SP.POLICY_TYPE = SP2.POLICY_TYPE
+		   AND SP.VERSION = SP2.VERSION
+	</select>
+
+	<!--약관 정보 조회2 (결제)-->
+	<select id="selectPolicy2" parameterType="hashmap" resultType="hashmap">
+		SELECT SP.SB_POLICY_ID       AS "sbPolicyId"
+			  ,SP.TITLE              AS "title"
+			  ,SP.CONTENT            AS "content"
+			  ,SP.POLICY_TYPE        AS "policyType"
+			  ,SP.ESSENTIAL_YN       AS "essentialYn"
+			  ,SP.VERSION            AS "version"
+		  FROM SB_POLICY AS SP
+	INNER JOIN (
+				SELECT SP2.POLICY_TYPE  AS POLICY_TYPE
+					  ,MAX(SP2.VERSION) AS VERSION
+				  FROM SB_POLICY AS SP2
+				 WHERE SP2.USE_YN = 'Y'
+			  	   AND SP2.POLICY_TYPE = 'C'
+			   ) AS SP2
+			ON SP.POLICY_TYPE = SP2.POLICY_TYPE
+		   AND SP.VERSION = SP2.VERSION
+	</select>
+
+	<!--약관 정보 조회3 (설정에서 새탭)-->
+	<select id="selectPolicy3" parameterType="hashmap" resultType="hashmap">
+		SELECT SP.SB_POLICY_ID                        AS "sbPolicyId"
+			  ,SP.TITLE                               AS "title"
+			  ,SP.CONTENT                             AS "content"
+			  ,SP.POLICY_TYPE                         AS "policyType"
+			  ,SP.ESSENTIAL_YN                        AS "essentialYn"
+			  ,SP.VERSION                             AS "version"
+			  ,SP.ORDER_NUMBER                        AS "orderNumber"
+			  ,DATE_FORMAT(SP.WRITE_DATE, '%Y-%m-%d') AS "writeDate"
+		  FROM SB_POLICY AS SP
+		 WHERE SP.USE_YN = 'Y'
+		   AND SP.SB_POLICY_ID = #{sbPolicyId}
+		 LIMIT 0, 1
+	</select>
+</mapper>

@@ -1,0 +1,271 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="kr"><head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="keyword" content="HTML, meta, tag, element, reference">
+    <meta name="author" content="리얼스터디">
+    <meta name="description" content="{props.description}" data-react-helmet="true">
+
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+    <meta http-equiv="Cache-Control" content="No-Cache">
+    <meta http-equiv="pragma" content="No-cache">
+    <meta http-equiv="expires" content="0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <!-- sns미리보기 -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://samhago.com/">
+    <meta property="og:image" content="">
+    <meta property="og:title" content="쌤하고">
+    <meta property="og:description" content="스스로 공부하는 아아를 만드는 최고의 서비스!">
+
+    <!-- 사이트등록및소유확인 -->
+    <meta name="naver-site-verification" content="">
+    <title>쌤하고</title>
+
+    <!-- 파비콘 -->
+    <link rel="shortcut icon" href="../image/favicon.ico?v1.2" type="image/x-icon">
+    <link rel="icon" href="../image/favicon.ico?v1.2" type="image/x-icon">
+    <link rel="apple-touch-icon" href="../image/favicon.ico?v1.2">
+
+    <!-- 베이스css -->
+    <link rel="stylesheet" href="../bootstrap/bootstrap-3.4.1-dist/css/bootstrap.min.css">
+
+    <!-- 적용css -->
+    <link rel="stylesheet" href="../css/web/common.css?v1.2">
+    <link rel="stylesheet" href="../css/web/jquery-ui.css">
+    <link rel="stylesheet" href="../css/web/font.css">
+    <link rel="stylesheet" href="../css/web/modal.css?v2.0">
+    <link rel="stylesheet" href="../css/web/loadingAnimations2.css">
+
+    <link rel="stylesheet" href="../css/web/userclass/userclassSelect.css?v1.4">
+    <link rel="stylesheet" href="../css/web/userclass/userclassSelect_style.css?v1.6">
+    <link rel="stylesheet" href="../css/web/userclass/userclassSelectModal.css?v1.0">
+    <link rel="stylesheet" href="../css/web/userclass/userclassSelectModal_style.css?v1.1">
+    <link rel="stylesheet" href="../css/web/userHeader.css?v1.2">
+    <link rel="stylesheet" href="../css/web/userHeader_style.css?v1.3">
+    <link rel="stylesheet" href="../js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.css">
+
+
+    <!-- 베이스script -->
+    <script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-ZZBV5V5K1X&amp;cx=c&amp;gtm=4e5bi1h1"></script><script src="../js/web/jquery.min.js"></script>
+    <script src="../bootstrap/bootstrap-3.4.1-dist/js/bootstrap.min.js"></script>
+
+    <!-- 적용script -->
+    <script src="../js/web/jquery-ui.js"></script>
+    <script src="../js/web/data.js"></script>
+    <script src="../js/web/bootstrap-datetimepicker/moment-with-locales.min.js"></script>
+    <script src="../js/web/bootstrap-datetimepicker/ko.js"></script>
+    <script src="../js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.min.js"></script>
+    <script src="../js/web/common.js?v1.1"></script>
+
+
+</head>
+<body class="" style="">
+
+<div id="modalBox"></div>
+
+<div class="loading-image-layer" style="z-index: 2000; background: rgb(0, 0, 0); opacity: 0.2; position: fixed; width: 100%; height: 100%; display: none;">
+    <ul>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+        <li></li>
+    </ul>
+</div>
+
+<div class="project_wrap">
+
+    <header class="header_section">
+        <div class="header_content">
+            <div class="header_left">
+                <img src="../image/logo2.svg" alt="logo">
+            </div>
+
+            <!--<div class="header_center">
+                <p><img src='../image/alarm.svg' alt="알림"/>선생님께서 상담요청을 하였습니다.</p>
+            </div>-->
+
+            <div class="header_right">
+                <p>학습시간 <span id="studyTimeText">00:09:05</span></p>
+                <button class="updatePassword_btn" onclick="fn_updatePasswordIntro()">비밀번호 변경</button>
+                <button class="moveRoom_btn" onclick="fn_moveRoom()">교육지원</button>
+                <button class="ezHelp_btn" onclick="fn_ezHelpIntro()">원격지원</button>
+                <!--<button class="deviceSetting_btn">장치설정</button>-->
+                <button class="payment_out_btn" onclick="fn_insertPaymentHistIntro()">결제하기</button>
+                <button class="check_out_btn" onclick="fn_userLogout()">학습종료</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="content_section">
+        <!-- left -->
+        <div class="content_left">
+            <article class="left_top_article">
+                <div class="mypage">
+                    <!--a href="#"><img src='../image/person3.svg' alt="마이페이지"/></a-->
+                    <p class="user" id="classTitle">학습방1</p>
+                    <button class="shareBtn" id="screenShareBtn" onclick="fn_changeView('screen')">화면 공유</button>
+                    <!--<button class="shareBtn" onClick="fn_changeView('camera')">카메라</button>-->
+                </div>
+                <div class="screen_box">
+                    <div class="screen"><video id="localVideo" autoplay="" muted="" style="width:100%; height:100%;"></video></div>
+                    <p class="user userName">테스트3</p>
+                </div>
+                <div class="screen_box" style="display:none;">
+                    <div class="screen"><video id="localVideo2" autoplay="" muted="" style="width:100%; height:100%;"></video></div>
+                    <p class="user userName">테스트3</p>
+                </div>
+                <div class="screen_box">
+                    <div class="screen"><video id="remoteVideo" autoplay="" muted="" style="width:100%; height:100%;"></video></div>
+                    <p class="user managerName">-</p>
+                </div>
+                <!--<p id="managerBitrate"></p>-->
+            </article>
+            <article class="left_bottom_article">
+                <p>선생님과 대화/채팅 상담이 진행되면<br>채팅 기능이 활성화 됩니다.</p>
+                <div class="chat_box">
+                    <div class="chat_content" id="oneChattingList">
+                    </div>
+                    <div class="send_box">
+                        <button class="chat_activate_btn" id="insertClassTalkBtn" onclick="fn_insertClassTalkIntro()">1 : 1 상담요청</button>
+                        <button class="chat_cancel_btn" id="deleteClassTalkBtn" onclick="fn_deleteClassTalkIntro()" style="display:none;">1 : 1 상담취소</button>
+                        <div class="form_box">
+                            <input type="text" id="chattingOneContent" placeholder="메시지를 입력하세요." onkeypress="fn_chattingOneEnter(event)">
+                            <button class="send_btn" onclick="fn_insertClassTalkContentOne()"><img src="../image/send.svg" alt="보내기"></button>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <!-- right -->
+        <div class="content_right">
+            <article>
+                <!-- Nav tabs -->
+                <div class="tab_panel" role="tabpanel">
+                    <div class="nav_box">
+                        <ul class="nav nav-tabs" role="tablist">
+                            <li role="presentation" class="first active">
+                                <a class="active" href="#todo" aria-controls="todo" role="tab" data-toggle="tab">
+                                    <p>오늘 할 일</p>
+                                </a>
+                            </li>
+
+                            <li role="presentation">
+                                <a href="#bricks" aria-controls="bricks" role="tab" data-toggle="tab">
+                                    <p>7브릭스</p>
+                                </a>
+                            </li>
+
+                            <li role="presentation">
+                                <a href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab">
+                                    <p>매일국어</p>
+                                </a>
+                            </li>
+
+
+                        </ul>
+                    </div>
+                </div>
+                <!-- 탭 상세 -->
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane active" id="todo">
+                        <div class="table_box_top">
+                            <div class="calendar_box">
+                                <button class="prev_btn" onclick="fn_selectNextPrevDate('-1')"><img src="../image/arrow_black.svg" alt="이전"></button>
+                                <div class="date_box">
+                                    <img src="../image/calendar.svg">
+                                    <input type="text" class="date_picker" id="todoDate">
+                                    <!--<input type="date" class="date_picker" id="hidden_todoDate" onchange="javascript:fn_selectDateTime('todoDate', this.value);" style="display:none">
+                                    <p class="warning" id="userCareerStartDateEssential0" style="display:none;"></p>-->
+                                </div>
+                                <button class="next_btn" onclick="fn_selectNextPrevDate('1')"><img src="../image/arrow_black.svg" alt="이전"></button>
+                            </div>
+
+                            <div class="button_box">
+                                <button class="todo_btn" onclick="fn_insertTodoIntro()">할 일 추가</button>
+                                <button class="todo_btn" onclick="fn_insertTodoAll()">일괄저장</button>
+                            </div>
+                        </div>
+                        <div class="table_box">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>순서</th>
+                                    <th class="">학습과목</th>
+                                    <th>학습내용</th>
+                                    <th></th>
+                                    <th>완료</th>
+                                </tr>
+                                </thead>
+                                <tbody id="todoList"><tr class="check_situation">    <td>1</td>    <td>        <input type="text" id="todoTitle_T176421568807700000006530" value="제목1">    </td>    <td>        <input type="text" id="todoContent_T176421568807700000006530" value="내용1">    </td>    <td>        <div class="button_box">            <button class="delete_btn" onclick="fn_deleteTodo('T176421568807700000006530')">삭제</button>            <button class="modify_btn" onclick="fn_updateTodo('T176421568807700000006530')">수정</button>        </div>    </td>    <td>        <div class="check_box">            <input type="checkbox" id="checkYn_T176421568807700000006530" onchange="fn_updateTodoCheck('T176421568807700000006530')" checked="">            <label for="checkYn_T176421568807700000006530"></label>        </div>    </td></tr><tr class="">    <td>2</td>    <td>        <input type="text" id="todoTitle_T176421568810200000006531" value="제목2">    </td>    <td>        <input type="text" id="todoContent_T176421568810200000006531" value="내용2">    </td>    <td>        <div class="button_box">            <button class="delete_btn" onclick="fn_deleteTodo('T176421568810200000006531')">삭제</button>            <button class="modify_btn" onclick="fn_updateTodo('T176421568810200000006531')">수정</button>        </div>    </td>    <td>        <div class="check_box">            <input type="checkbox" id="checkYn_T176421568810200000006531" onchange="fn_updateTodoCheck('T176421568810200000006531')">            <label for="checkYn_T176421568810200000006531"></label>        </div>    </td></tr><tr id="todoTr_1764215697461" name="todoTr">   <td></td>   <td><input type="text" id="todoTitle_1764215697461" placeholder="학습과목"></td>   <td><input type="text" id="todoContent_1764215697461" placeholder="학습내용"></td>   <td>       <div class="button_box">           <button class="delete_btn" onclick="fn_deleteTodoHTML(1764215697461)">삭제</button>           <button class="modify_btn" onclick="fn_insertTodoAll()">저장</button>       </div>   </td>   <td>       <div class="check_box">           <input type="checkbox" id="checkYn_1764215697461">           <label for="checkYn_1764215697461"></label>       </div>   </td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div role="tabpanel" class="tab-pane" id="bricks">
+                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
+                        <div style="text-align:center;">
+                            <iframe id="iframe" src="http://192.168.0.9:8080/webhome/homeIntro.do?token=eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJVMTY5MzI3NDExMzQ1MzAwMDAwMDAwMDA5IiwiZXhwIjoxNzY0MzAxNjQ1LCJuYmYiOjE3NjQyMTUyNDUsImlhdCI6MTc2NDIxNTI0NX0.9iC4wdzV8THc7cwHs7gcBcwXD4kasfgvO5E55Afoqf0" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
+                        </div>
+                    </div>
+
+                    <div role="tabpanel" class="tab-pane" id="dailykor">
+                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
+                        <div style="text-align:center;">
+                            <iframe id="iframe2" src="https://api_app.ycb.dev.mesiltong.com?token=" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
+                        </div>
+                    </div>
+
+
+                </div>
+            </article>
+        </div>
+    </section>
+
+</div>
+
+
+<!-- 비밀번호 변경 -->
+<div class="modal updatePassword fade" id="updatePasswordModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <p>비밀번호 변경</p>
+                <!--<div class="button_box">
+                    <button class="close_btn" data-dismiss="modal"><img src='../image/close.svg' alt="닫기"/></button>
+                </div>-->
+            </div>
+            <div class="modal-body">
+                <div class="form_wrap">
+                    <div class="input_wrap first">
+                        <label>현재 비밀번호</label>
+                        <input type="password" placeholder="" id="password">
+                    </div>
+
+                    <div class="input_wrap">
+                        <label>신규 비밀번호</label>
+                        <input type="password" placeholder="" id="newPassword">
+                    </div>
+
+                    <div class="input_wrap">
+                        <label>신규 비밀번호 확인</label>
+                        <input type="password" placeholder="" id="newPasswordConfirm">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn left_btn" data-dismiss="modal">취소</button>
+                <button type="button" class="btn right_btn" onclick="fn_updatePassword()">비밀번호 변경</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

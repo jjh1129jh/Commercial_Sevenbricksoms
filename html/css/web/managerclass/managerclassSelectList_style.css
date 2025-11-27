@@ -1,0 +1,11 @@
+/* braldey 추가 시작 */
+.project_wrap .content_section .entrance_box .class_list .class_box .button_box button:disabled {cursor:not-allowed;}
+
+.project_wrap .header_section .header_content .header_right button.check_in_btn {background:#13AF5B; margin-left:10px;}
+.project_wrap .header_section .header_content .header_right button.check_in_btn:hover {background:#0b944a;}
+.project_wrap .header_section .header_content .header_right button.check_out_btn {background:#DD3434; margin-left:10px;}
+.project_wrap .header_section .header_content .header_right button.check_out_btn:hover {background:#c82929;}
+
+
+.project_wrap .content_section .entrance_box .class_list .class_box.disabled {cursor:not-allowed;}
+/* braldey 추가 종료 */

@@ -888,11 +888,11 @@ export function initWebRTCUser(params) {
 
                                         } else {
                                             listHTML += `
-                                            <div class='you_box'>
-                                                <p class='student_name'>${data.rows[i].managerName}</p>
-                                                <p class='speech_bubble'>${data.rows[i].content}</p>
-                                            </div>
-                                        `;
+                                                <div class='you_box'>
+                                                    <p class='student_name'>${data.rows[i].managerName}</p>
+                                                    <p class='speech_bubble'>${data.rows[i].content}</p>
+                                                </div>
+                                            `;
 
                                         }
 

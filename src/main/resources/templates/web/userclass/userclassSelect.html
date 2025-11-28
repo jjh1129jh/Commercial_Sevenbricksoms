@@ -14,120 +14,108 @@
 </th:block>
 
 <th:block layout:fragment="layout_top_script">
-<script src="/js/web/sockjs-client-1.5.1.min.js"></script>
-<script src="/js/web/stomp-2.3.3.min.js"></script>
-<script>
-let chatClassId = "[[${param.chatClassId}]]";
-let chatClassDetailId = "[[${param.chatClassDetailId}]]";
-let classTitle = "[[${param.classTitle}]]";
-let oneChatRoomId = "";
-
-let stompClient = null;
-
-let changeYn = "Y";
-
-let videoType;
-</script>
+    <script src="/js/web/sockjs-client-1.5.1.min.js"></script>
+    <script src="/js/web/stomp-2.3.3.min.js"></script>
 </th:block>
 
 <th:block layout:fragment="layout_content">
-<section class="content_section">
-    <!-- left -->
-    <div class="content_left">
-        <article class="left_top_article">
-            <div class="mypage">
-                <!--a href="#"><img src='/image/person3.svg' alt="마이페이지"/></a-->
-                <p class="user" id="classTitle"></p>
-                <button class="shareBtn" id="screenShareBtn" onclick="fn_changeView('screen')" disabled>화면 공유</button>
-                <!--<button class="shareBtn" onClick="fn_changeView('camera')">카메라</button>-->
-            </div>
-            <div class="screen_box">
-               <div class="screen"><video id="localVideo" autoplay muted style="width:100%; height:100%;"></video></div>
-               <p class="user userName"></p>
-           </div>
-            <div class="screen_box" style="display:none;">
-               <div class="screen"><video id="localVideo2" autoplay muted style="width:100%; height:100%;"></video></div>
-               <p class="user userName"></p>
-           </div>
-            <div class="screen_box">
-                <div class="screen"><video id="remoteVideo" autoplay muted style="width:100%; height:100%;"></video></div>
-                <p class="user managerName">-</p>
-            </div>
-            <!--<p id="managerBitrate"></p>-->
-        </article>
-        <article class="left_bottom_article">
-            <p>선생님과 대화/채팅 상담이 진행되면<br/>채팅 기능이 활성화 됩니다.</p>
-            <div class="chat_box">
-                <div class="chat_content" id="oneChattingList">
+    <section class="content_section">
+        <!-- left -->
+        <div class="content_left">
+            <article class="left_top_article">
+                <div class="mypage">
+                    <!--a href="#"><img src='/image/person3.svg' alt="마이페이지"/></a-->
+                    <p class="user" id="classTitle"></p>
+                    <button class="shareBtn" id="screenShareBtn" disabled>화면 공유</button>
+                    <!--<button class="shareBtn" onClick="fn_changeView('camera')">카메라</button>-->
                 </div>
-                <div class="send_box">
-                    <button class="chat_activate_btn" id="insertClassTalkBtn" onClick="fn_insertClassTalkIntro()">1 : 1 상담요청</button>
-                    <button class="chat_cancel_btn" id="deleteClassTalkBtn" onClick="fn_deleteClassTalkIntro()" style="display:none;">1 : 1 상담취소</button>
-                    <div class="form_box">
-                        <input type="text" id="chattingOneContent" placeholder="메시지를 입력하세요." onkeypress="fn_chattingOneEnter(event)"/>
-                        <button class="send_btn" onClick="fn_insertClassTalkContentOne()"><img src='/image/send.svg' alt="보내기"/></button>
+                <div class="screen_box">
+                    <div class="screen"><video id="localVideo" autoplay muted style="width:100%; height:100%;"></video></div>
+                    <p class="user userName"></p>
+                </div>
+                <div class="screen_box" style="display:none;">
+                    <div class="screen"><video id="localVideo2" autoplay muted style="width:100%; height:100%;"></video></div>
+                    <p class="user userName"></p>
+                </div>
+                <div class="screen_box">
+                    <div class="screen"><video id="remoteVideo" autoplay muted style="width:100%; height:100%;"></video></div>
+                    <p class="user managerName">-</p>
+                </div>
+                <!--<p id="managerBitrate"></p>-->
+            </article>
+            <article class="left_bottom_article">
+                <p>선생님과 대화/채팅 상담이 진행되면<br/>채팅 기능이 활성화 됩니다.</p>
+                <div class="chat_box">
+                    <div class="chat_content" id="oneChattingList">
+                    </div>
+                    <div class="send_box">
+                        <button class="chat_activate_btn" id="insertClassTalkBtn">1 : 1 상담요청</button>
+                        <button class="chat_cancel_btn" id="deleteClassTalkBtn" style="display:none;">1 : 1 상담취소</button>
+                        <div class="form_box">
+                            <input type="text" id="chattingOneContent" placeholder="메시지를 입력하세요."/>
+                            <button class="send_btn" id="sendClassTalkBtn"><img src='/image/send.svg' alt="보내기"/></button>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </article>
-    </div>
+            </article>
+        </div>
 
-    <!-- right -->
-    <div class="content_right">
-        <article>
-            <!-- Nav tabs -->
-            <div class="tab_panel" role="tabpanel">
-                <div class="nav_box">
-                    <ul class="nav nav-tabs" role="tablist">
-                        <li role="presentation" th:if="${'Y' == todoYn}">
-                            <a class="active" href="#todo" aria-controls="todo" role="tab" data-toggle="tab">
-                                <p>오늘 할 일</p>
-                            </a>
-                        </li>
+        <!-- right -->
+        <div class="content_right">
+            <article>
+                <!-- Nav tabs -->
+                <div class="tab_panel" role="tabpanel">
+                    <div class="nav_box">
+                        <ul class="nav nav-tabs" role="tablist">
+                            <li role="presentation" th:if="${'Y' == todoYn}">
+                                <a class="active" href="#todo" aria-controls="todo" role="tab" data-toggle="tab">
+                                    <p>오늘 할 일</p>
+                                </a>
+                            </li>
 
-                        <li role="presentation" th:if="${'Y' == sevenbricksYn}">
-                            <a href="#bricks" aria-controls="bricks" role="tab" data-toggle="tab">
-                                <p>7브릭스</p>
-                            </a>
-                        </li>
+                            <li role="presentation" th:if="${'Y' == sevenbricksYn}">
+                                <a href="#bricks" aria-controls="bricks" role="tab" data-toggle="tab">
+                                    <p>7브릭스</p>
+                                </a>
+                            </li>
 
-                        <li role="presentation" th:if="${'Y' == dailyKorYn}">
-                            <a href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab">
-                                <p>매일국어</p>
-                            </a>
-                        </li>
+                            <li role="presentation" th:if="${'Y' == dailyKorYn}">
+                                <a href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab">
+                                    <p>매일국어</p>
+                                </a>
+                            </li>
 
-                        <li role="presentation" th:if="${'Y' == dokdoYn}">
-                            <a href="#dokdo" aria-controls="dokdo" role="tab" data-toggle="tab">
-                                <p>독도</p>
-                            </a>
-                        </li>
-                    </ul>
+                            <li role="presentation" th:if="${'Y' == dokdoYn}">
+                                <a href="#dokdo" aria-controls="dokdo" role="tab" data-toggle="tab">
+                                    <p>독도</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
-            </div>
-            <!-- 탭 상세 -->
-            <div class="tab-content">
-                <div role="tabpanel" class="tab-pane" id="todo" th:if="${'Y' == todoYn}">
-                    <div class="table_box_top">
-                        <div class="calendar_box">
-                            <button class="prev_btn" onClick="fn_selectNextPrevDate('-1')"><img src='/image/arrow_black.svg' alt="이전"/></button>
-                            <div class="date_box">
-                                <img src="/image/calendar.svg">
-                                <input type="text" class="date_picker" id="todoDate">
-                                <!--<input type="date" class="date_picker" id="hidden_todoDate" onchange="javascript:fn_selectDateTime('todoDate', this.value);" style="display:none">
-                                <p class="warning" id="userCareerStartDateEssential0" style="display:none;"></p>-->
+                <!-- 탭 상세 -->
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane" id="todo" th:if="${'Y' == todoYn}">
+                        <div class="table_box_top">
+                            <div class="calendar_box">
+                                <button class="prev_btn" onClick="fn_selectNextPrevDate('-1')"><img src='/image/arrow_black.svg' alt="이전"/></button>
+                                <div class="date_box">
+                                    <img src="/image/calendar.svg">
+                                    <input type="text" class="date_picker" id="todoDate">
+                                    <!--<input type="date" class="date_picker" id="hidden_todoDate" onchange="javascript:fn_selectDateTime('todoDate', this.value);" style="display:none">
+                                    <p class="warning" id="userCareerStartDateEssential0" style="display:none;"></p>-->
+                                </div>
+                                <button class="next_btn" onClick="fn_selectNextPrevDate('1')"><img src='/image/arrow_black.svg' alt="이전"/></button>
                             </div>
-                            <button class="next_btn" onClick="fn_selectNextPrevDate('1')"><img src='/image/arrow_black.svg' alt="이전"/></button>
-                        </div>
 
-                        <div class="button_box">
-                            <button class="todo_btn" onClick="fn_insertTodoIntro()">할 일 추가</button>
-                            <button class="todo_btn" onClick="fn_insertTodoAll()">일괄저장</button>
+                            <div class="button_box">
+                                <button class="todo_btn" onClick="fn_insertTodoIntro()">할 일 추가</button>
+                                <button class="todo_btn" onClick="fn_insertTodoAll()">일괄저장</button>
+                            </div>
                         </div>
-                    </div>
-                    <div class="table_box">
-                        <table>
-                            <thead>
+                        <div class="table_box">
+                            <table>
+                                <thead>
                                 <tr>
                                     <th>순서</th>
                                     <th class="">학습과목</th>
@@ -135,2484 +123,797 @@ let videoType;
                                     <th></th>
                                     <th>완료</th>
                                 </tr>
-                            </thead>
-                            <tbody id="todoList">
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody id="todoList">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div role="tabpanel" class="tab-pane" id="bricks" th:if="${'Y' == sevenbricksYn}">
+                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
+                        <div style="text-align:center;">
+                            <iframe id="iframe" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
+                        </div>
+                    </div>
+
+                    <div role="tabpanel" class="tab-pane" id="dailykor" th:if="${'Y' == dailyKorYn}">
+                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
+                        <div style="text-align:center;">
+                            <iframe id="iframe2" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
+                        </div>
+                    </div>
+
+                    <div role="tabpanel" class="tab-pane" id="dokdo" th:if="${'Y' == dokdoYn}">
+                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
+                        <div style="text-align:center;">
+                            <iframe id="iframe3" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
+                        </div>
                     </div>
                 </div>
+            </article>
+        </div>
 
-                <div role="tabpanel" class="tab-pane" id="bricks" th:if="${'Y' == sevenbricksYn}">
-                    <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
-                    <div style="text-align:center;">
-                        <iframe id="iframe" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
-                    </div>
-                </div>
-
-                <div role="tabpanel" class="tab-pane" id="dailykor" th:if="${'Y' == dailyKorYn}">
-                    <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
-                    <div style="text-align:center;">
-                        <iframe id="iframe2" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
-                    </div>
-                </div>
-
-                <div role="tabpanel" class="tab-pane" id="dokdo" th:if="${'Y' == dokdoYn}">
-                    <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
-                    <div style="text-align:center;">
-                        <iframe id="iframe3" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
-                    </div>
-                </div>
-            </div>
-        </article>
-    </div>
-
-    <input type="hidden" id="sbManagerId">
-    <input type="hidden" id="sbUserId">
-    <input type="hidden" id="streamId">
-    <input type="hidden" id="userName">
-    <input type="hidden" id="type">
-    <input type="hidden" id="enterDate">
-    <input type="hidden" id="grade">
-    <input type="hidden" id="koreanLevelName">
-    <input type="hidden" id="mathematicsLevelName">
-    <input type="hidden" id="englishLevelName">
-    <input type="hidden" id="userId">
-    <input type="hidden" id="roomJoinYn">
-    <input type="hidden" id="chatSessionId">
-    <input type="hidden" id="chattingOneRoomId">
-    <input type="hidden" id="orgSeconds">
-    <input type="hidden" id="chatClassUserRelationId">
-</section>
+        <input type="hidden" id="sbManagerId">
+        <input type="hidden" id="sbUserId">
+        <input type="hidden" id="streamId">
+        <input type="hidden" id="userName">
+        <input type="hidden" id="type">
+        <input type="hidden" id="enterDate">
+        <input type="hidden" id="grade">
+        <input type="hidden" id="koreanLevelName">
+        <input type="hidden" id="mathematicsLevelName">
+        <input type="hidden" id="englishLevelName">
+        <input type="hidden" id="userId">
+        <input type="hidden" id="roomJoinYn">
+        <input type="hidden" id="chatSessionId">
+        <input type="hidden" id="chattingOneRoomId">
+        <input type="hidden" id="orgSeconds">
+        <input type="hidden" id="chatClassUserRelationId">
+    </section>
 </th:block>
 
 <th:block layout:fragment="layout_content_modal">
-<!-- 비밀번호 변경 -->
-<div class="modal updatePassword fade" id="updatePasswordModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <p>비밀번호 변경</p>
-                <!--<div class="button_box">
-                    <button class="close_btn" data-dismiss="modal"><img src='/image/close.svg' alt="닫기"/></button>
-                </div>-->
-            </div>
-            <div class="modal-body">
-                <div class="form_wrap">
-                    <div class="input_wrap first">
-                        <label>현재 비밀번호</label>
-                        <input type="password" placeholder="" id="password">
-                    </div>
+    <!-- 비밀번호 변경 -->
+    <div class="modal updatePassword fade" id="updatePasswordModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <p>비밀번호 변경</p>
+                    <!--<div class="button_box">
+                        <button class="close_btn" data-dismiss="modal"><img src='/image/close.svg' alt="닫기"/></button>
+                    </div>-->
+                </div>
+                <div class="modal-body">
+                    <div class="form_wrap">
+                        <div class="input_wrap first">
+                            <label>현재 비밀번호</label>
+                            <input type="password" placeholder="" id="password">
+                        </div>
 
-                    <div class="input_wrap">
-                        <label>신규 비밀번호</label>
-                        <input type="password" placeholder="" id="newPassword">
-                    </div>
+                        <div class="input_wrap">
+                            <label>신규 비밀번호</label>
+                            <input type="password" placeholder="" id="newPassword">
+                        </div>
 
-                    <div class="input_wrap">
-                        <label>신규 비밀번호 확인</label>
-                        <input type="password" placeholder="" id="newPasswordConfirm">
+                        <div class="input_wrap">
+                            <label>신규 비밀번호 확인</label>
+                            <input type="password" placeholder="" id="newPasswordConfirm">
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="modal-footer">
-                <button type="button" class="btn left_btn" data-dismiss="modal">취소</button>
-                <button type="button" class="btn right_btn" onclick="fn_updatePassword()">비밀번호 변경</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn left_btn" data-dismiss="modal">취소</button>
+                    <button type="button" class="btn right_btn" onclick="fn_updatePassword()">비밀번호 변경</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
 </th:block>
 
 
 <th:block layout:fragment="layout_script">
-<script>
-let screenYn = "[[${screenYn}]]"; // 화면공유방 여부
-let dailyKorToken = "[[${dailyKorToken}]]"; // 매일국어 토큰
-let cameraYn = "N"; // 카메라 여부
-let screenShareYn = "N"; // 화면공유 중인지 여부
-let tempSbUserId = "[[${sbUserId}]]"; // 현재 사용자 식별자
-let insertClassUserRelationYn = false; // 방 - 학생 릴레이션 등록여부
-let selectListRoomAPIInterval; // 방 리스트 조회 API interval
-let selectListRoomAPIIntervalYn = false; // 방 리스트 조회 API interval YN
-let deleteBroadcastsUserAPIFlag = false; // 송출 사용자 제거 플래그
+    <script>
+        let chatClassDetailId = "[[${param.chatClassDetailId}]]";
+        let classTitle = '[[${param.classTitle}]]';
+        let dailyKorToken = '[[${dailyKorToken}]]'; // 매일국어 토큰
+        let changeYn = 'Y';
 
-// 브라우저(크롬) 절전모드 방지
-let wakeLock = null;
-async function preventSleepMode(){
-	if('wakeLock' in navigator){
-		try{
-			// 화면 꺼짐 방지 활성화
-			wakeLock = await navigator.wakeLock.request('screen');
-		}catch(err){
-			// Wake Lock 요청 실패
-		}
-	}else{
-		// Wake Lock API를 지원하지 않는 브라우저입니다.
-	}
-}
-
-$(function(){
-    $("#classTitle").text(classTitle);
-
-    $("#todoDate").val(fn_getToDate());
-    $("#todoDate").datetimepicker({
-        allowInputToggle: true,
-		format: 'YYYY-MM-DD',
-    }).on("dp.change", function(e){
-        // 날짜가 변경될 때 실행
-        if("Y" == changeYn){
-            fn_selectListTodo();
-        }
-        // console.log(e.oldDate.format("YYYY-MM-DD"));
-        // console.log(e.date.format("YYYY-MM-DD"));
-
-        changeYn = "Y";
-    });
-
-    // 서비스 이용 가능 체크
-    fn_selectUserServiceCheck();
-});
-
-
-function fn_init(){
-
-    fn_insertClassUserRelation();
-
-    // iframe 7브릭스
-    fn_iframeSevenbricks();
-
-    // iframe 매일국어
-    fn_iframeDailykor();
-
-    // iframe 독도
-    fn_iframeDokDo();
-
-    // 오늘할일 리스트 조회
-    fn_selectListTodo();
-
-    // 첫번째 탭 활성화
-    fn_firstTabActive();
-
-
-}
-
-/****************************************************************************
-* 첫번째 탭 활성화
-****************************************************************************/
-function fn_firstTabActive(){
-    let li = $(".tab_panel .nav.nav-tabs li");
-    let div = $(".tab-content .tab-pane");
-
-    if(0<li.length && 0<div.length){
-        li.eq(0).addClass("first active");
-        div.eq(0).addClass("active");
-    }
-}
-
-
-/****************************************************************************
-* API 쌤하고 방 리스트 조회
-****************************************************************************/
-function fn_selectListRoomAPI(){
-
-	let formData = new FormData();
-    formData.append("roomId", chatClassDetailId);
-    formData.append("sbUserId", tempSbUserId);
-
-	$.ajax({
-		url: encodeURI('/webrtcapiutil/selectListRoom.do'),
-		data: formData,
-		dataType: 'json',
-		processData: false,
-		contentType: false,
-		type: 'POST',
-		async: true,
-		success: function(data){
-            if(data.msgCode=='0'){
-                let streamId = $("#streamId").val();
-                let roomData = data.rows;
-
-                if(0<roomData.length){
-                    for(let i=0; i<roomData.length; i++){
-                        let roomId = roomData[i].roomId;
-                        if(chatClassDetailId == roomId){
-                            let roomStreamList = roomData[i].roomStreamList;
-
-                            if(!roomStreamList.includes(streamId)){
-                                webRTCAdaptor.joinRoom(chatClassDetailId, tempSbUserId, "legacy");
-                            }
-                        }
-                    }
+        // 브라우저(크롬) 절전모드 방지
+        let wakeLock = null;
+        async function preventSleepMode(){
+            if('wakeLock' in navigator){
+                try{
+                    // 화면 꺼짐 방지 활성화
+                    wakeLock = await navigator.wakeLock.request('screen');
+                }catch(err){
+                    // Wake Lock 요청 실패
                 }
-            }
-
-            // clearInterval(selectListRoomAPIInterval);
-		},
-		error : function(xhr, status, error) {
-			// modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-		},
-		beforeSend:function(xhr){
-			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-		},
-		complete:function(){
-            selectListRoomAPIIntervalYn = true;
-		}
-	});
-}
-
-/****************************************************************************
-* API 쌤하고 송출 사용자 리스트 조회
-****************************************************************************/
-function fn_selectListBroadcastsUserAPI(){
-
-	let formData = new FormData();
-    formData.append("roomId", chatClassDetailId);
-    formData.append("sbUserId", tempSbUserId);
-
-	$.ajax({
-		url: encodeURI('/webrtcapiutil/selectListBroadcastsUser.do'),
-		data: formData,
-		dataType: 'json',
-		processData: false,
-		contentType: false,
-		type: 'POST',
-		async: true,
-		success: function(data){
-            if(data.msgCode=='0'){
-                let streamId = $("#streamId").val();
-                let streamIdList = data.rows[0].streamIdList;
-
-                if(!streamIdList.includes(streamId)){
-                    webRTCAdaptor.joinRoom(chatClassDetailId, tempSbUserId, "legacy");
-                }
-            }
-
-            // clearInterval(selectListRoomAPIInterval);
-		},
-		error : function(xhr, status, error) {
-			// modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-		},
-		beforeSend:function(xhr){
-			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-		},
-		complete:function(){
-            selectListRoomAPIIntervalYn = true;
-		}
-	});
-}
-
-/****************************************************************************
-* API 쌤하고 방 리스트 & 송출 사용자 리스트 조회
-****************************************************************************/
-function fn_selectListRoomBroadcastsUserAPI(){
-
-	let formData = new FormData();
-    formData.append("roomId", chatClassDetailId);
-    formData.append("sbUserId", tempSbUserId);
-
-	$.ajax({
-		url: encodeURI('/webrtcapiutil/selectListRoomBroadcastsUser.do'),
-		data: formData,
-		dataType: 'json',
-		processData: false,
-		contentType: false,
-		type: 'POST',
-		async: true,
-		success: function(data){
-            if(data.msgCode=='0'){
-                let streamId = $("#streamId").val();
-                let roomData = data.rows;
-                let roomStreamList;
-                let streamIdList = data.rows2[0].streamIdList;
-                let joinYn = true;
-
-                if(0<roomData.length){
-                    for(let i=0; i<roomData.length; i++){
-                        let roomId = roomData[i].roomId;
-                        if(chatClassDetailId == roomId){
-                            roomStreamList = roomData[i].roomStreamList;
-
-                            // 방 안에 사용자가 없으면 joinRoom
-                            if(!roomStreamList.includes(streamId)){
-                                webRTCAdaptor.joinRoom(chatClassDetailId, tempSbUserId, "legacy");
-                                joinYn = false;
-
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                if(joinYn){
-                    // 송출 사용자 리스트에 없으면 joinRoom
-                    if(!streamIdList.includes(streamId)){
-                        webRTCAdaptor.joinRoom(chatClassDetailId, tempSbUserId, "legacy");
-                    }
-                }
-            }
-
-            // clearInterval(selectListRoomAPIInterval);
-		},
-		error : function(xhr, status, error) {
-			// modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-		},
-		beforeSend:function(xhr){
-			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-		},
-		complete:function(){
-            selectListRoomAPIIntervalYn = true;
-		}
-	});
-}
-
-/****************************************************************************
-* API 쌤하고 송출 사용자 제거
-****************************************************************************/
-function fn_deleteBroadcastsUserAPI(){
-
-    deleteBroadcastsUserAPIFlag = true;
-
-	let formData = new FormData();
-    formData.append("roomId", chatClassDetailId);
-    formData.append("userId", tempSbUserId);
-
-	$.ajax({
-		url: encodeURI('/webrtcapiutil/deleteBroadcastsUser.do'),
-		data: formData,
-		dataType: 'json',
-		processData: false,
-		contentType: false,
-		type: 'POST',
-		async: true,
-		success: function(data){
-
-		},
-		error : function(xhr, status, error) {
-			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-		},
-		beforeSend:function(xhr){
-			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-		},
-		complete:function(){
-            setTimeout(function(){
-                // 10초 후 플래그 false로 변경
-                // 인터넷 연결이 다시 해제될 수 있는 가능성 때문에
-                deleteBroadcastsUserAPIFlag = false;
-            }, 10000);
-		}
-	});
-}
-
-
-/****************************************************************************
-* 교육방 이동 (페이지 이동)
-****************************************************************************/
-function fn_moveRoom(){
-
-    modalEvent.info("", "진행중인 학습을 종료하고 교육방으로 이동하시겠습니까?", function(){
-        let pagingParam = "?token="+sessionStorage.getItem("token");
-        pagingParam    += "&chatClassId=C0005";
-        pagingParam    += "&chatClassDetailId=CD0009";
-        pagingParam    += "&classTitle=교육방";
-
-        fn_leftFormAction("/webuserclass/selectUserClassIntro.do"+pagingParam);
-    });
-}
-
-/****************************************************************************
-* 사용자 서비스 이용 가능 체크
-****************************************************************************/
-function fn_selectUserServiceCheck(){
-
-	let formData = new FormData();
-
-	$.ajax({
-		url: encodeURI('/webuser/selectUserServiceCheck.do'),
-		data: formData,
-		dataType: 'json',
-		processData: false,
-		contentType: false,
-		type: 'POST',
-		async: true,
-		success: function(data){
-			if(data.msgCode=='0'){
-				if("Y" == data.serviceCheck){
-					fn_init();
-				}else{
-					modalEvent.warning("", data.msgDesc, function(){
-                        let pagingParam = "?token="+sessionStorage.getItem("token");
-						if("C" == data.userType){
-							// B2C일 떄, 결제 페이지 이동
-							fn_leftFormAction("/webpaymenthist/insertPaymentHistIntro.do"+pagingParam);
-						}else if("B" == data.userType){
-							// B2B일 떄, 홈 이동
-							// fn_leftFormAction("/webhome/homeIntro.do");
-						}
-					});
-				}
-			}else if(data.msgCode=='-2'){
-				modalEvent.danger("로그인 오류", data.msgDesc, function(){
-					fn_leftFormAction(data.returnUrl);
-				});
-			}else{
-				modalEvent.danger("조회 오류", data.msgDesc);
-			}
-		},
-		error : function(xhr, status, error) {
-			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-		},
-		beforeSend:function(xhr){
-			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-		},
-		complete:function(){
-
-		}
-	});
-}
-
-/****************************************************************************
-* 카메라가 있는지 확인
-****************************************************************************/
-function fn_mediaDeviceCheck(){
-    navigator.mediaDevices.enumerateDevices()
-        .then(function(devices){
-            let hasVideoInput = devices.some(device => device.kind === 'videoinput');
-
-            if(hasVideoInput){
-                // console.log("카메라가 존재합니다.");
-                // WebRTCAdaptor 초기화 등 추가 작업 수행
-
-                cameraYn = "Y";
-
-                // 학생 - 수업 교실 릴레이션 등록
-                fn_insertClassUserRelation();
-
-                console.log("camera O");
-
             }else{
-                // console.log("카메라가 존재하지 않습니다.");
-                // 카메라가 없을 때의 처리 로직
-
-                // modalEvent.warning("", "카메라를 인식하지 못했습니다. 카메라 연결 후 다시 시도해 주세요.", function(){
-                    cameraYn = "Y";
-
-                    // 학생 - 수업 교실 릴레이션 등록
-                    fn_insertClassUserRelation();
-
-                    console.log("camera X");
-
-                // });
-
+                // Wake Lock API를 지원하지 않는 브라우저입니다.
             }
-        })
-        .catch(function(err) {
-            // console.log("장치 목록을 가져오는 중 오류가 발생했습니다: " + err);
-        });
-}
+        }
 
-/****************************************************************************
-* 다음날, 전날 구하기
-****************************************************************************/
-function fn_selectNextPrevDate(param){
-    let nowDate = $("#todoDate").val();
-    let tempDate = new Date(nowDate);
-    tempDate.setDate(tempDate.getDate() + parseInt(param));
+        $(function(){
+            $("#classTitle").text(classTitle);
 
-    let year = tempDate.getFullYear();
-    let month = tempDate.getMonth()+1;
-    let day = tempDate.getDate();
-
-    let date = fn_formatToDate(year, 4)+"-"+fn_formatToDate(month, 2)+"-"+fn_formatToDate(day, 2);
-
-    $("#todoDate").val(date);
-
-    fn_selectListTodo();
-
-    changeYn = "N";
-}
-
-/****************************************************************************
-* iframe 7브릭스
-****************************************************************************/
-function fn_iframeSevenbricks(){
-
-    $("#iframe").attr("src", "https://app.7bricks.co.kr/webhome/homeIntro.do?token="+sessionStorage.getItem("token"));
-}
-
-/****************************************************************************
-* iframe 매일국어
-****************************************************************************/
-function fn_iframeDailykor(){
-
-    // $("#iframe2").attr("src", "https://app.dailykor.com?token="+dailyKorToken);
-    $("#iframe2").attr("src", "https://api_app.ycb.dev.mesiltong.com?token="+dailyKorToken);
-}
-
-/****************************************************************************
-* iframe 독도
-****************************************************************************/
-function fn_iframeDokDo(){
-
-    $("#iframe3").attr("src", "https://app.dokdo.app/login?prevRouteName=Main");
-}
-
-/****************************************************************************
-* 오늘할일 리스트 조회
-****************************************************************************/
-function fn_selectListTodo(){
-
-    // 종료 체크
-    // fn_selectClassUserRelationEndYnCheck();
-
-    let todoDate = $("#todoDate").val();
-
-	let formData = new FormData();
-    formData.append("todoDate", todoDate);
-
-	$.ajax({
-		url: encodeURI('/webtodo/selectListTodo.do'),
-		data: formData,
-		dataType: 'json',
-		processData: false,
-		contentType: false,
-		type: 'POST',
-		async: true,
-		success: function(data){
-			if(data.msgCode=='0'){
-				let listHTML = '';
-				if(data.rows.length>0){
-					for(let i=0; i<data.rows.length; i++){
-                        // 완료시 diabled
-                        /*if("Y" == data.rows[i].checkYn){
-                            listHTML += '<tr class="check_situation">';
-                        }else if("N" == data.rows[i].checkYn){
-                            listHTML += '<tr class="">';
-                        }
-                        listHTML += '    <td>'+data.rows[i].rowNum+'</td>';
-                        listHTML += '    <td>';
-                        if("Y" == data.rows[i].checkYn){
-                            listHTML += '        <input type="text" id="todoTitle_'+data.rows[i].chatTodoId+'" value="'+data.rows[i].title+'" disabled/>';
-                        }else if("N" == data.rows[i].checkYn){
-                            listHTML += '        <input type="text" id="todoTitle_'+data.rows[i].chatTodoId+'" value="'+data.rows[i].title+'"/>';
-                        }
-                        listHTML += '    </td>';
-                        listHTML += '    <td>';
-                        if("Y" == data.rows[i].checkYn){
-                            listHTML += '        <input type="text" id="todoContent_'+data.rows[i].chatTodoId+'" value="'+data.rows[i].content+'" disabled/>';
-                        }else if("N" == data.rows[i].checkYn){
-                            listHTML += '        <input type="text" id="todoContent_'+data.rows[i].chatTodoId+'" value="'+data.rows[i].content+'"/>';
-                        }
-                        listHTML += '    </td>';
-                        listHTML += '    <td>';
-                        listHTML += '        <div class="button_box">';
-                        listHTML += '            <button class="delete_btn" onClick="fn_deleteTodo(\''+data.rows[i].chatTodoId+'\')">삭제</button>';
-                        listHTML += '            <button class="modify_btn" onClick="fn_updateTodo(\''+data.rows[i].chatTodoId+'\')">수정</button>';
-                        listHTML += '        </div>';
-                        listHTML += '    </td>';
-                        listHTML += '    <td>';
-                        listHTML += '        <div class="check_box">';
-                        if("Y" == data.rows[i].checkYn){
-                            listHTML += '            <input type="checkbox" id="checkYn_'+data.rows[i].chatTodoId+'" onchange="fn_updateTodoCheck(\''+data.rows[i].chatTodoId+'\')" checked/>';
-                        }else if("N" == data.rows[i].checkYn){
-                            listHTML += '            <input type="checkbox" id="checkYn_'+data.rows[i].chatTodoId+'" onchange="fn_updateTodoCheck(\''+data.rows[i].chatTodoId+'\')"/>';
-                        }
-                        listHTML += '            <label for="checkYn_'+data.rows[i].chatTodoId+'"></label>';
-                        listHTML += '        </div>';
-                        listHTML += '    </td>';
-                        listHTML += '</tr>';*/
-
-                        // 완료시 disabled 하지 않음
-                        if("Y" == data.rows[i].checkYn){
-                            listHTML += '<tr class="check_situation">';
-                        }else if("N" == data.rows[i].checkYn){
-                            listHTML += '<tr class="">';
-                        }
-                        listHTML += '    <td>'+data.rows[i].rowNum+'</td>';
-                        listHTML += '    <td>';
-                        listHTML += '        <input type="text" id="todoTitle_'+data.rows[i].chatTodoId+'" value="'+data.rows[i].title+'"/>';
-                        listHTML += '    </td>';
-                        listHTML += '    <td>';
-                        listHTML += '        <input type="text" id="todoContent_'+data.rows[i].chatTodoId+'" value="'+data.rows[i].content+'"/>';
-                        listHTML += '    </td>';
-                        listHTML += '    <td>';
-                        listHTML += '        <div class="button_box">';
-                        listHTML += '            <button class="delete_btn" onClick="fn_deleteTodo(\''+data.rows[i].chatTodoId+'\')">삭제</button>';
-                        listHTML += '            <button class="modify_btn" onClick="fn_updateTodo(\''+data.rows[i].chatTodoId+'\')">수정</button>';
-                        listHTML += '        </div>';
-                        listHTML += '    </td>';
-                        listHTML += '    <td>';
-                        listHTML += '        <div class="check_box">';
-                        if("Y" == data.rows[i].checkYn){
-                            listHTML += '            <input type="checkbox" id="checkYn_'+data.rows[i].chatTodoId+'" onchange="fn_updateTodoCheck(\''+data.rows[i].chatTodoId+'\')" checked/>';
-                        }else if("N" == data.rows[i].checkYn){
-                            listHTML += '            <input type="checkbox" id="checkYn_'+data.rows[i].chatTodoId+'" onchange="fn_updateTodoCheck(\''+data.rows[i].chatTodoId+'\')"/>';
-                        }
-                        listHTML += '            <label for="checkYn_'+data.rows[i].chatTodoId+'"></label>';
-                        listHTML += '        </div>';
-                        listHTML += '    </td>';
-                        listHTML += '</tr>';
-					}
-
-					$("#todoList").empty().html(listHTML).trigger("create");
-
-				}else{
-					$("#todoList").empty();
-				}
-
-			}else if(data.msgCode=='-2'){
-				modalEvent.danger("로그인 오류", data.msgDesc, function(){
-					fn_leftFormAction(data.returnUrl);
-				});
-			}else{
-				modalEvent.danger("조회 오류", data.msgDesc);
-			}
-
-		},
-		error : function(xhr, status, error) {
-			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-		},
-		beforeSend:function(xhr){
-			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-			// 로딩열기
-			$(".loading-image-layer").show();
-		},
-		complete:function(){
-            // 로딩닫기
-            $(".loading-image-layer").hide();
-		}
-	});
-}
-
-/****************************************************************************
-* 오늘할일 등록 이동
-****************************************************************************/
-function fn_insertTodoIntro() {
-
-    let currentTime = Date.now();
-
-    let listHTML = '';
-    listHTML += '<tr id="todoTr_'+currentTime+'" name="todoTr">';
-    listHTML += '   <td></td>';
-    listHTML += '   <td><input type="text" id="todoTitle_'+currentTime+'" placeholder="학습과목"/></td>';
-    listHTML += '   <td><input type="text" id="todoContent_'+currentTime+'" placeholder="학습내용"/></td>';
-    listHTML += '   <td>';
-    listHTML += '       <div class="button_box">';
-    listHTML += '           <button class="delete_btn" onclick="fn_deleteTodoHTML('+currentTime+')">삭제</button>';
-    listHTML += '           <button class="modify_btn" onclick="fn_insertTodoAll()">저장</button>';
-    listHTML += '       </div>';
-    listHTML += '   </td>';
-    listHTML += '   <td>';
-    listHTML += '       <div class="check_box">';
-    listHTML += '           <input type="checkbox" id="checkYn_'+currentTime+'"/>';
-    listHTML += '           <label for="checkYn_'+currentTime+'"></label>';
-    listHTML += '       </div>';
-    listHTML += '   </td>';
-    listHTML += '</tr>';
-
-    $("#todoList").append(listHTML);
-}
-
-/****************************************************************************
-* 오늘할일 등록
-****************************************************************************/
-function fn_insertTodo(currentTime) {
-
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
-
-    let todoDate = $("#todoDate").val();
-    let title    = $("#todoTitle_"+currentTime).val();
-    let content  = $("#todoContent_"+currentTime).val();
-
-    if(true != fn_emptyCheck(todoDate)){
-        modalEvent.warning("", "일자 정보가 없습니다.");
-
-        return;
-    }
-
-    if(true != fn_emptyCheck(title)){
-        modalEvent.warning("", "학습과목 정보가 없습니다.");
-
-        return;
-    }
-
-    if(true != fn_emptyCheck(content)){
-        modalEvent.warning("", "학습내용 정보가 없습니다.");
-
-        return;
-    }
-
-    // modalEvent.info("", "학습스케줄을 저장하시겠습니까?", function(){
-
-        let formData = new FormData();
-        formData.append("todoDate", todoDate);
-        formData.append("title", title);
-        formData.append("content", content);
-
-        $.ajax({
-            url: encodeURI('/webtodo/insertTodo.do'),
-            data: formData,
-            dataType: 'json',
-            processData: false,
-            contentType: false,
-            type: 'POST',
-            async: true,
-            success: function(data){
-                if(data.msgCode=='0'){
-                    modalEvent.success("", data.msgDesc, function(){
-                       fn_selectListTodo();
-                    });
-
-                }else{
-                    modalEvent.danger("등록 오류", data.msgDesc);
+            $("#todoDate").val(fn_getToDate());
+            $("#todoDate").datetimepicker({
+                allowInputToggle: true,
+                format: 'YYYY-MM-DD',
+            }).on("dp.change", function(e){
+                // 날짜가 변경될 때 실행
+                if("Y" == changeYn){
+                    fn_selectListTodo();
                 }
-            },
-            error : function(xhr, status, error) {
-                modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
-            },
-            beforeSend:function(xhr){
-                xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-                // 로딩열기
-                $(".loading-image-layer").show();
-            },
-            complete:function(){
-                // 로딩닫기
-                $(".loading-image-layer").hide();
-            }
+                // console.log(e.oldDate.format("YYYY-MM-DD"));
+                // console.log(e.date.format("YYYY-MM-DD"));
+
+                changeYn = "Y";
+            });
+
+            // 서비스 이용 가능 체크
+            fn_selectUserServiceCheck();
         });
-    // });
-}
 
-/****************************************************************************
-* 오늘할일 등록 (일괄)
-****************************************************************************/
-function fn_insertTodoAll() {
 
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
+        function fn_init(){
 
-    let todoDate = $("#todoDate").val();
+            //fn_insertClassUserRelation();
 
-    let todoArr = [];
+            // iframe 7브릭스
+            fn_iframeSevenbricks();
 
-    if(true != fn_emptyCheck(todoDate)){
-        modalEvent.warning("", "일자 정보가 없습니다.");
+            // iframe 매일국어
+            fn_iframeDailykor();
 
-        return;
-    }
+            // iframe 독도
+            fn_iframeDokDo();
 
-    let todoTr = $("[name=todoTr]");
-    if(0<todoTr.length){
-        for(let i=0; i<todoTr.length; i++){
-            let currentTime = todoTr.eq(i).attr("id").split("_")[1];
+            // 오늘할일 리스트 조회
+            fn_selectListTodo();
 
+            // 첫번째 탭 활성화
+            fn_firstTabActive();
+
+
+        }
+
+        /****************************************************************************
+         * 첫번째 탭 활성화
+         ****************************************************************************/
+        function fn_firstTabActive(){
+            let li = $(".tab_panel .nav.nav-tabs li");
+            let div = $(".tab-content .tab-pane");
+
+            if(0<li.length && 0<div.length){
+                li.eq(0).addClass("first active");
+                div.eq(0).addClass("active");
+            }
+        }
+
+
+        /****************************************************************************
+         * 교육방 이동 (페이지 이동)
+         ****************************************************************************/
+        function fn_moveRoom(){
+
+            modalEvent.info("", "진행중인 학습을 종료하고 교육방으로 이동하시겠습니까?", function(){
+                let pagingParam = "?token="+sessionStorage.getItem("token");
+                pagingParam    += "&chatClassId=C0005";
+                pagingParam    += "&chatClassDetailId=CD0009";
+                pagingParam    += "&classTitle=교육방";
+
+                fn_leftFormAction("/webuserclass/selectUserClassIntro.do"+pagingParam);
+            });
+        }
+
+        /****************************************************************************
+         * 사용자 서비스 이용 가능 체크
+         ****************************************************************************/
+        function fn_selectUserServiceCheck(){
+
+            let formData = new FormData();
+
+            $.ajax({
+                url: encodeURI('/webuser/selectUserServiceCheck.do'),
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                type: 'POST',
+                async: true,
+                success: function(data){
+                    if(data.msgCode=='0'){
+                        if("Y" == data.serviceCheck){
+                            fn_init();
+                        }else{
+                            modalEvent.warning("", data.msgDesc, function(){
+                                let pagingParam = "?token="+sessionStorage.getItem("token");
+                                if("C" == data.userType){
+                                    // B2C일 떄, 결제 페이지 이동
+                                    fn_leftFormAction("/webpaymenthist/insertPaymentHistIntro.do"+pagingParam);
+                                }else if("B" == data.userType){
+                                    // B2B일 떄, 홈 이동
+                                    // fn_leftFormAction("/webhome/homeIntro.do");
+                                }
+                            });
+                        }
+                    }else if(data.msgCode=='-2'){
+                        modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                            fn_leftFormAction(data.returnUrl);
+                        });
+                    }else{
+                        modalEvent.danger("조회 오류", data.msgDesc);
+                    }
+                },
+                error : function(xhr, status, error) {
+                    modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+                },
+                beforeSend:function(xhr){
+                    xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+                },
+                complete:function(){
+
+                }
+            });
+        }
+
+        /****************************************************************************
+         * 다음날, 전날 구하기
+         ****************************************************************************/
+        function fn_selectNextPrevDate(param){
+            let nowDate = $("#todoDate").val();
+            let tempDate = new Date(nowDate);
+            tempDate.setDate(tempDate.getDate() + parseInt(param));
+
+            let year = tempDate.getFullYear();
+            let month = tempDate.getMonth()+1;
+            let day = tempDate.getDate();
+
+            let date = fn_formatToDate(year, 4)+"-"+fn_formatToDate(month, 2)+"-"+fn_formatToDate(day, 2);
+
+            $("#todoDate").val(date);
+
+            fn_selectListTodo();
+
+            changeYn = "N";
+        }
+
+        /****************************************************************************
+         * iframe 7브릭스
+         ****************************************************************************/
+        function fn_iframeSevenbricks(){
+
+            $("#iframe").attr("src", "https://app.7bricks.co.kr/webhome/homeIntro.do?token="+sessionStorage.getItem("token"));
+        }
+
+        /****************************************************************************
+         * iframe 매일국어
+         ****************************************************************************/
+        function fn_iframeDailykor(){
+
+            // $("#iframe2").attr("src", "https://app.dailykor.com?token="+dailyKorToken);
+            $("#iframe2").attr("src", "https://api_app.ycb.dev.mesiltong.com?token="+dailyKorToken);
+        }
+
+        /****************************************************************************
+         * iframe 독도
+         ****************************************************************************/
+        function fn_iframeDokDo(){
+
+            $("#iframe3").attr("src", "https://app.dokdo.app/login?prevRouteName=Main");
+        }
+
+        /****************************************************************************
+         * 오늘할일 리스트 조회
+         ****************************************************************************/
+        function fn_selectListTodo(){
+
+            // 종료 체크
+            // fn_selectClassUserRelationEndYnCheck();
+
+            let todoDate = $("#todoDate").val();
+
+            let formData = new FormData();
+            formData.append("todoDate", todoDate);
+
+            $.ajax({
+                url: encodeURI('/webtodo/selectListTodo.do'),
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                type: 'POST',
+                async: true,
+                success: function(data){
+                    if(data.msgCode=='0'){
+                        let listHTML = '';
+                        if(data.rows.length>0){
+                            for(let i=0; i<data.rows.length; i++){
+                                // 완료시 disabled 하지 않음
+                                if("Y" == data.rows[i].checkYn){
+                                    listHTML += '<tr class="check_situation">';
+                                }else if("N" == data.rows[i].checkYn){
+                                    listHTML += '<tr class="">';
+                                }
+                                listHTML += '    <td>'+data.rows[i].rowNum+'</td>';
+                                listHTML += '    <td>';
+                                listHTML += '        <input type="text" id="todoTitle_'+data.rows[i].chatTodoId+'" value="'+data.rows[i].title+'"/>';
+                                listHTML += '    </td>';
+                                listHTML += '    <td>';
+                                listHTML += '        <input type="text" id="todoContent_'+data.rows[i].chatTodoId+'" value="'+data.rows[i].content+'"/>';
+                                listHTML += '    </td>';
+                                listHTML += '    <td>';
+                                listHTML += '        <div class="button_box">';
+                                listHTML += '            <button class="delete_btn" onClick="fn_deleteTodo(\''+data.rows[i].chatTodoId+'\')">삭제</button>';
+                                listHTML += '            <button class="modify_btn" onClick="fn_updateTodo(\''+data.rows[i].chatTodoId+'\')">수정</button>';
+                                listHTML += '        </div>';
+                                listHTML += '    </td>';
+                                listHTML += '    <td>';
+                                listHTML += '        <div class="check_box">';
+                                if("Y" == data.rows[i].checkYn){
+                                    listHTML += '            <input type="checkbox" id="checkYn_'+data.rows[i].chatTodoId+'" onchange="fn_updateTodoCheck(\''+data.rows[i].chatTodoId+'\')" checked/>';
+                                }else if("N" == data.rows[i].checkYn){
+                                    listHTML += '            <input type="checkbox" id="checkYn_'+data.rows[i].chatTodoId+'" onchange="fn_updateTodoCheck(\''+data.rows[i].chatTodoId+'\')"/>';
+                                }
+                                listHTML += '            <label for="checkYn_'+data.rows[i].chatTodoId+'"></label>';
+                                listHTML += '        </div>';
+                                listHTML += '    </td>';
+                                listHTML += '</tr>';
+                            }
+
+                            $("#todoList").empty().html(listHTML).trigger("create");
+
+                        }else{
+                            $("#todoList").empty();
+                        }
+
+                    }else if(data.msgCode=='-2'){
+                        modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                            fn_leftFormAction(data.returnUrl);
+                        });
+                    }else{
+                        modalEvent.danger("조회 오류", data.msgDesc);
+                    }
+
+                },
+                error : function(xhr, status, error) {
+                    modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+                },
+                beforeSend:function(xhr){
+                    xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+                    // 로딩열기
+                    $(".loading-image-layer").show();
+                },
+                complete:function(){
+                    // 로딩닫기
+                    $(".loading-image-layer").hide();
+                }
+            });
+        }
+
+        /****************************************************************************
+         * 오늘할일 등록 이동
+         ****************************************************************************/
+        function fn_insertTodoIntro() {
+
+            let currentTime = Date.now();
+
+            let listHTML = '';
+            listHTML += '<tr id="todoTr_'+currentTime+'" name="todoTr">';
+            listHTML += '   <td></td>';
+            listHTML += '   <td><input type="text" id="todoTitle_'+currentTime+'" placeholder="학습과목"/></td>';
+            listHTML += '   <td><input type="text" id="todoContent_'+currentTime+'" placeholder="학습내용"/></td>';
+            listHTML += '   <td>';
+            listHTML += '       <div class="button_box">';
+            listHTML += '           <button class="delete_btn" onclick="fn_deleteTodoHTML('+currentTime+')">삭제</button>';
+            listHTML += '           <button class="modify_btn" onclick="fn_insertTodoAll()">저장</button>';
+            listHTML += '       </div>';
+            listHTML += '   </td>';
+            listHTML += '   <td>';
+            listHTML += '       <div class="check_box">';
+            listHTML += '           <input type="checkbox" id="checkYn_'+currentTime+'"/>';
+            listHTML += '           <label for="checkYn_'+currentTime+'"></label>';
+            listHTML += '       </div>';
+            listHTML += '   </td>';
+            listHTML += '</tr>';
+
+            $("#todoList").append(listHTML);
+        }
+
+        /****************************************************************************
+         * 오늘할일 등록
+         ****************************************************************************/
+        function fn_insertTodo(currentTime) {
+
+            // 종료 체크
+            fn_selectClassUserRelationEndYnCheck();
+
+            let todoDate = $("#todoDate").val();
             let title    = $("#todoTitle_"+currentTime).val();
             let content  = $("#todoContent_"+currentTime).val();
 
-            let todoObj = {};
-
-            if(true != fn_emptyCheck(title)
-                || true != fn_emptyCheck(content)){
-                modalEvent.warning("", "학습과목 및 학습내용 모두 입력해주세요.");
+            if(true != fn_emptyCheck(todoDate)){
+                modalEvent.warning("", "일자 정보가 없습니다.");
 
                 return;
-            }else{
-                todoObj.title = title;
-                todoObj.content = content;
             }
 
-            todoArr.push(todoObj);
-        }
-    }else{
-        modalEvent.warning("", "할 일 정보가 없습니다.");
+            if(true != fn_emptyCheck(title)){
+                modalEvent.warning("", "학습과목 정보가 없습니다.");
 
-        return;
-    }
-
-	//object 선언 후 데이터 등록
-	let itemData = new Object();
-	itemData.itemArr = todoArr;
-
-	//json 변경
-	let todoArrData = JSON.stringify(itemData);
-
-    let formData = new FormData();
-    formData.append("todoDate", todoDate);
-    formData.append("todoArrData", todoArrData);
-
-    $.ajax({
-        url: encodeURI('/webtodo/insertTodoAll.do'),
-        data: formData,
-        dataType: 'json',
-        processData: false,
-        contentType: false,
-        type: 'POST',
-        async: true,
-        success: function(data){
-            if(data.msgCode=='0'){
-                modalEvent.success("", data.msgDesc, function(){
-                   fn_selectListTodo();
-                });
-
-            }else{
-                modalEvent.danger("등록 오류", data.msgDesc);
+                return;
             }
-        },
-        error : function(xhr, status, error) {
-            modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
-        },
-        beforeSend:function(xhr){
-            xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-            // 로딩열기
-            $(".loading-image-layer").show();
-        },
-        complete:function(){
-            // 로딩닫기
-            $(".loading-image-layer").hide();
-        }
-    });
-}
 
-/****************************************************************************
-* 오늘할일 수정
-****************************************************************************/
-function fn_updateTodo(chatTodoId) {
+            if(true != fn_emptyCheck(content)){
+                modalEvent.warning("", "학습내용 정보가 없습니다.");
 
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
-
-    let todoDate = $("#todoDate").val();
-    let title    = $("#todoTitle_"+chatTodoId).val();
-    let content  = $("#todoContent_"+chatTodoId).val();
-
-    if(true != fn_emptyCheck(todoDate)){
-        modalEvent.warning("", "일자 정보가 없습니다.");
-
-        return;
-    }
-
-    if(true != fn_emptyCheck(title)){
-        modalEvent.warning("", "학습과목 정보가 없습니다.");
-
-        return;
-    }
-
-    if(true != fn_emptyCheck(content)){
-        modalEvent.warning("", "학습내용 정보가 없습니다.");
-
-        return;
-    }
-
-    // modalEvent.info("", "학습스케줄을 수정하시겠습니까?", function(){
-
-        let formData = new FormData();
-        formData.append("chatTodoId", chatTodoId);
-        formData.append("todoDate", todoDate);
-        formData.append("title", title);
-        formData.append("content", content);
-
-        $.ajax({
-            url: encodeURI('/webtodo/updateTodo.do'),
-            data: formData,
-            dataType: 'json',
-            processData: false,
-            contentType: false,
-            type: 'POST',
-            async: true,
-            success: function(data){
-                if(data.msgCode=='0'){
-                    modalEvent.success("", data.msgDesc, function(){
-                       fn_selectListTodo();
-                    });
-
-                }else{
-                    modalEvent.danger("등록 오류", data.msgDesc);
-                }
-            },
-            error : function(xhr, status, error) {
-                modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
-            },
-            beforeSend:function(xhr){
-                xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-                // 로딩열기
-                $(".loading-image-layer").show();
-            },
-            complete:function(){
-                // 로딩닫기
-                $(".loading-image-layer").hide();
+                return;
             }
-        });
-    // });
-}
 
-/****************************************************************************
-* 오늘할일 수정 (완료체크)
-****************************************************************************/
-function fn_updateTodoCheck(chatTodoId) {
+            let formData = new FormData();
+            formData.append("todoDate", todoDate);
+            formData.append("title", title);
+            formData.append("content", content);
 
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
-
-    let todoDate = $("#todoDate").val();
-    let checkYn  = $("#checkYn_"+chatTodoId).is(":checked") ? "Y" : "N";
-    let text = "";
-    if("Y" == checkYn){
-        text = "학습스케줄을 완료하시겠습니까?";
-    }else if("N" == checkYn){
-        text = "학습스케줄을 미완료하시겠습니까?";
-    }
-
-    // modalEvent.info("", text, function(){
-
-        let formData = new FormData();
-        formData.append("chatTodoId", chatTodoId);
-        formData.append("todoDate", todoDate);
-        formData.append("checkYn", checkYn);
-
-        $.ajax({
-            url: encodeURI('/webtodo/updateTodoCheck.do'),
-            data: formData,
-            dataType: 'json',
-            processData: false,
-            contentType: false,
-            type: 'POST',
-            async: true,
-            success: function(data){
-                if(data.msgCode=='0'){
-                    // modalEvent.success("", data.msgDesc, function(){
-                       fn_selectListTodo();
-                    // });
-
-                }else{
-                    modalEvent.danger("등록 오류", data.msgDesc);
-                }
-            },
-            error : function(xhr, status, error) {
-                modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
-            },
-            beforeSend:function(xhr){
-                xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-                // 로딩열기
-                $(".loading-image-layer").show();
-            },
-            complete:function(){
-                // 로딩닫기
-                $(".loading-image-layer").hide();
-            }
-        });
-    // });
-}
-
-/****************************************************************************
-* 오늘할일 삭제
-****************************************************************************/
-function fn_deleteTodo(chatTodoId) {
-
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
-
-    modalEvent.info("", "학습스케줄을 삭제하시겠습니까?", function(){
-
-        let formData = new FormData();
-        formData.append("chatTodoId", chatTodoId);
-
-        $.ajax({
-            url: encodeURI('/webtodo/deleteTodo.do'),
-            data: formData,
-            dataType: 'json',
-            processData: false,
-            contentType: false,
-            type: 'POST',
-            async: true,
-            success: function(data){
-                if(data.msgCode=='0'){
-                    modalEvent.success("", data.msgDesc, function(){
-                       fn_selectListTodo();
-                    });
-
-                }else{
-                    modalEvent.danger("등록 오류", data.msgDesc);
-                }
-            },
-            error : function(xhr, status, error) {
-                modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
-            },
-            beforeSend:function(xhr){
-                xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-                // 로딩열기
-                $(".loading-image-layer").show();
-            },
-            complete:function(){
-                // 로딩닫기
-                $(".loading-image-layer").hide();
-            }
-        });
-    });
-}
-
-/****************************************************************************
-* 오늘할일 삭제 (HTML_
-****************************************************************************/
-function fn_deleteTodoHTML(chatTodoId) {
-
-    $("#todoTr_"+chatTodoId).remove();
-}
-
-/****************************************************************************
-* 소켓 연결 해제
-****************************************************************************/
-function fn_disconnectSocketClass() {
-    if (stompClient !== null) {
-        stompClient.disconnect();
-    }
-}
-
-/****************************************************************************
-* 수업 교실 소켓 생성
-****************************************************************************/
-function fn_createSocketClass() {
-
-    fn_disconnectSocketClass();
-
-    let roomId = chatClassDetailId;
-    let headers = {
-        userId : tempSbUserId,
-        roomId : chatClassDetailId,
-        type : "U"
-    }
-
-    let socket = new SockJS(fn_url()+"/chat");
-    stompClient = Stomp.over(socket);
-    stompClient.connect(headers, function(frame) {
-
-        // https://rahul-metangale.medium.com/sending-message-to-a-specific-session-on-spring-websocket-ccbe4e91fde3
-        let wsUrl = socket._transport.url; // ws://app.samhago.com/chat/909/mdjdluo5/websocket
-
-        let urlArray = wsUrl.split('/');
-        let index = urlArray.length - 2;
-        let sessionId = urlArray[5];
-
-        $("#chatSessionId").val(sessionId);
-
-        stompClient.subscribe('/topic/rooms/' + roomId, fn_messageTest);
-
-        let sbUserId = $("#sbUserId").val();
-        let userName = $("#userName").val();
-        let type = $("#type").val();
-        let enterDate = $("#enterDate").val();
-
-        let grade = $("#grade").val();
-        let koreanLevelName = $("#koreanLevelName").val();
-        let mathematicsLevelName = $("#mathematicsLevelName").val();
-        let englishLevelName = $("#englishLevelName").val();
-
-        let chatClassUserRelationId = $("#chatClassUserRelationId").val();
-
-        stompClient.send("/app/chat/enterRoom", {}, JSON.stringify({
-            "roomId"  : roomId,
-            "msgType"  : "ENTER",
-            "chatType"  : "ALL",
-            "chatSessionId"  : sessionId,
-            "userId"  : sbUserId,
-            "userName"  : userName,
-            "type"  : type,
-            "enterDate"  : enterDate,
-            "grade"  : grade,
-            "koreanLevelName"  : koreanLevelName,
-            "mathematicsLevelName"  : mathematicsLevelName,
-            "englishLevelName"  : englishLevelName,
-            "chatClassUserRelationId" : chatClassUserRelationId,
-            "wsUrl" : wsUrl,
-            // "disconnectSessionId" : disconnectChatSessionId,
-            // "disconnectRelationId" : disconnectChatClassUserRelationId
-        }));
-    });
-}
-
-/****************************************************************************
-* 메시지
-****************************************************************************/
-function fn_messageTest(message){
-
-    let jsonMessage = JSON.parse(message.body);
-
-    let msgHTML = '';
-
-    let userId =  $("#sbUserId").val();
-
-    if("ENTER" == jsonMessage["msgType"]){
-        if("ALL" == jsonMessage["chatType"]){
-
-        }else if("ONE" == jsonMessage["chatType"]){
-            if(true == fn_emptyCheck(jsonMessage["newRoomId"])){
-
-                let str = jsonMessage["newRoomId"];
-                let strArr = str.split("_"); // roomId_선생님식별자_학생식별자
-                let sbUserId = $("#sbUserId").val();
-                let sbUserId2 = strArr[2];
-
-                if(sbUserId == sbUserId2){
-
-                    $("#chattingOneRoomId").val(jsonMessage["newRoomId"]);
-                    oneChatRoomId = $("#chattingOneRoomId").val();
-
-                    $("#oneChattingList").empty();
-
-                    // modalEvent.success("상담진행", "쌤과 대화상담을 진행합니다.\n(마이크 ON, 볼륨상태를 확인하세요.)", function(){
-                        let roomId = $("#chattingOneRoomId").val();
-
-                        stompClient.subscribe('/topic/rooms/' + roomId, fn_messageTest);
-
-                        let sbUserId = $("#sbUserId").val();
-                        let sessionId = $("#chatSessionId").val();
-
-                        const messageData = JSON.stringify({
-                            "roomId"        : roomId,
-                            "userId"        : sbUserId,
-                            "msgType"       : "ENTER",
-                            "chatType"      : "ONE",
-                            "chatSessionId" : sessionId,
-                            "content"       : "",
-                            "fileUrl"       : "",
-                            "newRoomId"     : ""
+            $.ajax({
+                url: encodeURI('/webtodo/insertTodo.do'),
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                type: 'POST',
+                async: true,
+                success: function(data){
+                    if(data.msgCode=='0'){
+                        modalEvent.success("", data.msgDesc, function(){
+                            fn_selectListTodo();
                         });
 
-                        // stompClient.send("/app/chat/" + roomId + "/sendMessage", {}, messageData);
-                        stompClient.send("/app/chat/enterRoom", {}, messageData);
-
-                        // 일대일 채팅 화면 표시
-                        $('.chat_box').addClass('chat_start');
-
-                        // 대화 내용 조회
-                        fn_selectLIstClassTalkContent();
-
-                        webRTCAdaptor.changeBandwidth(400, sbUserId);
-
-                        // 원격지원 버튼
-                        // $(".ezHelp_btn").show();
-                    // });
-                }
-
-            }else{
-                let muteType = "unmute";
-                fn_controlVideoVolumeManager(muteType);
-                fn_controlMic(muteType);
-            }
-        }
-
-        // 선생님 식별자 추출
-        let rows = jsonMessage["classUserRelationList"];
-
-        if(true == fn_emptyCheck(rows)){
-            if(0<rows.length){
-                for(let i=0; i<rows.length; i++){
-                    let userId = rows[i].userId;
-                    let type = userId.substring(0, 1);
-                    let userName = rows[i].userName;
-                    let roomId = rows[i].roomId;
-
-                    if("M" == type && chatClassDetailId == roomId){
-                        $("#sbManagerId").val(userId);
-                        $(".managerName").text(userName);
-                        break;
+                    }else{
+                        modalEvent.danger("등록 오류", data.msgDesc);
                     }
+                },
+                error : function(xhr, status, error) {
+                    modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                },
+                beforeSend:function(xhr){
+                    xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+                    // 로딩열기
+                    $(".loading-image-layer").show();
+                },
+                complete:function(){
+                    // 로딩닫기
+                    $(".loading-image-layer").hide();
                 }
-            }
-        }
-
-
-    }else if("LEAVE" == jsonMessage["msgType"]){
-        if("ALL" == jsonMessage["chatType"]){
-
-            let type = jsonMessage["type"];
-            if("M" == type){
-                let sbManagerId = jsonMessage["userId"];
-
-                $("#sbManagerId").val("");
-                $(".managerName").text("-");
-
-                webRTCAdaptor.stop(sbManagerId);
-
-                // 일대일 상담이 있을 경우 종료
-                if(oneChatRoomId){
-                    if(oneChatRoomId.includes(sbManagerId)){
-                        let sbManagerId = $("#sbManagerId").val();
-                        let sessionId = $("#chatSessionId").val();
-                        let receiveId = $("#sbUserId").val();
-
-                        let roomId = oneChatRoomId;
-
-                        const messageData = JSON.stringify({
-                            "roomId"        : roomId,
-                            "userId"        : sbManagerId,
-                            "msgType"       : "LEAVE",
-                            "chatType"      : "ONE",
-                            // "chatSessionId" : sessionId,
-                            "content"       : "",
-                            "fileUrl"       : "",
-                            "newRoomId"     : oneChatRoomId,
-                            "sendId"        : sbManagerId,
-                            "receiveId"     : receiveId,
-                        });
-                        stompClient.send("/app/chat/leaveRoom", {}, messageData);
-                    }
-                }
-            }
-
-        }else if("ONE" == jsonMessage["chatType"]){
-            let muteType = "mute";
-            fn_controlVideoVolumeManager(muteType);
-            fn_controlMic(muteType);
-
-            $(".chat_box").removeClass("chat_start");
-
-            // modalEvent.success("", "상담이 종료되었습니다.", function(){
-                $("#insertClassTalkBtn").attr("disabled", false);
-                $("#insertClassTalkBtn").show();
-
-                $("#deleteClassTalkBtn").hide();
-                $("#ingClassTalkBtn").hide();
+            });
             // });
-
-            let sbUserId = $("#sbUserId").val();
-
-            webRTCAdaptor.changeBandwidth(300, sbUserId);
-
-            oneChatRoomId = "";
-
-            // 원격지원 버튼
-            // $(".ezHelp_btn").hide();
         }
 
-    }else if("CONTROL" == jsonMessage["msgType"]){
-        if("ALL" == jsonMessage["chatType"]){
-            let content = jsonMessage["content"];
-            let contentArr = content.split("/");
-            let muteType = contentArr[1];
+        /****************************************************************************
+         * 오늘할일 등록 (일괄)
+         ****************************************************************************/
+        function fn_insertTodoAll() {
 
-            if("MIC" == contentArr[0]){
-                fn_controlMic(muteType);
-            }else if("VIDEO_VOLUME" == contentArr[0]){
-                fn_controlVideoVolumeManager(muteType);
+            // 종료 체크
+            fn_selectClassUserRelationEndYnCheck();
+
+            let todoDate = $("#todoDate").val();
+
+            let todoArr = [];
+
+            if(true != fn_emptyCheck(todoDate)){
+                modalEvent.warning("", "일자 정보가 없습니다.");
+
+                return;
             }
 
-        }else if("ONE" == jsonMessage["chatType"]){
-            let content = jsonMessage["content"];
-            let contentArr = content.split("/");
-            let muteType = contentArr[1];
+            let todoTr = $("[name=todoTr]");
+            if(0<todoTr.length){
+                for(let i=0; i<todoTr.length; i++){
+                    let currentTime = todoTr.eq(i).attr("id").split("_")[1];
 
-            if("MIC" == contentArr[0]){
-                fn_controlMic(muteType);
-            }else if("VIDEO_VOLUME" == contentArr[0]){
-                fn_controlVideoVolumeManager(muteType);
-            }
-        }
+                    let title    = $("#todoTitle_"+currentTime).val();
+                    let content  = $("#todoContent_"+currentTime).val();
 
-    }else if("DISCONNECT" == jsonMessage["msgType"]){
-        if("ALL" == jsonMessage["chatType"]){
+                    let todoObj = {};
 
-        }else if("ONE" == jsonMessage["chatType"]){
-            let chatSessionId = $("#chatSessionId").val();
-            if(chatSessionId == jsonMessage["disconnectSessionId"]) {
-                fn_logout();
-            }
-        }
+                    if(true != fn_emptyCheck(title)
+                        || true != fn_emptyCheck(content)){
+                        modalEvent.warning("", "학습과목 및 학습내용 모두 입력해주세요.");
 
-    }else{
-        // 채팅
-        if("ALL" == jsonMessage["chatType"]){
-            // 전체 채팅
-            let allChattingList = $("#allChattingList");
+                        return;
+                    }else{
+                        todoObj.title = title;
+                        todoObj.content = content;
+                    }
 
-            if(userId == jsonMessage["userId"]) {
-                msgHTML += '<div class="me_box">';
-                msgHTML += '     <p class="speech_bubble">'+jsonMessage["content"]+'</p>';
-                msgHTML += '</div>';
-
-                allChattingList.append(msgHTML);
-            }else{
-                msgHTML += '<div class="you_box">';
-                msgHTML += '     <p class="student_name">'+jsonMessage["userId"]+'</p>';
-                msgHTML += '     <p class="speech_bubble">'+jsonMessage["content"]+'</p>';
-                msgHTML += '</div>';
-
-                allChattingList.append(msgHTML);
-            }
-        }else if("ONE" == jsonMessage["chatType"]){
-            if(oneChatRoomId == jsonMessage["roomId"]){
-                // 일대일 채팅
-                let oneChattingList = $("#oneChattingList");
-
-                if(userId == jsonMessage["userId"]) {
-                    msgHTML += '<div class="me_box">';
-                    msgHTML += '     <p class="speech_bubble">'+jsonMessage["content"]+'</p>';
-                    msgHTML += '</div>';
-
-                    oneChattingList.append(msgHTML);
-                }else{
-                    msgHTML += '<div class="you_box">';
-                    msgHTML += '     <p class="student_name">'+jsonMessage["userName"]+'</p>';
-                    msgHTML += '     <p class="speech_bubble">'+jsonMessage["content"]+'</p>';
-                    msgHTML += '</div>';
-
-                    oneChattingList.append(msgHTML);
+                    todoArr.push(todoObj);
                 }
-
-                // 스크롤 아래로
-                $("#oneChattingList").scrollTop($("#oneChattingList")[0].scrollHeight);
-            }
-        }
-    }
-}
-
-/****************************************************************************
-* 학생 - 수업 교실 릴레이션 등록
-****************************************************************************/
-function fn_insertClassUserRelation() {
-
-    console.log("!!!!! insertClassUserRelation !!!!!");
-
-    // 종료 체크
-    // fn_selectClassUserRelationEndYnCheck();
-
-    if(true != fn_emptyCheck(chatClassId)){
-        modalEvent.warning("", "수업 교실 정보가 없습니다.");
-
-        return;
-    }
-
-    if(true != fn_emptyCheck(chatClassDetailId)){
-        modalEvent.warning("", "수업 교실 상세 정보가 없습니다.");
-
-        return;
-    }
-
-    let formData = new FormData();
-    formData.append("chatClassId", chatClassId);
-    formData.append("chatClassDetailId", chatClassDetailId);
-
-    $.ajax({
-        url: encodeURI('/webclassuserrelation/insertClassUserRelation.do'),
-        data: formData,
-        dataType: 'json',
-        processData: false,
-        contentType: false,
-        type: 'POST',
-        async: true,
-        success: function(data){
-            if(data.msgCode=='0'){
-
-                $("#chatClassUserRelationId").val(data.chatClassUserRelationId);
-                $("#sbUserId").val(data.sbUserId);
-                $("#streamId").val(data.sbUserId);
-                $("#userName").val(data.userName);
-                $("#type").val(data.type);
-                $("#enterDate").val(data.enterDate);
-                $("#orgSeconds").val(data.orgSeconds);
-                $("#grade").val(data.grade);
-                $("#koreanLevelName").val(data.koreanLevelName);
-                $("#mathematicsLevelName").val(data.mathematicsLevelName);
-                $("#englishLevelName").val(data.englishLevelName);
-
-
-                $(".userName").text(data.userName);
-
-                orgSeconds = parseInt(data.orgSeconds);
-                studyTimeInterval = setInterval(fn_studyTimeInterval, 1000)
-                
-                insertClassUserRelationYn = true;
-
-                // 채팅 소켓 연결
-                fn_createSocketClass();
             }else{
-                modalEvent.danger("등록 오류", data.msgDesc);
+                modalEvent.warning("", "할 일 정보가 없습니다.");
+
+                return;
             }
-        },
-        error : function(xhr, status, error) {
-            modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
-        },
-        beforeSend:function(xhr){
-            xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-            // 로딩열기
-            $(".loading-image-layer").show();
-        },
-        complete:function(){
-            // 로딩닫기
-            $(".loading-image-layer").hide();
+
+            //object 선언 후 데이터 등록
+            let itemData = new Object();
+            itemData.itemArr = todoArr;
+
+            //json 변경
+            let todoArrData = JSON.stringify(itemData);
+
+            let formData = new FormData();
+            formData.append("todoDate", todoDate);
+            formData.append("todoArrData", todoArrData);
+
+            $.ajax({
+                url: encodeURI('/webtodo/insertTodoAll.do'),
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                type: 'POST',
+                async: true,
+                success: function(data){
+                    if(data.msgCode=='0'){
+                        modalEvent.success("", data.msgDesc, function(){
+                            fn_selectListTodo();
+                        });
+
+                    }else{
+                        modalEvent.danger("등록 오류", data.msgDesc);
+                    }
+                },
+                error : function(xhr, status, error) {
+                    modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                },
+                beforeSend:function(xhr){
+                    xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+                    // 로딩열기
+                    $(".loading-image-layer").show();
+                },
+                complete:function(){
+                    // 로딩닫기
+                    $(".loading-image-layer").hide();
+                }
+            });
         }
-    });
-}
 
-/****************************************************************************
-* 상담 등록 이동
-****************************************************************************/
-function fn_insertClassTalkIntro(){
+        /****************************************************************************
+         * 오늘할일 수정
+         ****************************************************************************/
+        function fn_updateTodo(chatTodoId) {
 
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
+            // 종료 체크
+            fn_selectClassUserRelationEndYnCheck();
 
-    let sbManagerId = $("#sbManagerId").val();
+            let todoDate = $("#todoDate").val();
+            let title    = $("#todoTitle_"+chatTodoId).val();
+            let content  = $("#todoContent_"+chatTodoId).val();
 
-    if(true != fn_emptyCheck(sbManagerId)){
-        modalEvent.warning("", "현재 상담요청을 할 수 없습니다.");
-    }else{
-        fn_insertClassTalk();
-    }
-}
+            if(true != fn_emptyCheck(todoDate)){
+                modalEvent.warning("", "일자 정보가 없습니다.");
 
-/****************************************************************************
-* 상담 등록
-****************************************************************************/
-function fn_insertClassTalk(){
+                return;
+            }
 
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
+            if(true != fn_emptyCheck(title)){
+                modalEvent.warning("", "학습과목 정보가 없습니다.");
 
-    modalEvent.info("", "선생님과 대화요청을\n진행하시겠습니까?", function(){
+                return;
+            }
 
-        let roomId = chatClassDetailId;
-        let sessionId = $("#chatSessionId").val();
-        let sbUserId = $("#sbUserId").val();
-        let userName = $("#userName").val();
-        let type = $("#type").val();
-        let enterDate = $("#enterDate").val();
+            if(true != fn_emptyCheck(content)){
+                modalEvent.warning("", "학습내용 정보가 없습니다.");
 
-        stompClient.send("/app/chat/enterRoom", {}, JSON.stringify({
-            "roomId"  : roomId,
-            "msgType"  : "ENTER",
-            "chatType"  : "TALK",
-            "chatSessionId"  : sessionId,
-            "userId"  : sbUserId,
-            "userName"  : userName,
-            "type"  : type,
-            "enterDate"  : enterDate
-        }));
+                return;
+            }
 
-        setTimeout(function(){
-            modalEvent.success("", "상담순서가 오면 선생님이\n상담요청을 진행합니다.");
-        }, 200);
+            // modalEvent.info("", "학습스케줄을 수정하시겠습니까?", function(){
 
-        $("#insertClassTalkBtn").attr("disabled", true);
-        $("#insertClassTalkBtn").hide();
+            let formData = new FormData();
+            formData.append("chatTodoId", chatTodoId);
+            formData.append("todoDate", todoDate);
+            formData.append("title", title);
+            formData.append("content", content);
 
-        $("#deleteClassTalkBtn").show();
-    });
-}
+            $.ajax({
+                url: encodeURI('/webtodo/updateTodo.do'),
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                type: 'POST',
+                async: true,
+                success: function(data){
+                    if(data.msgCode=='0'){
+                        modalEvent.success("", data.msgDesc, function(){
+                            fn_selectListTodo();
+                        });
 
-/****************************************************************************
-* 상담 취소 이동
-****************************************************************************/
-function fn_deleteClassTalkIntro(){
+                    }else{
+                        modalEvent.danger("등록 오류", data.msgDesc);
+                    }
+                },
+                error : function(xhr, status, error) {
+                    modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                },
+                beforeSend:function(xhr){
+                    xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+                    // 로딩열기
+                    $(".loading-image-layer").show();
+                },
+                complete:function(){
+                    // 로딩닫기
+                    $(".loading-image-layer").hide();
+                }
+            });
+            // });
+        }
 
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
+        /****************************************************************************
+         * 오늘할일 수정 (완료체크)
+         ****************************************************************************/
+        function fn_updateTodoCheck(chatTodoId) {
 
-    fn_deleteClassTalk();
-}
+            // 종료 체크
+            fn_selectClassUserRelationEndYnCheck();
 
-/****************************************************************************
-* 상담 취소
-****************************************************************************/
-function fn_deleteClassTalk(){
+            let todoDate = $("#todoDate").val();
+            let checkYn  = $("#checkYn_"+chatTodoId).is(":checked") ? "Y" : "N";
+            let text = "";
+            if("Y" == checkYn){
+                text = "학습스케줄을 완료하시겠습니까?";
+            }else if("N" == checkYn){
+                text = "학습스케줄을 미완료하시겠습니까?";
+            }
 
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
+            // modalEvent.info("", text, function(){
 
-    modalEvent.info("", "선생님과 대화요청을\n취소하시겠습니까?", function(){
+            let formData = new FormData();
+            formData.append("chatTodoId", chatTodoId);
+            formData.append("todoDate", todoDate);
+            formData.append("checkYn", checkYn);
 
-        let roomId = chatClassDetailId;
-        let sessionId = $("#chatSessionId").val();
-        let sbUserId = $("#sbUserId").val();
-        let userName = $("#userName").val();
-        let type = $("#type").val();
-        let enterDate = $("#enterDate").val();
+            $.ajax({
+                url: encodeURI('/webtodo/updateTodoCheck.do'),
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                type: 'POST',
+                async: true,
+                success: function(data){
+                    if(data.msgCode=='0'){
+                        // modalEvent.success("", data.msgDesc, function(){
+                        fn_selectListTodo();
+                        // });
 
-        stompClient.send("/app/chat/leaveRoom", {}, JSON.stringify({
-            "roomId"  : roomId,
-            "msgType"  : "LEAVE",
-            "chatType"  : "TALK",
-            "chatSessionId"  : sessionId,
-            "userId"  : sbUserId,
-            "userName"  : userName,
-            "type"  : type
-        }));
+                    }else{
+                        modalEvent.danger("등록 오류", data.msgDesc);
+                    }
+                },
+                error : function(xhr, status, error) {
+                    modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                },
+                beforeSend:function(xhr){
+                    xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+                    // 로딩열기
+                    $(".loading-image-layer").show();
+                },
+                complete:function(){
+                    // 로딩닫기
+                    $(".loading-image-layer").hide();
+                }
+            });
+            // });
+        }
 
-        setTimeout(function(){
-            modalEvent.success("", "상담요청이 취소되었습니다.");
-        }, 200);
+        /****************************************************************************
+         * 오늘할일 삭제
+         ****************************************************************************/
+        function fn_deleteTodo(chatTodoId) {
 
-        $(".chat_box").removeClass("chat_start");
+            // 종료 체크
+            fn_selectClassUserRelationEndYnCheck();
 
-        $("#insertClassTalkBtn").attr("disabled", false);
-        $("#insertClassTalkBtn").show();
+            modalEvent.info("", "학습스케줄을 삭제하시겠습니까?", function(){
 
-        $("#deleteClassTalkBtn").hide();
-    });
-}
+                let formData = new FormData();
+                formData.append("chatTodoId", chatTodoId);
 
-/****************************************************************************
-* 메시지 리스트 조회 (상담 메시지)
-****************************************************************************/
-function fn_selectLIstClassTalkContent(){
+                $.ajax({
+                    url: encodeURI('/webtodo/deleteTodo.do'),
+                    data: formData,
+                    dataType: 'json',
+                    processData: false,
+                    contentType: false,
+                    type: 'POST',
+                    async: true,
+                    success: function(data){
+                        if(data.msgCode=='0'){
+                            modalEvent.success("", data.msgDesc, function(){
+                                fn_selectListTodo();
+                            });
 
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
-
-    let sbUserId = $("#sbUserId").val();
-
-    let formData = new FormData();
-    formData.append("sbUserId", sbUserId);
-    formData.append("start", 0);
-    formData.append("limit", 10);
-    formData.append("type", "ONE");
-    formData.append("userType", "U");
-
-	$.ajax({
-		url: encodeURI('/webclasstalkcontent/selectListClassTalkContent.do'),
-		data: formData,
-		dataType: 'json',
-		processData: false,
-		contentType: false,
-		type: 'POST',
-		async: true,
-		success: function(data){
-			if(data.msgCode=='0'){
-				let listHTML = '';
-				if(data.rows.length>0){
-
-					for(let i=0; i<data.rows.length; i++){
-                        if(sbUserId == data.rows[i].sendId) {
-                            listHTML += '<div class="me_box">';
-                            listHTML += '     <p class="speech_bubble">'+data.rows[i].content+'</p>';
-                            listHTML += '</div>';
                         }else{
-                            listHTML += '<div class="you_box">';
-                            listHTML += '     <p class="student_name">'+data.rows[i].managerName+'</p>';
-                            listHTML += '     <p class="speech_bubble">'+data.rows[i].content+'</p>';
-                            listHTML += '</div>';
+                            modalEvent.danger("등록 오류", data.msgDesc);
                         }
-					}
+                    },
+                    error : function(xhr, status, error) {
+                        modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                    },
+                    beforeSend:function(xhr){
+                        xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+                        // 로딩열기
+                        $(".loading-image-layer").show();
+                    },
+                    complete:function(){
+                        // 로딩닫기
+                        $(".loading-image-layer").hide();
+                    }
+                });
+            });
+        }
 
-					$("#oneChattingList").empty().html(listHTML).trigger("create");
+        /****************************************************************************
+         * 오늘할일 삭제 (HTML_
+         ****************************************************************************/
+        function fn_deleteTodoHTML(chatTodoId) {
 
-				}else{
-					$("#oneChattingList").empty();
-				}
+            $("#todoTr_"+chatTodoId).remove();
+        }
 
-                // 스크롤 아래로
-                $("#oneChattingList").scrollTop($("#oneChattingList")[0].scrollHeight);
-
-			}else if(data.msgCode=='-2'){
-				modalEvent.danger("로그인 오류", data.msgDesc, function(){
-					fn_leftFormAction(data.returnUrl);
-				});
-			}else{
-				modalEvent.danger("조회 오류", data.msgDesc);
-			}
-
-		},
-		error : function(xhr, status, error) {
-			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-		},
-		beforeSend:function(xhr){
-			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-			// 로딩열기
-			$(".loading-image-layer").show();
-		},
-		complete:function(){
-
-			setTimeout(function(){
-				// 로딩닫기
-				$(".loading-image-layer").hide();
-			}, 800);
-		}
-	});
-}
-
-/****************************************************************************
-* 수업 교실 메시지 전송 (상담 메시지)
-****************************************************************************/
-function fn_insertClassTalkContentOne() {
-
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
-
-    let roomId         = oneChatRoomId;
-    let userId         = $("#sbUserId").val();
-    let userName       = $("#userName").val();
-    let chatSessionId  = $("#chatSessionId").val();
-    let content        = $("#chattingOneContent").val();
-    let receiveId      = $("#sbManagerId").val();
-
-    if(true != fn_emptyCheck(roomId)){
-        modalEvent.warning("", "방 식별자가 없습니다.");
-        return;
-    }
-
-    if(true != fn_emptyCheck(userId)){
-        modalEvent.warning("", "사용자 식별자가 없습니다.");
-        return;
-    }
-
-    if(true != fn_emptyCheck(userName)){
-        modalEvent.warning("", "사용자 이름이 없습니다.");
-        return;
-    }
-
-    if(true != fn_emptyCheck(chatSessionId)){
-        modalEvent.warning("", "사용자 세션 식별자가 없습니다.");
-        return;
-    }
-
-    if(true != fn_emptyCheck(receiveId)){
-        modalEvent.warning("", "받는 사람이 없습니다.");
-        return;
-    }
-
-    if(true != fn_emptyCheck(content)){
-
-    }else{
-        const messageData = JSON.stringify({
-            "roomId"        : roomId,
-            "userId"        : userId,
-            "userName"      : userName,
-            "msgType"       : "MESSAGE",
-            "chatType"      : "ONE",
-            "chatSessionId" : chatSessionId,
-            "content"       : content,
-            "fileUrl"       : "",
-            "type"          : "U",
-            "sendId"        : userId,
-            "receiveId"     : receiveId,
+        $(document).ready(function(){
+            $('input[type="checkbox"]').on('change', function(){
+                if($(this).is(':checked')){
+                    $(this).closest('tr').addClass('check_situation');
+                }else{
+                    $(this).closest('tr').removeClass('check_situation');
+                }
+            });
         });
 
-        stompClient.send("/app/chat/" + roomId + "/sendMessage", {}, messageData);
+        /****************************************************************************
+         * 종료 확인 이벤트
+         ****************************************************************************/
+        function fn_selectClassUserRelationEndYnCheck(){
+            $.ajax({
+                url: "/webclassuserrelation/selectClassUserRelationEndYnCheck.do",
+                type: "post",
+                dataType: 'json',
+                success:function(data){
+                    if("Y" == data.endYn){
+                        fn_logout();
+                    }
+                },
+                error : function(xhr, status, error) {
+                    modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+                },
+                beforeSend:function(xhr){
+                    xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+                },
+                complete:function(){
 
-        $("#chattingOneContent").val("");
-    }
-}
-
-/****************************************************************************
-* 채팅 엔터 이벤트 (상담 메시지)
-****************************************************************************/
-function fn_chattingOneEnter(e){
-
-    // 종료 체크
-    fn_selectClassUserRelationEndYnCheck();
-
-	if(e.which){
-		// 파이어폭스
-		if(e.which==13) {
-			//로그인 액션 스크립트
-			fn_insertClassTalkContentOne();
-		}
-	}else{
-		// 윈도우, 사파리, 크롬
-		if(event.keyCode==13) {
-			//로그인 액션 스크립트
-			fn_insertClassTalkContentOne();
-		}
-	}
-}
-
-
-/****************************************************************************
-* 비디오 볼륨 제어 (선생님)
-****************************************************************************/
-function fn_controlVideoVolumeManager(param){
-
-    let muteType = param;
-    let video = document.getElementById("remoteVideo");
-
-    if("mute" == muteType){
-        video.muted = true;
-        video.volume = 0.00;
-    }else if("unmute" == muteType){
-        video.muted = false;
-        video.volume = 1.00;
-    }
-}
-
-/****************************************************************************
-* 비디오 볼륨 제어
-****************************************************************************/
-function fn_controlVideoVolume(param){
-
-    let muteType = param;
-    let video = document.getElementById("localVideo");
-    let video2 = document.getElementById("localVideo2");
-
-    if("mute" == muteType){
-        video.muted = true;
-        video.volume = 0.00;
-
-        video2.muted = true;
-        video2.volume = 0.00;
-    }else if("unmute" == muteType){
-        video.muted = false;
-        video.volume = 1.00;
-
-        video2.muted = false;
-        video2.volume = 1.00;
-    }
-}
-
-/****************************************************************************
-* 마이크 제어
-****************************************************************************/
-function fn_controlMic(param){
-
-    let muteType = param;
-
-    if("mute" == muteType){
-        webRTCAdaptor.muteLocalMic();
-        // webRTCAdaptor2.muteLocalMic();
-    }else if("unmute" == muteType){
-        webRTCAdaptor.unmuteLocalMic();
-        // webRTCAdaptor2.unmuteLocalMic();
-    }
-}
-
-function fn_changeView(type){
-
-    let streamId = $("#streamId").val();
-
-    if("screen" == type){
-        webRTCAdaptor.switchDesktopCaptureWithCamera(streamId);
-
-        if("dummy" == videoType){
-            fn_refreshAdaptor();
-        }
-
-        screenShareYn = "Y";
-        $("#screenShareBtn").attr("disabled", true);
-
-    }else if("camera" == type){
-        webRTCAdaptor.switchVideoCameraCapture(streamId);
-    }
-}
-
-function fn_refreshAdaptor(){
-
-    let streamId = $("#streamId").val();
-
-    webRTCAdaptor.stop(streamId);
-
-    setTimeout(function(){
-        webRTCAdaptor.play(streamId, "", chatClassDetailId);
-    }, 1000);
-}
-
-function fn_fullscreenTest(){
-    // 전체화면 들어가기
-    document.querySelector("#iframe").requestFullscreen();
-
-    // 전체화면 나가기 (참고용)
-    // document.querySelector("#iframe").exitFullscreen();
-}
-
-
-$(document).ready(function(){
-    $('input[type="checkbox"]').on('change', function(){
-        if($(this).is(':checked')){
-            $(this).closest('tr').addClass('check_situation');
-        }else{
-            $(this).closest('tr').removeClass('check_situation');
-        }
-    });
-});
-
-
-
-$(window).focus(function() {
-    if(true == insertClassUserRelationYn){
-        //시스템 시간으로 세션 시간 재할당
-        $.ajax({
-            url: "/webclassuserrelation/selectClassUserRelationEndYnCheck.do",
-            type: "post",
-            dataType: 'json',
-            success:function(data){
-                if("Y" == data.endYn){
-                    fn_logout();
                 }
-            },
-            error : function(xhr, status, error) {
-                modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-            },
-            beforeSend:function(xhr){
-                xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-            },
-            complete:function(){
-    
-            }
+            });
+        }
+    </script>
+
+    <!------------------ webRTC ------------------>
+    <script type="module" src="/js/web/webrtc/adapter-latest.js"></script>
+    <script type="module">
+        import { initWebRTCUser } from '/js/web/webrtc/webrtc-user.js';
+
+        initWebRTCUser({
+            chatClassId: '[[${param.chatClassId}]]',
+            chatClassDetailId: '[[${param.chatClassDetailId}]]',
+            screenYn: '[[${screenYn}]]',
+            sbUserId: '[[${sbUserId}]]'
         });
-    }
-});
-
-/****************************************************************************
- * 종료 확인 이벤트
- ****************************************************************************/
-function fn_selectClassUserRelationEndYnCheck(){
-	$.ajax({
-		url: "/webclassuserrelation/selectClassUserRelationEndYnCheck.do",
-		type: "post",
-		dataType: 'json',
-		success:function(data){
-			if("Y" == data.endYn){
-				fn_logout();
-			}
-		},
-		error : function(xhr, status, error) {
-			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-		},
-		beforeSend:function(xhr){
-			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-		},
-		complete:function(){
-
-		}
-	});
-}
-
-</script>
-
-<!------------------ webRTC ------------------>
-<script type="module" src="/js/web/webrtc/adapter-latest.js"></script>
-<!--<script src="/js/web/webrtc/external/notify.min.js" crossorigin="anonymous"></script>-->
-<script type="module">
-import { WebRTCAdaptor } from "/js/web/webrtc/webrtc_adaptor.js"
-import { getUrlParameter } from "/js/web/webrtc/fetch.stream.js"
-import { SoundMeter } from "/js/web/webrtc/soundmeter.js"
-import { generateRandomString, getWebSocketURL, errorHandler, updateBroadcastStatusInfo } from "/js/web/webrtc/utility.js"
-
-function fn_convertValue(result){
-    var y = result*1;
-
-    return y;
-}
-
-let websocketURL = "wss://ams-edge-semhago-01.bbidc-cdn.com/semhago/websocket";
-let mediaConstraints = {
-    video : true,
-    audio : true
-};
-let pc_config = {
-    'iceServers' : [{
-        'urls' : 'turn:ams-edge-semhago-01.bbidc-cdn.com:3478',
-        'username' : 'antmedia',
-        'credential' : 'antmedia1234',
-    }]
-};
-let sdpConstraints = {
-		OfferToReceiveAudio : false,
-		OfferToReceiveVideo : false
-	};
-let playOnly = false;
-var roomOfStream = new Array();
-// var streamsList = new Array();
-// var dominantSpeakerFinderId = null;
-var publishStreamId;
-var publishStreamId2;
-var roomTimerId = -1;
-var roomTimerId2 = -1;
-
-
-    navigator.mediaDevices.enumerateDevices()
-        .then(function(devices){
-            let hasVideoInput = devices.some(device => device.kind === 'videoinput');
-            let hasAudioInput = devices.some(device => device.kind === 'audioinput');
-            console.log("hasVideoInput : "+hasVideoInput);
-            console.log("hasAudioInput : "+hasAudioInput);
-
-            if(hasVideoInput){
-                // 카메라 있을 때
-                cameraYn = "Y";
-
-                mediaConstraints.video = true;
-            }else{
-                // 카메라 없을 때
-                cameraYn = "Y";
-
-                mediaConstraints.video = "dummy";
-                mediaConstraints.audio = false;
-                videoType = "dummy";
-            }
-
-            if(hasAudioInput && true == mediaConstraints.video){
-                // 마이크 있을 때
-                mediaConstraints.audio = true;
-            }else{
-                // 마이크 없을 때
-                mediaConstraints.audio = false;
-            }
-        })
-        .catch(function(err) {
-            // console.log("장치 목록을 가져오는 중 오류가 발생했습니다: " + err);
-        });
-
-
-
-let webRTCAdaptor = new WebRTCAdaptor({
-    websocket_url: websocketURL,
-    mediaConstraints: mediaConstraints,
-    peerconnection_config: pc_config,
-    sdp_constraints : sdpConstraints,
-    localVideoId: "localVideo",
-    isPlayMode: playOnly,
-    onlyDataChannel: false,
-    debug: true,
-    bandwidth: 300,
-    callback : function(info, obj) {
-        // console.log(info);
-        // console.log(obj);
-        // console.log(this);
-        if (info == "initialized"){
-            // 초기화
-            //called by JavaScript SDK when WebSocket is connected.
-
-            console.log("!!!!! init !!!!!");
-            // console.log(cameraYn);
-            // if("Y" == cameraYn){
-            //     joinRoom();
-            // }
-
-            // webRTCAdaptor.stop(tempSbUserId);
-
-            webRTCAdaptor.joinRoom(chatClassDetailId, tempSbUserId, "legacy");
-            // setTimeout(function(){
-            //     webRTCAdaptor.joinRoom(chatClassDetailId, tempSbUserId+"_screen", "legacy");
-            // },10000);
-
-
-        }else if (info == "joinedTheRoom"){
-            // 방에 들어왔을 때
-            //called when this client is joined the room
-            //obj contains streamId field which this client can use to publish to the room.
-            //obj contains also the active streams in the room so that you can play them directly.
-            //In order to get the streams in the room periodically call getRoominfo
-
-            console.log("!!!!! join !!!!!");
-            console.log(new Date());
-            console.log("join Id : "+obj.streamId);
-
-            webRTCAdaptor.stop(obj.streamId);
-
-            setTimeout(function(){
-                // webRTC 동기화
-                // 쌤하고 방 리스트 조회 API 10초마다 호출
-                if(false == selectListRoomAPIIntervalYn){
-                    selectListRoomAPIInterval = setInterval(fn_selectListRoomBroadcastsUserAPI, 10000);
-                }
-
-                publish(obj.streamId);
-            }, 2000)
-
-            // if(obj.streamId.includes("_screen")){
-            //
-            // }else{
-                // 기본 음소거
-                fn_controlMic("mute");
-                fn_controlVideoVolume("mute");
-                fn_controlVideoVolumeManager("mute");
-
-                roomTimerId = setInterval(() => {
-                    webRTCAdaptor.getRoomInfo(chatClassDetailId, obj.streamId);
-                }, 10000);
-
-                // 학생 비디오 무조건 플레이 (가끔 새로고침시 비디오가 일시정지일 때 있음)
-                let video = document.getElementById("localVideo");
-                video.play();
-            // }
-
-            console.log(this.mediaConstraints);
-
-
-
-
-        }else if (info == "newStreamAvailable"){
-            //called when client is ready to play WebRTC stream.
-
-            // console.log("!!!!! newStreamAvailable !!!!!");
-
-            let type = obj.streamId.substring(0, 1);
-            if(type == "M"){
-                playVideo(obj);
-            }
-
-        }else if (info == "publish_started"){
-            // 송출 시작됐을 때
-            //called when stream publishing is started for this client
-
-            console.log("!!!!! publish_started !!!!!");
-            console.log(obj.streamId);
-            webRTCAdaptor.enableStats(obj.streamId, 10000);
-
-        }else if (info == "play_started"){
-
-            // console.log("!!!!! play_started !!!!!");
-
-            let sbManagerId = $("#sbManagerId").val();
-            if(sbManagerId == obj.streamId){
-                // update_stats 호출
-                webRTCAdaptor.enableStats(obj.streamId, 10000);
-            }
-
-        }else if (info == "play_finished"){
-            //called when a stream has finished playing
-
-            // console.log("!!!!! play_finished !!!!!");
-
-            // 재생종료
-            // webRTCAdaptor.stop(obj.streamId);
-
-        }else if (info == "roomInformation"){
-            //Called by response of getRoomInfo when a room information is received from the server.
-            //It contains the array of the streams in the room.
-
-            // console.log("!!!!! roomInformation !!!!!");
-
-            for(let str of obj.streams){
-                if(!this.playStreamId.includes(str)){
-                    let type = str.substring(0, 1);
-                    if(type == "M"){
-                        webRTCAdaptor.play(str, "", chatClassDetailId);
-                    }
-                }
-            }
-
-        }else if(info == "updated_stats"){
-
-            // console.log("!!!!! updated_stats !!!!!");
-
-            // console.log("userId1 : "+obj.streamId);
-            // console.log("currentOutgoingBitrate1  : "+obj.currentOutgoingBitrate);
-            // console.log("averageOutgoingBitrate1  : "+obj.averageOutgoingBitrate);
-
-        }else if (info == "publish_finished"){
-            // 송출 종료됐을 때
-            //called when stream publishing has finished for this client
-
-            // console.log("!!!!! publish_finished !!!!!");
-
-        }else if (info == "leavedFromRoom"){
-            // 방에서 나갔을 때
-            //called when this client is leaved from the room
-
-            // console.log("!!!!! leavedFromRoom !!!!!");
-        }else if(info == "screen_share_stopped"){
-            // console.log("!!!!! screen_share_stopped !!!!!");
-
-            screenShareYn = "N";
-            $("#screenShareBtn").attr("disabled", false);
-
-        }else if (info == "closed"){
-            //called when websocket connection is closed
-
-            // console.log("!!!!! closed !!!!!");
-
-        }else if (info == "streamInformation"){
-            //called when a stream information is received from the server.
-            //This is the response of getStreamInfo method
-
-            // console.log("!!!!! streamInformation !!!!!");
-
-        }else if (info == "data_channel_opened"){
-            //called when data channel is opened
-
-            // console.log("!!!!! data_channel_opened !!!!!");
-
-        }else if (info == "data_channel_closed"){
-            // called when data channel is closed
-
-            // console.log("!!!!! data_channel_closed !!!!!");
-
-        }else if(info == "data_received"){
-            //called when data is received through data channel
-
-            // console.log("!!!!! data_received !!!!!");
-
-        }else if(info == "ice_connection_state_changed"){
-
-            // console.log("!!!!! ice_connection_state_changed !!!!!");
-
-        }else if(info == "reconnection_attempt_for_player"){
-            // console.log(obj);
-        }else if(info == "pong"){
-            // console.log("!!!!! pong !!!!!");
-            /*let streamId = $("#streamId").val();
-            let connectionStreamIdArr = [];
-            for(let peerStats of Object.entries(this.remotePeerConnection)) {
-                // 연결된 streamId를 connectionStreamIdArr 배열에 담음
-                connectionStreamIdArr.push(peerStats[0]);
-            }
-
-            // console.log(connectionStreamIdArr);
-
-            if(!connectionStreamIdArr.includes(streamId)){
-                // connectionStreamIdArr 안에 사용자가 없다면 joinRoom
-                // webRTCAdaptor.joinRoom(chatClassDetailId, tempSbUserId, "legacy");
-            }*/
-
-            // console.log("1");
-            // console.log(obj);
-            // console.log(this.remotePeerConnection);
-            // console.log(this.remotePeerConnectionStats);
-
-            let sbUserId = $("#sbUserId").val();
-            let sbManagerId = $("#sbManagerId").val();
-
-            let tempArr = [];
-
-            for(let streamId of Object.keys(this.remotePeerConnectionStats)){
-                tempArr.push(streamId);
-                // console.log(str);
-            }
-
-            // console.log(this.remotePeerConnection);
-
-            // connection에는 있고, stats에는 없을 때
-            // stop하고 play
-            for(let streamId of Object.keys(this.remotePeerConnection)){
-                if(streamId == sbManagerId){
-                    if(!tempArr.includes(streamId)){
-                        // console.log(this.remotePeerConnectionStats);
-                        // console.log(streamId);
-                        webRTCAdaptor.stop(streamId);
-
-                        setTimeout(function(){
-                            console.log("1111 streamId : "+streamId+" //  play start");
-                            webRTCAdaptor.play(streamId, "", chatClassDetailId);
-                            // console.log("streamId : "+streamId+" //  play end");
-                        },3000);
-                    }
-                }
-                // console.log(str);
-            }
-
-            /*for(let peerStats of Object.entries(this.remotePeerConnectionStats)) {
-                let streamId = peerStats[1].streamId;
-
-                if(streamId == sbManagerId){
-                    if(!isNaN(peerStats[1].currentIncomingBitrate)){
-                        console.log(peerStats[1].currentIncomingBitrate);
-                        $("#managerBitrate").text(peerStats[1].currentIncomingBitrate);
-                    }
-                }
-
-
-                /!*if(streamId == sbUserId){
-                    if(!isNaN(peerStats[1].startTime)){
-                        // console.log(peerStats[1]);
-                        // console.log(peerStats[1].streamId);
-                        // console.log("startTime    : "+peerStats[1].startTime*1);
-                        // console.log("currentTime  : "+peerStats[1].currentTimestamp*1);
-                        // console.log("result       : "+((peerStats[1].currentTimestamp*1) - (peerStats[1].startTime*1))*1);
-                        console.log(peerStats[1].currentOutgoingBitrate);
-
-                        let result = parseInt((peerStats[1].currentTimestamp*1) - (peerStats[1].startTime*1));
-                        // console.log(typeof result);
-
-
-                        if(10000 < fn_convertValue(result)){
-                            if(!isNaN(peerStats[1].currentOutgoingBitrate)){
-                                // console.log(peerStats[1].streamId+"  /  "+peerStats[1].currentIncomingBitrate);
-                                let value = peerStats[1].currentOutgoingBitrate;
-                                if("0" == value || "-1" == value || "1" == value){
-                                    // console.log(peerStats[1].streamId+"  ///  "+peerStats[1].currentIncomingBitrate);
-
-                                    webRTCAdaptor.stop(streamId);
-
-                                    setTimeout(function(){
-                                        console.log("2222 streamId : "+peerStats[1].streamId+" //  play start");
-                                        webRTCAdaptor.play(streamId, "", chatClassDetailId);
-                                        // console.log("streamId : "+peerStats[1].streamId+" //  play end");
-                                    },3000);
-                                }
-                            }
-                        }
-                    }
-                }*!/
-            }*/
-        }
-    },
-    callbackError : function(error, message) {
-        //some of the possible errors, NotFoundError, SecurityError,PermissionDeniedError
-        console.log(error);
-        console.log(message);
-        if(error.indexOf("ScreenSharePermissionDenied") != -1){
-			// "You are not allowed to access screen share";
-            // 카메라로 전환
-            let streamId = $("#streamId").val();
-            setTimeout(function(){
-                webRTCAdaptor.switchVideoCameraCapture(streamId);
-
-                screenShareYn = "N";
-                $("#screenShareBtn").attr("disabled", false);
-            }, 1000);
-		}else if(error.indexOf("WebSocketNotConnected") != -1){
-            let streamId = $("#streamId").val();
-            webRTCAdaptor.stop(streamId);
-		}else if(error.indexOf("streamIdInUse") != -1){
-
-            if(!deleteBroadcastsUserAPIFlag){
-                fn_deleteBroadcastsUserAPI();
-            }
-
-            // let streamId = $("#streamId").val();
-            // // webRTCAdaptor.leave(streamId);
-            // webRTCAdaptor.stop(streamId);
-            // //
-            // setTimeout(function(){
-            //     // webRTCAdaptor.play(streamId, "", chatClassDetailId);
-            //     publish(streamId);
-            // }, 1000);
-
-            // fn_refreshAdaptor();
-        }else if(error.indexOf("no_stream_exist") != -1){
-            let streamId = message.streamId;
-            webRTCAdaptor.stop(streamId);
-		}
-    }
-});
-
-window.webRTCAdaptor = webRTCAdaptor;
-
-function joinRoom() {
-    // alert("joinRoom");
-
-    let userId = $("#sbUserId").val();
-    let regex = /^U\d{13}/; // 대문자 U, 숫자 13자를 포함하는 정규식
-    console.log(userId);
-
-    if(regex.test(userId)){
-        // alert("joinRoom regex Y");
-        webRTCAdaptor.joinRoom(chatClassDetailId, userId, "legacy");
-    }
-}
-
-function publish(streamName, token) {
-    // publishStreamId = streamName;
-    webRTCAdaptor.publish(streamName, token);
-    console.log(streamName);
-
-    // if(streamName.includes("_screen")){
-        if("Y" == screenYn){
-            webRTCAdaptor.switchDesktopCaptureWithCamera(streamName);
-
-            screenShareYn = "Y";
-            $("#screenShareBtn").attr("disabled", true);
-        }else{
-            screenShareYn = "N";
-            $("#screenShareBtn").attr("disabled", false);
-        }
-    // }
-}
-
-function playVideo(obj) {
-    if(obj){
-        let video = document.getElementById("remoteVideo");
-        if(video){
-            video.srcObject = obj.stream;
-
-            // webRTCAdaptor.play(obj.streamId, "", chatClassDetailId);
-
-            // webRTCAdaptor.enableAudioLevel(obj.stream, obj.streamId)
-        }
-    }
-}
-
-
-/*********************************************************************************/
-
-
-/*let webRTCAdaptor2 = new WebRTCAdaptor({
-    websocket_url: websocketURL,
-    mediaConstraints: mediaConstraints,
-    // peerconnection_config: pc_config,
-    localVideoId: "localVideo2",
-    isPlayMode: playOnly,
-    onlyDataChannel: false,
-    debug: true,
-    bandwidth: 250,
-    callback : function(info, obj) {
-        // console.log(info);
-        // console.log(obj);
-        // console.log(this);
-        if (info == "initialized"){
-            // 초기화
-            //called by JavaScript SDK when WebSocket is connected.
-
-            // console.log("!!!!! init !!!!!");
-            if("Y" == cameraYn && "Y" == screenYn){
-                setTimeout(function(){
-                    joinRoom2();
-                }, 1000);
-            }
-
-        }else if (info == "joinedTheRoom"){
-            // 방에 들어왔을 때
-            //called when this client is joined the room
-            //obj contains streamId field which this client can use to publish to the room.
-            //obj contains also the active streams in the room so that you can play them directly.
-            //In order to get the streams in the room periodically call getRoominfo
-
-            // console.log("!!!!! join !!!!!");
-
-            // 기본 음소거
-            fn_controlMic("mute");
-            fn_controlVideoVolume("mute");
-
-            let streamId = obj.streamId;
-
-            publishStreamId2 = streamId;
-
-            publish2(streamId);
-
-            /!*roomTimerId2 = setInterval(() => {
-                webRTCAdaptor2.getRoomInfo(chatClassDetailId, publishStreamId2);
-            }, 10000);*!/
-
-            // 학생 비디오 무조건 플레이 (가끔 새로고침시 비디오가 일시정지일 때 있음)
-            let video = document.getElementById("localVideo2");
-            video.play();
-
-            // 화면공유
-            if("Y" == screenYn){
-                webRTCAdaptor2.switchDesktopCapture(streamId);
-            }
-
-        }else if (info == "newStreamAvailable"){
-            //called when client is ready to play WebRTC stream.
-
-            // console.log("!!!!! newStreamAvailable !!!!!");
-
-        }else if (info == "publish_started"){
-            // 송출 시작됐을 때
-            //called when stream publishing is started for this client
-
-            // console.log("!!!!! publish_started !!!!!");
-            // console.log(obj.streamId);
-            webRTCAdaptor2.enableStats(obj.streamId, 10000);
-
-        }else if (info == "play_finished"){
-            //called when a stream has finished playing
-
-            // console.log("!!!!! play_finished !!!!!");
-
-            // 재생종료
-            // webRTCAdaptor2.stop(obj.streamId);
-
-        }else if (info == "roomInformation"){
-            //Called by response of getRoomInfo when a room information is received from the server.
-            //It contains the array of the streams in the room.
-
-            // console.log("!!!!! roomInformation !!!!!");
-
-        }else if(info == "updated_stats"){
-
-            // console.log("!!!!! updated_stats !!!!!");
-
-            // console.log("userId2 : "+obj.streamId);
-            // console.log("currentOutgoingBitrate2  : "+obj.currentOutgoingBitrate);
-            // console.log("averageOutgoingBitrate2  : "+obj.averageOutgoingBitrate);
-
-
-        }else if (info == "publish_finished"){
-            // 송출 종료됐을 때
-            //called when stream publishing has finished for this client
-
-            // console.log("!!!!! publish_finished !!!!!");
-
-        }else if (info == "leavedFromRoom"){
-            // 방에서 나갔을 때
-            //called when this client is leaved from the room
-
-            // console.log("!!!!! leavedFromRoom !!!!!");
-
-        }else if (info == "closed"){
-            //called when websocket connection is closed
-
-            // console.log("!!!!! closed !!!!!");
-
-        }else if (info == "streamInformation"){
-            //called when a stream information is received from the server.
-            //This is the response of getStreamInfo method
-
-            // console.log("!!!!! streamInformation !!!!!");
-
-        }else if (info == "data_channel_opened"){
-            //called when data channel is opened
-
-            // console.log("!!!!! data_channel_opened !!!!!");
-
-        }else if (info == "data_channel_closed"){
-            // called when data channel is closed
-
-            // console.log("!!!!! data_channel_closed !!!!!");
-
-        }else if(info == "data_received"){
-            //called when data is received through data channel
-
-            // console.log("!!!!! data_received !!!!!");
-
-        }else if(info == "ice_connection_state_changed"){
-
-            // console.log("!!!!! ice_connection_state_changed !!!!!");
-
-        }else if(info == "reconnection_attempt_for_player"){
-            // console.log(obj);
-        }
-        else if(info == "pong"){
-            console.log("2");
-            console.log(this.remotePeerConnection);
-            console.log(this.remotePeerConnectionStats);
-
-        }
-    },
-	callbackError : function(error, message) {
-		if(error.indexOf("NotFoundError") != -1) {
-			// "Camera or Mic are not found or not allowed in your device";
-		}else if(error.indexOf("NotReadableError") != -1 || error.indexOf("TrackStartError") != -1){
-			// "Camera or Mic is being used by some other process that does not let read the devices";
-		}else if(error.indexOf("OverconstrainedError") != -1 || error.indexOf("ConstraintNotSatisfiedError") != -1){
-			// "There is no device found that fits your video and audio constraints. You may change video and audio constraints"
-		}else if(error.indexOf("NotAllowedError") != -1 || error.indexOf("PermissionDeniedError") != -1){
-			// "You are not allowed to access camera and mic.";
-		}else if(error.indexOf("TypeError") != -1){
-			// "Video/Audio is required";
-		}else if(error.indexOf("ScreenSharePermissionDenied") != -1){
-			// "You are not allowed to access screen share";
-            // 카메라로 전환
-            let streamId = $("#sbUserId").val()+"_screen";
-            webRTCAdaptor2.switchVideoCameraCapture(streamId);
-		}else if(error.indexOf("WebSocketNotConnected") != -1){
-			// "WebSocket Connection is disconnected.";
-		}
-	}
-});
-
-window.webRTCAdaptor2 = webRTCAdaptor2;
-
-function joinRoom2() {
-    // alert("joinRoom2");
-
-    let userId = $("#sbUserId").val()+"_screen";
-    let regex = /^U\d{13}/; // 대문자 U, 숫자 13자를 포함하는 정규식
-
-    if(regex.test(userId)){
-        // alert("joinRoom2 regex Y");
-        webRTCAdaptor2.joinRoom(chatClassDetailId, userId, "legacy");
-    }
-}
-
-function publish2(streamName, token) {
-    publishStreamId2 = streamName;
-    webRTCAdaptor2.publish(streamName, token);
-}*/
-
-
-</script>
-
+    </script>
 </th:block>
 </html>

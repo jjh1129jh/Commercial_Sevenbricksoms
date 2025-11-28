@@ -545,7 +545,7 @@ export function initWebRTCUser(params) {
                                     $('.chat_box').addClass('chat_start');
 
                                     // 대화 내용 조회
-                                    webrtc.f.selectLIstClassTalkContent();
+                                    webrtc.c.selectLIstClassTalkContent();
 
                                     webrtc.v.adaptor.changeBandwidth(400, sbUserId);
                                 }
@@ -881,10 +881,10 @@ export function initWebRTCUser(params) {
                                     for (let i = 0; i < data.rows.length; i++) {
                                         if (sbUserId == data.rows[i].sendId) {
                                             listHTML += `
-                                            <div class='me_box'>
-                                                <p class='speech_bubble'>${data.rows[i].content}</p>
-                                            </div>
-                                        `;
+                                                <div class='me_box'>
+                                                    <p class='speech_bubble'>${data.rows[i].content}</p>
+                                                </div>
+                                            `;
 
                                         } else {
                                             listHTML += `

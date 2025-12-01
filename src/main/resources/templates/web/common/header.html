@@ -236,6 +236,21 @@ function fn_insertPaymentHistIntro(){
 	fn_leftFormAction("/webpaymenthist/insertPaymentHistIntro.do"+pagingParam);
 }
 
+/****************************************************************************
+ * 교육방 이동 (페이지 이동)
+ ****************************************************************************/
+function fn_moveRoom(){
+
+    modalEvent.info("", "진행중인 학습을 종료하고 교육방으로 이동하시겠습니까?", function(){
+        let pagingParam = "?token="+sessionStorage.getItem("token");
+        pagingParam    += "&chatClassId=C0005";
+        pagingParam    += "&chatClassDetailId=CD0009";
+        pagingParam    += "&classTitle=교육방";
+
+        fn_leftFormAction("/webuserclass/selectUserClassIntro.do"+pagingParam);
+    });
+}
+
 </script>
 </th:block>
 

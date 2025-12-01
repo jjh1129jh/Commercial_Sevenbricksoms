@@ -697,21 +697,21 @@ export function initWebRTCUser(params) {
                             if (userId == jsonMessage['userId']) {
 
                                 msgHTML += `
-                                <div class='me_box'>
-                                    <p class='speech_bubble'>${jsonMessage['content']}</p>
-                                </div>
-                            `;
+                                    <div class='me_box'>
+                                        <p class='speech_bubble'>${jsonMessage['content']}</p>
+                                    </div>
+                                `;
 
                                 allChattingList.append(msgHTML);
 
                             } else {
 
                                 msgHTML += `
-                                <div class='you_box'>
-                                    <p class='student_name'>${jsonMessage['userId']}</p>
-                                    <p class='speech_bubble'>${jsonMessage['content']}</p>
-                                </div>
-                            `;
+                                    <div class='you_box'>
+                                        <p class='student_name'>${jsonMessage['userId']}</p>
+                                        <p class='speech_bubble'>${jsonMessage['content']}</p>
+                                    </div>
+                                `;
 
                                 allChattingList.append(msgHTML);
 
@@ -725,21 +725,21 @@ export function initWebRTCUser(params) {
                                 if (userId == jsonMessage['userId']) {
 
                                     msgHTML += `
-                                    <div class='me_box'>
-                                        <p class='speech_bubble'>${jsonMessage['content']}</p>
-                                    </div>
-                                `;
+                                        <div class='me_box'>
+                                            <p class='speech_bubble'>${jsonMessage['content']}</p>
+                                        </div>
+                                    `;
 
                                     oneChattingList.append(msgHTML);
 
                                 } else {
 
                                     msgHTML += `
-                                    <div class='you_box'>
-                                        <p class='student_name'>${jsonMessage['userName']}</p>
-                                        <p class='speech_bubble'>${jsonMessage['content']}</p>
-                                    </div>
-                                `;
+                                        <div class='you_box'>
+                                            <p class='student_name'>${jsonMessage['userName']}</p>
+                                            <p class='speech_bubble'>${jsonMessage['content']}</p>
+                                        </div>
+                                    `;
 
                                     oneChattingList.append(msgHTML);
 

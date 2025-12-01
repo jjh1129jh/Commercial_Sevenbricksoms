@@ -19,23 +19,26 @@ $(function() {
                 let currentTime = Date.now();
 
                 let listHTML = '';
-                listHTML += '<tr id="todoTr_'+currentTime+'" name="todoTr">';
-                listHTML += '   <td></td>';
-                listHTML += '   <td><input type="text" id="todoTitle_'+currentTime+'" placeholder="학습과목"/></td>';
-                listHTML += '   <td><input type="text" id="todoContent_'+currentTime+'" placeholder="학습내용"/></td>';
-                listHTML += '   <td>';
-                listHTML += '       <div class="button_box">';
-                listHTML += '           <button class="delete_btn" id="todoDeleteHtmlBtn" data-id="'+currentTime+'">삭제</button>';
-                listHTML += '           <button class="modify_btn" id="todoInsertBtn">저장</button>';
-                listHTML += '       </div>';
-                listHTML += '   </td>';
-                listHTML += '   <td>';
-                listHTML += '       <div class="check_box">';
-                listHTML += '           <input type="checkbox" id="checkYn_'+currentTime+'"/>';
-                listHTML += '           <label for="checkYn_'+currentTime+'"></label>';
-                listHTML += '       </div>';
-                listHTML += '   </td>';
-                listHTML += '</tr>';
+
+                listHTML += `
+                    <tr id='todoTr_${currentTime}' name='todoTr'>
+                       <td></td>
+                       <td><input type='text' id='todoTitle_${currentTime}' placeholder='학습과목'/></td>
+                       <td><input type='text' id='todoContent_${currentTime}' placeholder='학습내용'/></td>
+                       <td>
+                           <div class='button_box'>
+                               <button class='delete_btn' id='todoDeleteHtmlBtn' data-id='${currentTime}'>삭제</button>
+                               <button class='modify_btn' id='todoInsertBtn'>저장</button>
+                           </div>
+                       </td>
+                       <td>
+                           <div class='check_box'>
+                               <input type='checkbox' id='checkYn_${currentTime}'/>
+                               <label for='checkYn_${currentTime}'></label>
+                           </div>
+                       </td>
+                    </tr>
+                `;
 
                 $('#todoList').append(listHTML);
                 
@@ -85,36 +88,31 @@ $(function() {
                             let listHTML = '';
                             if (data.rows.length>0) {
                                 for (let i=0; i<data.rows.length; i++) {
-                                    // 완료시 disabled 하지 않음
-                                    if ('Y' == data.rows[i].checkYn) {
-                                        listHTML += '<tr class="check_situation">';
-                                    } else if ('N' == data.rows[i].checkYn) {
-                                        listHTML += '<tr class="">';
-                                    }
-                                    listHTML += '    <td>'+data.rows[i].rowNum+'</td>';
-                                    listHTML += '    <td>';
-                                    listHTML += '        <input type="text" id="todoTitle_'+data.rows[i].chatTodoId+'" value="'+data.rows[i].title+'"/>';
-                                    listHTML += '    </td>';
-                                    listHTML += '    <td>';
-                                    listHTML += '        <input type="text" id="todoContent_'+data.rows[i].chatTodoId+'" value="'+data.rows[i].content+'"/>';
-                                    listHTML += '    </td>';
-                                    listHTML += '    <td>';
-                                    listHTML += '        <div class="button_box">';
-                                    listHTML += '            <button class="delete_btn" id="todoDeleteBtn" data-id="'+data.rows[i].chatTodoId+'">삭제</button>';
-                                    listHTML += '            <button class="modify_btn" id="todoUpdateBtn" data-id="'+data.rows[i].chatTodoId+'">수정</button>';
-                                    listHTML += '        </div>';
-                                    listHTML += '    </td>';
-                                    listHTML += '    <td>';
-                                    listHTML += '        <div class="check_box">';
-                                    if ('Y' == data.rows[i].checkYn) {
-                                        listHTML += '            <input type="checkbox" name="todoCheckYn" id="checkYn_'+data.rows[i].chatTodoId+'" data-id="'+data.rows[i].chatTodoId+'" checked/>';
-                                    } else if ('N' == data.rows[i].checkYn) {
-                                        listHTML += '            <input type="checkbox" name="todoCheckYn" id="checkYn_'+data.rows[i].chatTodoId+'" data-id="'+data.rows[i].chatTodoId+'"/>';
-                                    }
-                                    listHTML += '            <label for="checkYn_'+data.rows[i].chatTodoId+'"></label>';
-                                    listHTML += '        </div>';
-                                    listHTML += '    </td>';
-                                    listHTML += '</tr>';
+
+                                    listHTML += `
+                                        <tr class="${data.rows[i].checkYn == 'Y' ? 'check_situation' : ''}">
+                                            <td>${data.rows[i].rowNum}</td>
+                                            <td>
+                                                <input type="text" id="todoTitle_${data.rows[i].chatTodoId}" value="${data.rows[i].title}"/>
+                                            </td>
+                                            <td>
+                                                <input type="text" id="todoContent_${data.rows[i].chatTodoId}" value="${data.rows[i].content}"/>
+                                            </td>
+                                            <td>
+                                                <div class="button_box">
+                                                    <button class="delete_btn" id="todoDeleteBtn" data-id="${data.rows[i].chatTodoId}">삭제</button>
+                                                    <button class="modify_btn" id="todoUpdateBtn" data-id="${data.rows[i].chatTodoId}">수정</button>
+                                                </div>
+                                            </td>
+                                            
+                                            <td>
+                                                <div class="check_box">
+                                                    <input type="checkbox" name="todoCheckYn" id="checkYn_${data.rows[i].chatTodoId}" data-id="${data.rows[i].chatTodoId}" ${data.rows[i].checkYn == 'Y' ? 'checked' : ''}/>
+                                                    <label for="checkYn_${data.rows[i].chatTodoId}"></label>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `;
                                 }
 
                                 $('#todoList').empty().html(listHTML).trigger('create');

@@ -430,6 +430,8 @@ public class WebClassManagerRelationServiceImpl implements WebClassManagerRelati
 				template.convertAndSend("/topic/rooms/"+chatClassDetailId, chatMessage2);
 			}
 
+            map.put("msgCode", Constants.OK);
+
 		}catch (Exception e) {
 			e.printStackTrace();
             throw e;

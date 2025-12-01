@@ -1454,8 +1454,6 @@ export function initWebRTCManager(params) {
                     let userName = $(e.currentTarget).data('username');
                     let chatSessionId = $(e.currentTarget).data('chatsessionid');
 
-                    console.log('성빈 : chatting-one click ! > ' + userId, userName, chatSessionId);
-
                    webrtc.f.chattingOneIntro(userId, userName, chatSessionId);
                 });
 

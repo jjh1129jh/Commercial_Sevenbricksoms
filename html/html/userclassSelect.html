@@ -1,4 +1,6 @@
-<html xmlns="http://www.w3.org/1999/xhtml" lang="kr"><head>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="kr">
+
+<head>
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -50,7 +52,9 @@
 
 
     <!-- 베이스script -->
-    <script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-ZZBV5V5K1X&amp;cx=c&amp;gtm=4e5bi1h1"></script><script src="../js/web/jquery.min.js"></script>
+    <script type="text/javascript" async=""
+        src="https://www.googletagmanager.com/gtag/js?id=G-ZZBV5V5K1X&amp;cx=c&amp;gtm=4e5bi1h1"></script>
+    <script src="../js/web/jquery.min.js"></script>
     <script src="../bootstrap/bootstrap-3.4.1-dist/js/bootstrap.min.js"></script>
 
     <!-- 적용script -->
@@ -62,210 +66,908 @@
     <script src="../js/web/common.js?v1.1"></script>
 
 
+    <!-- 퍼블 임시 함수, 확인 후 삭제해주세요. -->
+    <script>
+    function checkOutPopupOFF() {
+        $(".check_out_popup").removeClass("active")
+    }
+    function paymentOutPopupOFF() {
+        $(".payment_out_popup").removeClass("active")
+    }
+    function checkOutPopupON() {
+        if($(".check_out_popup").hasClass("active")){
+            $(".check_out_popup").removeClass("active")
+        }else{
+            paymentOutPopupOFF()
+            $(".dropdown-setting").removeClass("active")
+            $(".check_out_popup").addClass("active")
+        }
+    }
+    function paymentOutPopupON() {
+        if($(".payment_out_popup").hasClass("active")){
+            $(".payment_out_popup").removeClass("active")
+        }else{
+            checkOutPopupOFF()
+            $(".dropdown-setting").removeClass("active")
+            $(".payment_out_popup").addClass("active")
+        }
+    }
+    function settingToggle() {
+        if($(".dropdown-setting").hasClass("active")){
+            $(".dropdown-setting").removeClass("active")
+        }else{
+            paymentOutPopupOFF()
+            checkOutPopupOFF()
+            $(".dropdown-setting").addClass("active")
+        }
+    }
+    function shareToggle() {
+        if($(".shareBtn").hasClass("active")){
+            $(".shareBtn").removeClass("active")
+            $(".manager").removeClass("active")
+            $(".student").removeClass("active")
+        }else{
+            $(".shareBtn").addClass("active")
+            $(".manager").addClass("active")
+            $(".student").addClass("active")
+        }
+    }
+    function dropdownToggle(e) {
+        console.log($(e))
+        if($(e).hasClass("active")){
+            $(e).removeClass("active")
+        }else{
+            $(".dropdown").removeClass("active")
+            $(e).addClass("active")
+        }
+    }
+    function modifyMod(e) {
+        if($(e).hasClass("modifyBtn")){
+            $(".modify").show()
+            $(".confirmed").hide()
+        }else{
+            $(".modify").hide()
+            $(".confirmed").show()
+        }
+    }
+    </script>
+    <!-- 퍼블 임시 함수, 확인 후 삭제해주세요. -->
+
+
 </head>
-<body class="" style="">
 
-<div id="modalBox"></div>
+<body>
 
-<div class="loading-image-layer" style="z-index: 2000; background: rgb(0, 0, 0); opacity: 0.2; position: fixed; width: 100%; height: 100%; display: none;">
-    <ul>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-    </ul>
-</div>
+    <div id="modalBox"></div>
 
-<div class="project_wrap">
-
-    <header class="header_section">
-        <div class="header_content">
-            <div class="header_left">
-                <img src="../image/logo2.svg" alt="logo">
-            </div>
-
-            <!--<div class="header_center">
-                <p><img src='../image/alarm.svg' alt="알림"/>선생님께서 상담요청을 하였습니다.</p>
-            </div>-->
-
-            <div class="header_right">
-                <p>학습시간 <span id="studyTimeText">00:09:05</span></p>
-                <button class="updatePassword_btn" onclick="fn_updatePasswordIntro()">비밀번호 변경</button>
-                <button class="moveRoom_btn" onclick="fn_moveRoom()">교육지원</button>
-                <button class="ezHelp_btn" onclick="fn_ezHelpIntro()">원격지원</button>
-                <!--<button class="deviceSetting_btn">장치설정</button>-->
-                <button class="payment_out_btn" onclick="fn_insertPaymentHistIntro()">결제하기</button>
-                <button class="check_out_btn" onclick="fn_userLogout()">학습종료</button>
-            </div>
-        </div>
-    </header>
-
-    <section class="content_section">
-        <!-- left -->
-        <div class="content_left">
-            <article class="left_top_article">
-                <div class="mypage">
-                    <!--a href="#"><img src='../image/person3.svg' alt="마이페이지"/></a-->
-                    <p class="user" id="classTitle">학습방1</p>
-                    <button class="shareBtn" id="screenShareBtn" onclick="fn_changeView('screen')">화면 공유</button>
-                    <!--<button class="shareBtn" onClick="fn_changeView('camera')">카메라</button>-->
-                </div>
-                <div class="screen_box">
-                    <div class="screen"><video id="localVideo" autoplay="" muted="" style="width:100%; height:100%;"></video></div>
-                    <p class="user userName">테스트3</p>
-                </div>
-                <div class="screen_box" style="display:none;">
-                    <div class="screen"><video id="localVideo2" autoplay="" muted="" style="width:100%; height:100%;"></video></div>
-                    <p class="user userName">테스트3</p>
-                </div>
-                <div class="screen_box">
-                    <div class="screen"><video id="remoteVideo" autoplay="" muted="" style="width:100%; height:100%;"></video></div>
-                    <p class="user managerName">-</p>
-                </div>
-                <!--<p id="managerBitrate"></p>-->
-            </article>
-            <article class="left_bottom_article">
-                <p>선생님과 대화/채팅 상담이 진행되면<br>채팅 기능이 활성화 됩니다.</p>
-                <div class="chat_box">
-                    <div class="chat_content" id="oneChattingList">
-                    </div>
-                    <div class="send_box">
-                        <button class="chat_activate_btn" id="insertClassTalkBtn" onclick="fn_insertClassTalkIntro()">1 : 1 상담요청</button>
-                        <button class="chat_cancel_btn" id="deleteClassTalkBtn" onclick="fn_deleteClassTalkIntro()" style="display:none;">1 : 1 상담취소</button>
-                        <div class="form_box">
-                            <input type="text" id="chattingOneContent" placeholder="메시지를 입력하세요." onkeypress="fn_chattingOneEnter(event)">
-                            <button class="send_btn" onclick="fn_insertClassTalkContentOne()"><img src="../image/send.svg" alt="보내기"></button>
-                        </div>
-                    </div>
-                </div>
-            </article>
-        </div>
-
-        <!-- right -->
-        <div class="content_right">
-            <article>
-                <!-- Nav tabs -->
-                <div class="tab_panel" role="tabpanel">
-                    <div class="nav_box">
-                        <ul class="nav nav-tabs" role="tablist">
-                            <li role="presentation" class="first active">
-                                <a class="active" href="#todo" aria-controls="todo" role="tab" data-toggle="tab">
-                                    <p>오늘 할 일</p>
-                                </a>
-                            </li>
-
-                            <li role="presentation">
-                                <a href="#bricks" aria-controls="bricks" role="tab" data-toggle="tab">
-                                    <p>7브릭스</p>
-                                </a>
-                            </li>
-
-                            <li role="presentation">
-                                <a href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab">
-                                    <p>매일국어</p>
-                                </a>
-                            </li>
-
-
-                        </ul>
-                    </div>
-                </div>
-                <!-- 탭 상세 -->
-                <div class="tab-content">
-                    <div role="tabpanel" class="tab-pane active" id="todo">
-                        <div class="table_box_top">
-                            <div class="calendar_box">
-                                <button class="prev_btn" onclick="fn_selectNextPrevDate('-1')"><img src="../image/arrow_black.svg" alt="이전"></button>
-                                <div class="date_box">
-                                    <img src="../image/calendar.svg">
-                                    <input type="text" class="date_picker" id="todoDate">
-                                    <!--<input type="date" class="date_picker" id="hidden_todoDate" onchange="javascript:fn_selectDateTime('todoDate', this.value);" style="display:none">
-                                    <p class="warning" id="userCareerStartDateEssential0" style="display:none;"></p>-->
-                                </div>
-                                <button class="next_btn" onclick="fn_selectNextPrevDate('1')"><img src="../image/arrow_black.svg" alt="이전"></button>
-                            </div>
-
-                            <div class="button_box">
-                                <button class="todo_btn" onclick="fn_insertTodoIntro()">할 일 추가</button>
-                                <button class="todo_btn" onclick="fn_insertTodoAll()">일괄저장</button>
-                            </div>
-                        </div>
-                        <div class="table_box">
-                            <table>
-                                <thead>
-                                <tr>
-                                    <th>순서</th>
-                                    <th class="">학습과목</th>
-                                    <th>학습내용</th>
-                                    <th></th>
-                                    <th>완료</th>
-                                </tr>
-                                </thead>
-                                <tbody id="todoList"><tr class="check_situation">    <td>1</td>    <td>        <input type="text" id="todoTitle_T176421568807700000006530" value="제목1">    </td>    <td>        <input type="text" id="todoContent_T176421568807700000006530" value="내용1">    </td>    <td>        <div class="button_box">            <button class="delete_btn" onclick="fn_deleteTodo('T176421568807700000006530')">삭제</button>            <button class="modify_btn" onclick="fn_updateTodo('T176421568807700000006530')">수정</button>        </div>    </td>    <td>        <div class="check_box">            <input type="checkbox" id="checkYn_T176421568807700000006530" onchange="fn_updateTodoCheck('T176421568807700000006530')" checked="">            <label for="checkYn_T176421568807700000006530"></label>        </div>    </td></tr><tr class="">    <td>2</td>    <td>        <input type="text" id="todoTitle_T176421568810200000006531" value="제목2">    </td>    <td>        <input type="text" id="todoContent_T176421568810200000006531" value="내용2">    </td>    <td>        <div class="button_box">            <button class="delete_btn" onclick="fn_deleteTodo('T176421568810200000006531')">삭제</button>            <button class="modify_btn" onclick="fn_updateTodo('T176421568810200000006531')">수정</button>        </div>    </td>    <td>        <div class="check_box">            <input type="checkbox" id="checkYn_T176421568810200000006531" onchange="fn_updateTodoCheck('T176421568810200000006531')">            <label for="checkYn_T176421568810200000006531"></label>        </div>    </td></tr><tr id="todoTr_1764215697461" name="todoTr">   <td></td>   <td><input type="text" id="todoTitle_1764215697461" placeholder="학습과목"></td>   <td><input type="text" id="todoContent_1764215697461" placeholder="학습내용"></td>   <td>       <div class="button_box">           <button class="delete_btn" onclick="fn_deleteTodoHTML(1764215697461)">삭제</button>           <button class="modify_btn" onclick="fn_insertTodoAll()">저장</button>       </div>   </td>   <td>       <div class="check_box">           <input type="checkbox" id="checkYn_1764215697461">           <label for="checkYn_1764215697461"></label>       </div>   </td></tr></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div role="tabpanel" class="tab-pane" id="bricks">
-                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
-                        <div style="text-align:center;">
-                            <iframe id="iframe" src="http://192.168.0.9:8080/webhome/homeIntro.do?token=eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJVMTY5MzI3NDExMzQ1MzAwMDAwMDAwMDA5IiwiZXhwIjoxNzY0MzAxNjQ1LCJuYmYiOjE3NjQyMTUyNDUsImlhdCI6MTc2NDIxNTI0NX0.9iC4wdzV8THc7cwHs7gcBcwXD4kasfgvO5E55Afoqf0" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
-                        </div>
-                    </div>
-
-                    <div role="tabpanel" class="tab-pane" id="dailykor">
-                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
-                        <div style="text-align:center;">
-                            <iframe id="iframe2" src="https://api_app.ycb.dev.mesiltong.com?token=" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
-                        </div>
-                    </div>
-
-
-                </div>
-            </article>
-        </div>
-    </section>
-
-</div>
-
-
-<!-- 비밀번호 변경 -->
-<div class="modal updatePassword fade" id="updatePasswordModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <p>비밀번호 변경</p>
-                <!--<div class="button_box">
-                    <button class="close_btn" data-dismiss="modal"><img src='../image/close.svg' alt="닫기"/></button>
-                </div>-->
-            </div>
-            <div class="modal-body">
-                <div class="form_wrap">
-                    <div class="input_wrap first">
-                        <label>현재 비밀번호</label>
-                        <input type="password" placeholder="" id="password">
-                    </div>
-
-                    <div class="input_wrap">
-                        <label>신규 비밀번호</label>
-                        <input type="password" placeholder="" id="newPassword">
-                    </div>
-
-                    <div class="input_wrap">
-                        <label>신규 비밀번호 확인</label>
-                        <input type="password" placeholder="" id="newPasswordConfirm">
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn left_btn" data-dismiss="modal">취소</button>
-                <button type="button" class="btn right_btn" onclick="fn_updatePassword()">비밀번호 변경</button>
-            </div>
-        </div>
+    <div class="loading-image-layer"
+        style="z-index: 2000; background: rgb(0, 0, 0); opacity: 0.2; position: fixed; width: 100%; height: 100%; display: none;">
+        <ul>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+        </ul>
     </div>
-</div>
+
+    <div class="project_wrap">
+
+        <header class="header_section">
+            <div class="header_logo">
+                <img src="../image/top_logo.svg" alt="logo">
+            </div>
+            <div class="header_content">
+
+                <div class="header_left">
+                    <ul class="nav nav-tabs" style="border:none" role="tablist">
+                        <li role="presentation" class="first active">
+                            <a class="active" href="#article1" aria-controls="article1" role="tab" data-toggle="tab" style="border:none">
+                                <img src="../image/top_tab_1.svg" alt="쌤하고 플래너">
+                            </a>
+                        </li>
+
+                        <li role="presentation">
+                            <a href="#article2" aria-controls="article2" role="tab" data-toggle="tab" style="border:none">
+                                <img src="../image/top_tab_2.svg" alt="세븐브릭스">
+                            </a>
+                        </li>
+
+                        <li role="presentation">
+                            <a href="#article3" aria-controls="article3" role="tab" data-toggle="tab" style="border:none">
+                                <img src="../image/top_tab_3.svg" alt="매일국어">
+                            </a>
+                        </li>
+
+                        <li role="presentation">
+                            <a href="#article4" aria-controls="article4" role="tab" data-toggle="tab" style="border:none">
+                                <img src="../image/top_tab_4.svg" alt="독도">
+                            </a>
+                        </li>
+
+
+                    </ul>
+                </div>
+
+                <div class="header_right">
+                    <span>학습이 종료되면 꼭 학습종료 버튼을 눌러주세요.</span>
+                    <button class="check_out_btn" onclick="checkOutPopupON()"><span></span></button>
+                    <button class="payment_out_btn" onclick="paymentOutPopupON()"><span></span></button>
+                    <button class="setting_btn" onclick="settingToggle()"><span></span></button>
+                </div>
+
+                <div class="dropdown-setting">
+                  <div class="dropdown-item"><img src="../image/setting_list_1.svg" alt="비밀번호 변경"><p>비밀번호 변경</p></div>
+                  <div class="dropdown-item"><img src="../image/setting_list_2.svg" alt="교육지원"><p>교육지원</p></div>
+                  <div class="dropdown-item"><img src="../image/setting_list_3.svg" alt="원격지원"><p>원격지원</p></div>
+                </div>
+            </div>
+        </header>
+
+        <section class="content_section">
+            <!-- left -->
+            <div class="content_left">
+                <div class="left_top_article">
+                    <div class="mypage">
+                        <span id="classSubTitle"><b>박세븐</b>의 학습방</span>
+                        <p class="user" id="classTitle">쌤하고 학습방 이름</p>
+                        <div class="today_study">
+                            <p>오늘 학습 시간</p>
+                            <div class="today_study_check">
+                                <div class="dot"></div>
+                                <p><span class="today_study_hour">5</span>시간</p>
+                                <p><span class="today_study_minute">50</span>분</p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    <div class="screen_box manager"> <!--퍼블 acitve 클래스 CSS있음 after 갈색 테두리-->
+                        <div class="screen"> 
+                            <video id="localVideo" autoplay="" muted="" style="width:100%; height:100%;"></video>
+                        </div>
+                        <p class="user userName">사용자이름</p>
+                    </div>
+                    <div class="screen_box student"> <!--퍼블 acitve 클래스 CSS있음 after 노란 테두리-->
+                        <div class="screen">
+                            <video id="remoteVideo" autoplay="" muted="" style="width:100%; height:100%;"></video>
+                        </div>
+                        <p class="user managerName">박세븐</p>
+                    </div>
+                    <!--  -->
+                    <button class="shareBtn" id="screenShareBtn" onclick="shareToggle()"><span></span></button>  <!--퍼블 acitve 클래스 CSS있음 갈색배경-->
+                </div>
+                <div class="left_bottom_article">
+                    <div class="chatInfo">
+                        <img src="../image/chat_balloon.svg" alt="채팅 아이콘">
+                        <p>선생님과 대화/채팅 상담이 진행되면<br>채팅 기능이 활성화 됩니다.</p>
+                    </div>
+                    <!-- 퍼블 추후 퍼블리싱을 위해 채팅창 주석처리 -->
+                    <!-- <div class="chat_box">
+                        <div class="chat_content" id="oneChattingList">
+                        </div>
+                        <div class="send_box">
+                            <button class="chat_activate_btn" id="insertClassTalkBtn"
+                                onclick="fn_insertClassTalkIntro()">1 : 1 상담요청</button>
+                            <button class="chat_cancel_btn" id="deleteClassTalkBtn" onclick="fn_deleteClassTalkIntro()"
+                                style="display:none;">1 : 1 상담취소</button>
+                            <div class="form_box">
+                                <input type="text" id="chattingOneContent" placeholder="메시지를 입력하세요."
+                                    onkeypress="fn_chattingOneEnter(event)">
+                                <button class="send_btn" onclick="fn_insertClassTalkContentOne()"><img
+                                        src="../image/send.svg" alt="보내기"></button>
+                            </div>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+
+            <!-- right -->
+            <div class="content_right">
+                <!-- 상위 탭 콘텐츠 -->
+                <div class="tab-content">
+                    <!-- article1: 쌤하고 플래너 -->
+                    <article role="tabpanel" class="tab-pane active" id="article1">
+                        <!-- 내부 탭 메뉴 -->
+                        <div class="tab_panel" role="tabpanel">
+                            <div class="nav_box">
+                                <ul class="nav nav-tabs" role="tablist">
+                                    <li role="presentation" class="first">
+                                        <a class="plannerTab1 " href="#week" aria-controls="week" role="tab" data-toggle="tab"></a>
+                                    </li>
+
+                                    <li role="presentation" class="active">
+                                        <a class="plannerTab2 active" href="#todayPlan" aria-controls="bricks" role="tab" data-toggle="tab"></a>
+                                    </li>
+
+                                    <li role="presentation">
+                                        <a class="plannerTab3" href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab"></a>
+                                    </li>
+
+                                    <li role="presentation">
+                                        <a class="plannerTab4" href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab"></a>
+                                    </li>
+
+
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 내부 탭 콘텐츠 -->
+                        <div class="tab-content">
+                            <div role="tabpanel" class="tab-pane" id="week">
+                                <div class="table_box_top">
+                                    <div class="table_box_top_info">
+                                        <div class="infoTitle"><img style="width:32px;" src="../image/calendar_green.svg" alt="주간 생활 스케줄"><h2>주간 생활 스케줄</h2></div>
+                                        <p>월~일 반복되는 학교·취침·자유시간을 설정하세요.</p>
+                                    </div>
+                                    <div class="table_box_top_whiteBox">
+                                        <div class="whiteBoxTitle"><img style="width:16px;" src="../image/electric bulb.svg" alt="쌤하고 주간 생활 스케줄 입력 방법"><h3>쌤하고 주간 생활 스케줄 입력 방법</h3></div>
+                                        <p>스케줄에 드래그해서 영역을 선택하세요! 선택하면 바로 활동 메뉴가 나타나요!<br>자유시간과 빈칸은 공부가능시간에 포함됩니다.</p>
+                                        <button class="mysetting" onclick=""><img src="../image/mySetting.svg" alt="나의 활동 전체 관리"></button>
+                                    </div>
+                                </div>
+                                <div class="table_box">
+                                    <p>*시간대별 활동 설정 (1시간 단위, 06:00 ~ 23:00)</p>
+
+                                    <!-- 스케줄 히트맵 테이블 -->
+                                    <div class="schedule-wrapper">
+                                      <table class="schedule-heatmap" id="scheduleTable">
+                                        <thead>
+                                          <tr>
+                                            <th class="time-header"></th>
+                                            <th class="day-header">월요일</th>
+                                            <th class="day-header">화요일</th>
+                                            <th class="day-header">수요일</th>
+                                            <th class="day-header">목요일</th>
+                                            <th class="day-header">금요일</th>
+                                            <th class="day-header">토요일</th>
+                                            <th class="day-header">일요일</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody id="scheduleBody">
+                                            <tr>
+                                              <td class="time-label">06:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">07:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">08:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">09:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">10:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">11:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">12:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">13:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">14:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">15:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">16:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">17:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">18:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">19:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">20:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">21:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">22:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                            <tr>
+                                              <td class="time-label">23:00</td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                              <td><div class="schedule-cell empty"></div></td>
+                                            </tr>
+                                        </tbody>
+                                      </table>
+                                    </div>
+
+                                    <!-- 팝업 메뉴  -->
+                                    <div id="selectionPopup" class="selection-popup active"> <!-- 퍼블 popup 확인 위해 active 클래스 넣어둠, 확인 후 삭제해주세요.-->
+
+                                        <!-- 활동스케줄 셀 선택 팝업 화면 -->
+                                        <div class="schedule_select">
+                                            <div class="popup-header">
+                                              <span id="popupCellCount">0개 셀</span> 선택됨
+                                            </div>
+                                            <div class="popup-buttons">
+                                              <button class="popup-btn school" data-activity="school">
+                                                🏫 학교
+                                              </button>
+                                              <button class="popup-btn academy" data-activity="academy">
+                                                📚 학원
+                                              </button>
+                                              <button class="popup-btn meal" data-activity="meal">
+                                                🍽️ 식사
+                                              </button>
+                                              <button class="popup-btn sleep" data-activity="sleep">
+                                                😴 취침
+                                              </button>
+                                              <button class="popup-btn free" data-activity="free">
+                                                🎮 자유
+                                              </button>
+                                              <button class="popup-btn etc" data-activity="etc">
+                                                ⚙️ 기타
+                                              </button>
+                                              <button class="popup-btn empty" data-activity="empty">
+                                                ✖️ 지우기
+                                              </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- 활동스케줄 셀 생성 화면 -->
+                                        <div class="schedule_create">
+                                            <div class="popup-header">
+                                              <img src="../image/create.svg" alt="새 활동 추가">
+                                              <p>새 활동 추가</p>
+                                              <span>활동 타입</span>
+                                              <input type="radio" id="select1" name="select" class="custom-radio" />
+                                              <label for="select1" class="custom-radio-label">
+                                                <span class="custom-radio-button"></span>
+                                                <span class="custom-radio-label-text">학원</span>
+                                              </label>
+                                              <input type="radio" id="select2" name="select" class="custom-radio" />
+                                              <label for="select2" class="custom-radio-label">
+                                                <span class="custom-radio-button"></span>
+                                                <span class="custom-radio-label-text">일반</span>
+                                              </label>
+
+
+                                            </div>
+                                            <div class="popup-container">
+                                                <div class="popup-container_academy">
+
+                                                </div>
+                                                <div class="popup-container_normal">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div role="tabpanel" class="tab-pane active" id="todayPlan">
+                                <div class="todayPlan_header">
+                                    <button class="date_prevBtn"></button>
+                                    <div class="date_centerArea">
+                                        <div class="date">
+                                            <span class="month">11</span>월
+                                            <span class="day">26</span>일
+                                            (<span class="dayWeek">수요일</span>)
+                                        </div>
+                                        <!-- <div class="leftTime"></div> --> <!-- 퍼블 추후 남은 시간 추가 시 할당 될 공간--> 
+                                    </div>
+                                    <button class="date_nextBtn"></button>
+                                </div>
+                                <div class="todayPlan_container">
+                                    <div class="todayPlan_container_info">
+                                        <div class="infoTitle"><img style="width:30px;" src="../image/icon_plan.svg" alt="오늘 plan 만들기"><h2>오늘 PLAN 만들기</h2></div>
+                                    </div>
+                                    <div class="cellArea">
+                                        <div class="cell cell1">
+                                            <p>출처&nbsp;<img src="../image/icon_info.svg" alt="설명"></p>
+                                            <div class="dropdown" onclick="dropdownToggle(this)">
+                                              <button class="dropdown-btn">
+                                                <span><img class="icon" src="../image/icon_school.svg" alt="">학교</span>
+                                                <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                              </button>
+                                              <div class="dropdown-list">
+                                                <div class="dropdown-item school"><img class="icon" src="../image/icon_school.svg" alt="">학교</div>
+                                                <div class="dropdown-item academy"><img class="icon" src="../image/icon_academy.svg" alt="">학원</div>
+                                                <div class="dropdown-item personal"><img class="icon" src="../image/icon_personal.svg" alt="">개인</div>
+                                              </div>
+                                            </div>
+                                        </div>
+                                        <div class="cell cell2">
+                                            <p>과목</p>
+                                            <div class="dropdown" onclick="dropdownToggle(this)">
+                                              <button class="dropdown-btn">
+                                                <span><img class="icon" src="../image/icon_math.svg" alt="">수학</span>
+                                                <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                              </button>
+                                              <div class="dropdown-list">
+                                                <div class="dropdown-item math"><img class="icon" src="../image/icon_math.svg" alt="">수학</div>
+                                                <div class="dropdown-item korean"><img class="icon" src="../image/icon_korean.svg" alt="">국어</div>
+                                                <div class="dropdown-item english"><img class="icon" src="../image/icon_english.svg" alt="">영어</div>
+                                                <div class="dropdown-item society"><img class="icon" src="../image/icon_society.svg" alt="">사회</div>
+                                                <div class="dropdown-item science"><img class="icon" src="../image/icon_science.svg" alt="">과학</div>
+                                                <div class="dropdown-item hanja"><img class="icon" src="../image/icon_hanja.svg" alt="">한자</div>
+                                                <div class="dropdown-item reading"><img class="icon" src="../image/icon_reading.svg" alt="">독서</div>
+                                                <div class="dropdown-item diary"><img class="icon" src="../image/icon_diary.svg" alt="">일기</div>
+                                                <div class="dropdown-item etc"><img class="icon" src="../image/icon_etc.svg" alt="">기타</div>
+                                              </div>
+                                            </div>
+                                        </div>
+                                        <div class="cell cell3">
+                                            <p>교재/콘텐츠</p>
+                                            <input type="text" placeholder="예 : 쎈수학 4-1, 학교 국어 교과서"></input>
+                                        </div>
+                                        <div class="cell cell4">
+                                            <p>교재 범위</p>
+                                            <input type="text" placeholder="예 : 2단원 3번 문제"></input>
+                                        </div>
+                                        <div class="cell cell5">
+                                            <p>예상 시간</p>
+                                            <div class="dropdown" onclick="dropdownToggle(this)">
+                                              <button class="dropdown-btn">
+                                                <span>20분</span>
+                                                <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                              </button>
+                                              <div class="dropdown-list">
+                                                <div class="dropdown-item">10분</div>
+                                                <div class="dropdown-item">20분</div>
+                                                <div class="dropdown-item">30분</div>
+                                                <div class="dropdown-item">40분</div>
+                                                <div class="dropdown-item">50분</div>
+                                                <div class="dropdown-item">60분</div>
+                                              </div>
+                                            </div>
+                                        </div>
+                                        <div class="cell cell6">
+                                            <p>&nbsp;</p>
+                                            <button class="planAdd">추가<img src="../image/icon_plus.svg" alt="추가"></button>
+                                        </div>
+                                    </div>
+                                    <section class="todayPlan-list">
+                                    
+                                      <!-- 헤더 -->
+                                      <div class="todayPlan-list_header">
+                                        <div class="col col-drag"></div>
+                                        <div class="col col-order">순서</div>
+                                        <div class="col col-source">출처</div>
+                                        <div class="col col-subject">과목</div>
+                                        <div class="col col-content">교재/콘텐츠</div>
+                                        <div class="col col-range">교재 범위</div>
+                                        <div class="col col-review"></div>
+                                        <div class="col col-time">목표 시간</div>
+                                        <div class="col col-modify"></div>
+                                        <div class="col col-check">완료여부</div>
+                                      </div>
+                                    
+                                      <!-- 리스트 -->
+                                      <ul class="todayPlan-items">
+                                    
+                                        <li class="todayPlan-item">
+                                            <div class="col col-drag"><span class="drag-handle">⋮⋮</span></div>
+                                            <div class="col col-order"><span>1</span></div>
+                                            <div class="col col-source">
+                                                <span class="source school"></span><p class="school">학교</p>
+                                                <!-- <span class="source academy"></span><p class="academy">학원</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="source personal"></span><p class="personal">개인</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                            </div>
+                                            <div class="col col-subject">
+                                                <span class="subject math"></span><p class="math">수학</p>
+                                                <!-- <span class="subject korean"></span><p class="korean">국어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject english"></span><p class="english">영어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject society"></span><p class="society">사회</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject science"></span><p class="science">과학</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject hanja"></span><p class="hanja">한자</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject reading"></span><p class="reading">독서</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject diary"></span><p class="diary">일기</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject etc"></span><p class="etc">기타</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                            </div>
+                                            <div class="col col-content">
+                                                <p class="confirmed">쎈수학 4-1</p>
+                                                <input class="modify" type="text" placeholder="교재/콘텐츠 수정"></input>
+                                            </div>
+                                            <div class="col col-range">
+                                                <p class="confirmed">2단원 3번 문제</p>
+                                                <input class="modify" type="text" placeholder="교재 범위 수정"></input>
+                                            </div>
+                                            <div class="col col-review">
+                                                <span class="review">
+                                                    <span class="month">11</span>월
+                                                    <span class="day">20</span>일 복습
+                                                </span>
+                                            </div>
+                                            <div class="col col-time">
+                                                <p class="confirmed">20분</p>
+                                                <div class="dropdown modify" onclick="dropdownToggle(this)">
+                                                  <button class="dropdown-btn">
+                                                    <span>20분</span>
+                                                    <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                  </button>
+                                                  <div class="dropdown-list">
+                                                    <div class="dropdown-item">10분</div>
+                                                    <div class="dropdown-item">20분</div>
+                                                    <div class="dropdown-item">30분</div>
+                                                    <div class="dropdown-item">40분</div>
+                                                    <div class="dropdown-item">50분</div>
+                                                    <div class="dropdown-item">60분</div>
+                                                  </div>
+                                                </div>
+                                            </div>
+                                            <div class="col col-modify">
+                                                <div class="confirmed">
+                                                    <button class="modifyBtn" onclick="modifyMod(this)">수정</button>
+                                                    <button class="deleteBtn">삭제</button>
+                                                </div>
+                                                <div class="modify">
+                                                    <button class="saveBtn">저장</button>
+                                                    <button class="closeBtn" onclick="modifyMod(this)">취소</button>
+                                                </div>
+                                            </div>
+                                            <div class="col col-check"><label class="img-checkbox"><input type="checkbox"><div class="checkmark"></div></label></div>
+                                        </li>
+                                    
+                                        <li class="todayPlan-item">
+                                            <div class="col col-drag"><span class="drag-handle">⋮⋮</span></div>
+                                            <div class="col col-order"><span>1</span></div>
+                                            <div class="col col-source">
+                                                <span class="source school"></span><p class="school">학교</p>
+                                            </div>
+                                            <div class="col col-subject">
+                                                <span class="subject math"></span><p class="math">수학</p>
+                                            </div>
+                                            <div class="col col-content">
+                                                <p class="confirmed">쎈수학 4-1</p>
+                                                <input class="modify" type="text" placeholder="교재/콘텐츠 수정"></input>
+                                            </div>
+                                            <div class="col col-range">
+                                                <p class="confirmed">2단원 3번 문제</p>
+                                                <input class="modify" type="text" placeholder="교재 범위 수정"></input>
+                                            </div>
+                                            <div class="col col-review">
+                                                <span class="review">
+                                                    <span class="month">11</span>월
+                                                    <span class="day">20</span>일 복습
+                                                </span>
+                                            </div>
+                                            <div class="col col-time">
+                                                <p class="confirmed">20분</p>
+                                                <div class="dropdown modify" onclick="dropdownToggle(this)">
+                                                  <button class="dropdown-btn">
+                                                    <span>20분</span>
+                                                    <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                  </button>
+                                                  <div class="dropdown-list">
+                                                    <div class="dropdown-item">10분</div>
+                                                    <div class="dropdown-item">20분</div>
+                                                    <div class="dropdown-item">30분</div>
+                                                    <div class="dropdown-item">40분</div>
+                                                    <div class="dropdown-item">50분</div>
+                                                    <div class="dropdown-item">60분</div>
+                                                  </div>
+                                                </div>
+                                            </div>
+                                            <div class="col col-modify">
+                                                <div class="confirmed">
+                                                    <button class="modifyBtn" onclick="modifyMod(this)">수정</button>
+                                                    <button class="deleteBtn">삭제</button>
+                                                </div>
+                                                <div class="modify">
+                                                    <button class="saveBtn">저장</button>
+                                                    <button class="closeBtn" onclick="modifyMod(this)">취소</button>
+                                                </div>
+                                            </div>
+                                            <div class="col col-check"><label class="img-checkbox"><input type="checkbox"><div class="checkmark"></div></label></div>
+                                        </li>
+                                    
+                                        <li class="todayPlan-item">
+                                            <div class="col col-drag"><span class="drag-handle">⋮⋮</span></div>
+                                            <div class="col col-order"><span>1</span></div>
+                                            <div class="col col-source">
+                                                <span class="source school"></span><p class="school">학교</p>
+                                            </div>
+                                            <div class="col col-subject">
+                                                <span class="subject math"></span><p class="math">수학</p>
+                                            </div>
+                                            <div class="col col-content">
+                                                <p class="confirmed">쎈수학 4-1</p>
+                                                <input class="modify" type="text" placeholder="교재/콘텐츠 수정"></input>
+                                            </div>
+                                            <div class="col col-range">
+                                                <p class="confirmed">2단원 3번 문제</p>
+                                                <input class="modify" type="text" placeholder="교재 범위 수정"></input>
+                                            </div>
+                                            <div class="col col-review">
+                                                <span class="review">
+                                                    <span class="month">11</span>월
+                                                    <span class="day">20</span>일 복습
+                                                </span>
+                                            </div>
+                                            <div class="col col-time">
+                                                <p class="confirmed">20분</p>
+                                                <div class="dropdown modify" onclick="dropdownToggle(this)">
+                                                  <button class="dropdown-btn">
+                                                    <span>20분</span>
+                                                    <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                  </button>
+                                                  <div class="dropdown-list">
+                                                    <div class="dropdown-item">10분</div>
+                                                    <div class="dropdown-item">20분</div>
+                                                    <div class="dropdown-item">30분</div>
+                                                    <div class="dropdown-item">40분</div>
+                                                    <div class="dropdown-item">50분</div>
+                                                    <div class="dropdown-item">60분</div>
+                                                  </div>
+                                                </div>
+                                            </div>
+                                            <div class="col col-modify">
+                                                <div class="confirmed">
+                                                    <button class="modifyBtn" onclick="modifyMod(this)">수정</button>
+                                                    <button class="deleteBtn">삭제</button>
+                                                </div>
+                                                <div class="modify">
+                                                    <button class="saveBtn">저장</button>
+                                                    <button class="closeBtn" onclick="modifyMod(this)">취소</button>
+                                                </div>
+                                            </div>
+                                            <div class="col col-check"><label class="img-checkbox"><input type="checkbox"><div class="checkmark"></div></label></div>
+                                        </li>
+                                    
+                                        <li class="todayPlan-item" disabled> <!-- 퍼블 완료된 플랜은 disabled처리 -->
+                                            <div class="col col-drag"><span class="drag-handle">⋮⋮</span></div>
+                                            <div class="col col-order"><span>1</span></div>
+                                            <div class="col col-source">
+                                                <span class="source school"></span><p class="school">학교</p>
+                                            </div>
+                                            <div class="col col-subject">
+                                                <span class="subject math"></span><p class="math">수학</p>
+                                            </div>
+                                            <div class="col col-content">
+                                                <p class="confirmed">쎈수학 4-1</p>
+                                                <input class="modify" type="text" placeholder="교재/콘텐츠 수정"></input>
+                                            </div>
+                                            <div class="col col-range">
+                                                <p class="confirmed">2단원 3번 문제</p>
+                                                <input class="modify" type="text" placeholder="교재 범위 수정"></input>
+                                            </div>
+                                            <div class="col col-review">
+                                                <span class="review">
+                                                    <span class="month">11</span>월
+                                                    <span class="day">20</span>일 복습
+                                                </span>
+                                            </div>
+                                            <div class="col col-time">
+                                                <p class="confirmed">20분</p>
+                                                <div class="dropdown modify" onclick="dropdownToggle(this)">
+                                                  <button class="dropdown-btn">
+                                                    <span>20분</span>
+                                                    <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                  </button>
+                                                  <div class="dropdown-list">
+                                                    <div class="dropdown-item">10분</div>
+                                                    <div class="dropdown-item">20분</div>
+                                                    <div class="dropdown-item">30분</div>
+                                                    <div class="dropdown-item">40분</div>
+                                                    <div class="dropdown-item">50분</div>
+                                                    <div class="dropdown-item">60분</div>
+                                                  </div>
+                                                </div>
+                                            </div>
+                                            <div class="col col-modify">
+                                                <div class="confirmed">
+                                                    <button class="modifyBtn" onclick="modifyMod(this)">수정</button>
+                                                    <button class="deleteBtn">삭제</button>
+                                                </div>
+                                                <div class="modify">
+                                                    <button class="saveBtn">저장</button>
+                                                    <button class="closeBtn" onclick="modifyMod(this)">취소</button>
+                                                </div>
+                                            </div>
+                                            <div class="col col-check"><label class="img-checkbox"><input type="checkbox"><div class="checkmark"></div></label></div>
+                                        </li>
+                                    
+                                      </ul>
+                                    </section>
+                                </div>
+                            </div>
+
+                            <div role="tabpanel" class="tab-pane" id="dailykor">
+
+                            </div>
+
+                            <div role="tabpanel" class="tab-pane" id="dailykor">
+
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- article2: 세븐브릭스 -->
+                    <article role="tabpanel" class="tab-pane" id="article2">
+                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
+                        <div style="text-align:center;">
+                            <iframe id="iframe"
+                                src="http://192.168.0.9:8080/webhome/homeIntro.do?token=eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJVMTY5MzI3NDExMzQ1MzAwMDAwMDAwMDA5IiwiZXhwIjoxNzY0MzAxNjQ1LCJuYmYiOjE3NjQyMTUyNDUsImlhdCI6MTc2NDIxNTI0NX0.9iC4wdzV8THc7cwHs7gcBcwXD4kasfgvO5E55Afoqf0"
+                                frameborder="0" scrolling="auto" width="960" height="540"></iframe>
+                        </div>
+                    </article>
+
+                    <!-- article3: 매일국어 -->
+                    <article role="tabpanel" class="tab-pane" id="article3">
+                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
+                        <div style="text-align:center;">
+                            <iframe id="iframe2" src="https://api_app.ycb.dev.mesiltong.com?token="
+                                frameborder="0" scrolling="auto" width="960" height="540"></iframe>
+                        </div>
+                    </article>
+
+                    <!-- article4: 독도 -->
+                    <article role="tabpanel" class="tab-pane" id="article4">
+                        <p>독도 콘텐츠</p>
+                    </article>
+                </div>
+            </div>
+
+            <div class="check_out_popup">
+                <div class="btns">
+                    <button class="no" onclick="checkOutPopupOFF()"></button>
+                    <button class="yes"></button>
+                </div>
+            </div>
+
+            <div class="payment_out_popup">
+                <div class="input-box">
+                  <input type="text" required />
+                  <label>현재 비밀번호</label>
+                </div>
+
+                <div class="input-box">
+                  <input type="text" required />
+                  <label>신규 비밀번호</label>
+                </div>
+
+                <div class="input-box">
+                  <input type="text" required />
+                  <label>신규 비밀번호 확인</label>
+                </div>
+                <div class="btns">
+                    <button class="no" onclick="paymentOutPopupOFF()"></button>
+                    <button class="yes"></button>
+                </div>
+            </div>
+        </section>
+
+    </div>
 
 </body>
 </html>

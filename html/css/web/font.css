@@ -66,3 +66,59 @@
     src: local('BlackHanSans-Regular'), 
     url(../../font/BlackHanSans-Regular.ttf) format('truetype');
 }
+
+@font-face {
+    font-family: 'WantedSans-Regular';
+    font-style: normal;
+    src: url(../../font/WantedSans-Regular.woff2) format('woff2'),
+    url(../../font/WantedSans-Regular.woff) format('woff'),
+    url(../../font/WantedSans-Regular.otf) format('opentype');
+}
+
+@font-face {
+    font-family: 'WantedSans-Medium';
+    font-style: normal;
+    src: url(../../font/WantedSans-Medium.woff2) format('woff2'),
+    url(../../font/WantedSans-Medium.woff) format('woff'),
+    url(../../font/WantedSans-Medium.otf) format('opentype');
+}
+
+@font-face {
+    font-family: 'WantedSans-SemiBold';
+    font-style: normal;
+    src: url(../../font/WantedSans-SemiBold.woff2) format('woff2'),
+    url(../../font/WantedSans-SemiBold.woff) format('woff'),
+    url(../../font/WantedSans-SemiBold.otf) format('opentype');
+}
+
+@font-face {
+    font-family: 'WantedSans-Bold';
+    font-style: normal;
+    src: url(../../font/WantedSans-Bold.woff2) format('woff2'),
+    url(../../font/WantedSans-Bold.woff) format('woff'),
+    url(../../font/WantedSans-Bold.otf) format('opentype');
+}
+
+@font-face {
+    font-family: 'WantedSans-ExtraBold';
+    font-style: normal;
+    src: url(../../font/WantedSans-ExtraBold.woff2) format('woff2'),
+    url(../../font/WantedSans-ExtraBold.woff) format('woff'),
+    url(../../font/WantedSans-ExtraBold.otf) format('opentype');
+}
+
+@font-face {
+    font-family: 'WantedSans-Black';
+    font-style: normal;
+    src: url(../../font/WantedSans-Black.woff2) format('woff2'),
+    url(../../font/WantedSans-Black.woff) format('woff'),
+    url(../../font/WantedSans-Black.otf) format('opentype');
+}
+
+@font-face {
+    font-family: 'WantedSans-ExtraBlack';
+    font-style: normal;
+    src: url(../../font/WantedSans-ExtraBlack.woff2) format('woff2'),
+    url(../../font/WantedSans-ExtraBlack.woff) format('woff'),
+    url(../../font/WantedSans-ExtraBlack.otf) format('opentype');
+}

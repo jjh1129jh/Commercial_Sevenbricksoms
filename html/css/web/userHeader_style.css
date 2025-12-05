@@ -1,5 +1,1 @@
-.project_wrap .header_section .header_content .header_right button { margin-left:0; color:#666666; position:relative; background:none; }
-.project_wrap .header_section .header_content .header_right button::after { content:''; display:block; width:1px; height:40%; position:absolute; top:30%; left:0; background:#aaa; }
-.project_wrap .header_section .header_content .header_right button.check_out_btn { margin-left:0px; color:#fff; background:#DD3434; }
-.project_wrap .header_section .header_content .header_right button.check_out_btn:hover { background:#c82929; }
-.project_wrap .header_section .header_content .header_right button.check_out_btn::after { display:none; }
+/* 퍼블 해당파일의 스타일들 userHeader.css로 병합 */

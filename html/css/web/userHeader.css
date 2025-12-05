@@ -87,7 +87,7 @@
 .project_wrap .header_section .header_content .header_right .check_out_btn {
     height:40px;
     width:107px;
-    padding:8px;
+    padding:9px 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -114,7 +114,7 @@
 .project_wrap .header_section .header_content .header_right .payment_out_btn {
     height:40px;
     width:107px;
-    padding:8px;
+    padding:9px 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -142,7 +142,7 @@
 .project_wrap .header_section .header_content .header_right .setting_btn {
     height:40px;
     width:78px;
-    padding:8px;
+    padding:9px 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -215,22 +215,58 @@
     justify-content: flex-start;
     margin-top:2px;
     cursor: pointer;
+    
 }
 .project_wrap .header_section .header_content .dropdown-setting .dropdown-item:hover{
     background: #F4F4F4;
+    color:#3A3A3A;
 }
 .project_wrap .header_section .header_content .dropdown-setting .dropdown-item:first-child{
     margin-top:0px;
 }
-.project_wrap .header_section .header_content .dropdown-setting .dropdown-item img{
+.project_wrap .header_section .header_content .dropdown-setting .dropdown-item .settingListImg{
     width:20px;
+    height:20px;
     margin:0 10px 0 10px;
+}
+.project_wrap .header_section .header_content .dropdown-setting .dropdown-item .settingListImg1{
+    background-image: url("../../image/setting_list_1.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+.project_wrap .header_section .header_content .dropdown-setting .dropdown-item:hover .settingListImg1{
+    background-image: url("../../image/setting_list_1_hover.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+.project_wrap .header_section .header_content .dropdown-setting .dropdown-item .settingListImg2{
+    background-image: url("../../image/setting_list_2.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+.project_wrap .header_section .header_content .dropdown-setting .dropdown-item:hover .settingListImg2{
+    background-image: url("../../image/setting_list_2_hover.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+.project_wrap .header_section .header_content .dropdown-setting .dropdown-item .settingListImg3{
+    background-image: url("../../image/setting_list_3.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+.project_wrap .header_section .header_content .dropdown-setting .dropdown-item:hover .settingListImg3{
+    background-image: url("../../image/setting_list_3_hover.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
 }
 .project_wrap .header_section .header_content .dropdown-setting .dropdown-item p{
     color: #575757;
     font-family: 'WantedSans-Regular';
     font-size: 14px;
     line-height: 100%; /* 14px */
+}
+.project_wrap .header_section .header_content .dropdown-setting .dropdown-item:hover p{
+    color:#3A3A3A
 }
 
 @media only screen and (max-width:1280px) {

@@ -125,9 +125,11 @@
         if($(e).hasClass("modifyBtn")){
             $(".modify").show()
             $(".confirmed").hide()
+            $(".col-modify").addClass("active")
         }else{
             $(".modify").hide()
             $(".confirmed").show()
+            $(".col-modify").removeClass("active")
         }
     }
     </script>
@@ -197,9 +199,9 @@
                 </div>
 
                 <div class="dropdown-setting">
-                  <div class="dropdown-item"><img src="../image/setting_list_1.svg" alt="비밀번호 변경"><p>비밀번호 변경</p></div>
-                  <div class="dropdown-item"><img src="../image/setting_list_2.svg" alt="교육지원"><p>교육지원</p></div>
-                  <div class="dropdown-item"><img src="../image/setting_list_3.svg" alt="원격지원"><p>원격지원</p></div>
+                  <div class="dropdown-item"><span class="settingListImg settingListImg1"></span><p>비밀번호 변경</p></div>
+                  <div class="dropdown-item"><span class="settingListImg settingListImg2"></span><p>교육지원</p></div>
+                  <div class="dropdown-item"><span class="settingListImg settingListImg3"></span><p>원격지원</p></div>
                 </div>
             </div>
         </header>
@@ -271,20 +273,20 @@
                         <div class="tab_panel" role="tabpanel">
                             <div class="nav_box">
                                 <ul class="nav nav-tabs" role="tablist">
-                                    <li role="presentation" class="first">
-                                        <a class="plannerTab1 " href="#week" aria-controls="week" role="tab" data-toggle="tab"></a>
+                                    <li role="presentation" class="first presentation1">
+                                        <a class="plannerTab1 " href="#week" aria-controls="week" role="tab" data-toggle="tab"><span></span><p>WEEK 주간스케줄</p></a>
                                     </li>
 
-                                    <li role="presentation" class="active">
-                                        <a class="plannerTab2 active" href="#todayPlan" aria-controls="bricks" role="tab" data-toggle="tab"></a>
+                                    <li role="presentation" class="active presentation2">
+                                        <a class="plannerTab2 active" href="#todayPlan" aria-controls="bricks" role="tab" data-toggle="tab"><span></span><p>PLAN 만들기</p></a>
                                     </li>
 
-                                    <li role="presentation">
-                                        <a class="plannerTab3" href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab"></a>
+                                    <li role="presentation" class="presentation3">
+                                        <a class="plannerTab3" href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab"><span></span><p>DO 공부하기</p></a>
                                     </li>
 
-                                    <li role="presentation">
-                                        <a class="plannerTab4" href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab"></a>
+                                    <li role="presentation" class="presentation4">
+                                        <a class="plannerTab4" href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab"><span></span><p>Check & Action</p></a>
                                     </li>
 
 

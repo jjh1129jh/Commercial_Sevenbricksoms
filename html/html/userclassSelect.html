@@ -76,19 +76,23 @@
     }
     function checkOutPopupON() {
         if($(".check_out_popup").hasClass("active")){
+            $(".check_out_popup_Area").removeClass("active")
             $(".check_out_popup").removeClass("active")
         }else{
             paymentOutPopupOFF()
             $(".dropdown-setting").removeClass("active")
+            $(".check_out_popup_Area").addClass("active")
             $(".check_out_popup").addClass("active")
         }
     }
     function paymentOutPopupON() {
         if($(".payment_out_popup").hasClass("active")){
+            $(".payment_out_popup_Area").removeClass("active")
             $(".payment_out_popup").removeClass("active")
         }else{
             checkOutPopupOFF()
             $(".dropdown-setting").removeClass("active")
+            $(".payment_out_popup_Area").addClass("active")
             $(".payment_out_popup").addClass("active")
         }
     }
@@ -194,12 +198,12 @@
                 <div class="header_right">
                     <span>학습이 종료되면 꼭 학습종료 버튼을 눌러주세요.</span>
                     <button class="check_out_btn" onclick="checkOutPopupON()"><span></span></button>
-                    <button class="payment_out_btn" onclick="paymentOutPopupON()"><span></span></button>
+                    <button class="payment_out_btn" ><span></span></button>
                     <button class="setting_btn" onclick="settingToggle()"><span></span></button>
                 </div>
 
                 <div class="dropdown-setting">
-                  <div class="dropdown-item"><span class="settingListImg settingListImg1"></span><p>비밀번호 변경</p></div>
+                  <div class="dropdown-item" onclick="paymentOutPopupON()"><span class="settingListImg settingListImg1"></span><p>비밀번호 변경</p></div>
                   <div class="dropdown-item"><span class="settingListImg settingListImg2"></span><p>교육지원</p></div>
                   <div class="dropdown-item"><span class="settingListImg settingListImg3"></span><p>원격지원</p></div>
                 </div>
@@ -217,7 +221,7 @@
                             <p>오늘 학습 시간</p>
                             <div class="today_study_check">
                                 <div class="dot"></div>
-                                <p><span class="today_study_hour">5</span>시간</p>
+                                <p><span class="today_study_hour">5</span>시간</p>&nbsp;
                                 <p><span class="today_study_minute">50</span>분</p>
                             </div>
                         </div>
@@ -940,33 +944,39 @@
                 </div>
             </div>
 
-            <div class="check_out_popup">
-                <div class="btns">
-                    <button class="no" onclick="checkOutPopupOFF()"></button>
-                    <button class="yes"></button>
+            <div class="check_out_popup_Area">
+                <div class="check_out_popup">
+                    <div class="btns">
+                        <button class="no" onclick="checkOutPopupOFF()"></button>
+                        <button class="yes"></button>
+                    </div>
                 </div>
             </div>
 
-            <div class="payment_out_popup">
-                <div class="input-box">
-                  <input type="text" required />
-                  <label>현재 비밀번호</label>
-                </div>
 
-                <div class="input-box">
-                  <input type="text" required />
-                  <label>신규 비밀번호</label>
-                </div>
+            <div class="payment_out_popup_Area">
+                <div class="payment_out_popup">
+                    <div class="input-box">
+                      <input type="text" required />
+                      <label>현재 비밀번호</label>
+                    </div>
 
-                <div class="input-box">
-                  <input type="text" required />
-                  <label>신규 비밀번호 확인</label>
-                </div>
-                <div class="btns">
-                    <button class="no" onclick="paymentOutPopupOFF()"></button>
-                    <button class="yes"></button>
+                    <div class="input-box">
+                      <input type="text" required />
+                      <label>신규 비밀번호</label>
+                    </div>
+
+                    <div class="input-box">
+                      <input type="text" required />
+                      <label>신규 비밀번호 확인</label>
+                    </div>
+                    <div class="btns">
+                        <button class="no" onclick="paymentOutPopupOFF()"></button>
+                        <button class="yes"></button>
+                    </div>
                 </div>
             </div>
+
         </section>
 
     </div>

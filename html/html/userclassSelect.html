@@ -84,9 +84,9 @@
     <script>
     $(window).on('scroll', function () {
         if ($(window).scrollTop() > 250) { //원래 400이상인데 현재 스크롤이 1920해상도에서는 285까지밖에 안내려짐
-            $('.scrollTop').show();   // 보이기
+            $('.scrollTop').css({"opacity": 1,"pointer-events": "auto"})   // 보이기
         } else {
-            $('.scrollTop').hide();   // 숨기기
+            $('.scrollTop').css({"opacity": 0,"pointer-events": "none"})    // 숨기기
         }
         console.log($(window).scrollTop())
     });
@@ -341,6 +341,7 @@
                         
                         <div class="rightBtnbox">
                             <button class="call" onclick="samCall()">
+                                <span></span>
                                 <div>
                                     <div>
                                         <p class="t1"><b>선생님</b>을 부르고 싶으면<br>언제든<b>손 흔들어</b>주세요</p>
@@ -348,7 +349,7 @@
                                     </div>
                                 </div>
                             </button>
-                            <button class="scrollTop" onclick="scrollMoveTop()"></button>
+                            <button class="scrollTop" onclick="scrollMoveTop()"><span></span></button>
                         </div>
 
                         <!-- 내부 탭 콘텐츠 -->

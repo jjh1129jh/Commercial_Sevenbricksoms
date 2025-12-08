@@ -93,7 +93,7 @@
         $(".check_out_popup").removeClass("active")
     }
     function paymentOutPopupOFF() {
-        $(".payment_out_popup").removeClass("active")
+        $(".update_password_popup").removeClass("active")
     }
     function checkOutPopupON() {
         if($(".check_out_popup").hasClass("active")){
@@ -107,14 +107,14 @@
         }
     }
     function paymentOutPopupON() {
-        if($(".payment_out_popup").hasClass("active")){
+        if($(".update_password_popup").hasClass("active")){
             $(".update_password_popup_area").removeClass("active")
-            $(".payment_out_popup").removeClass("active")
+            $(".update_password_popup").removeClass("active")
         }else{
             checkOutPopupOFF()
             $(".dropdown-setting").removeClass("active")
             $(".update_password_popup_area").addClass("active")
-            $(".payment_out_popup").addClass("active")
+            $(".update_password_popup").addClass("active")
         }
     }
     function settingToggle() {
@@ -1014,7 +1014,7 @@
 
 
             <div class="update_password_popup_area">
-                <div class="payment_out_popup">
+                <div class="update_password_popup">
                     <img src="../image/Box_password_change.svg" alt="비밀번호 변경">
                     <h3>비밀번호 변경</h3>
                     <div class="input-box">

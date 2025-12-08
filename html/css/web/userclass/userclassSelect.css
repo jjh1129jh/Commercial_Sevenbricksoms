@@ -576,7 +576,7 @@
     align-items: center;
     justify-content: center;
 }
-.project_wrap .content_section .payment_out_popup_area{
+.project_wrap .content_section .update_password_popup_area{
     pointer-events: none;
     position: fixed;
     top:0;
@@ -586,7 +586,7 @@
     display: none;
     z-index: 101;
 }
-.project_wrap .content_section .payment_out_popup_area.active{
+.project_wrap .content_section .update_password_popup_area.active{
     display: flex;
     align-items: center;
     justify-content: center;

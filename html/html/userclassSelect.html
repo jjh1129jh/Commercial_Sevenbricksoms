@@ -108,12 +108,12 @@
     }
     function paymentOutPopupON() {
         if($(".payment_out_popup").hasClass("active")){
-            $(".payment_out_popup_area").removeClass("active")
+            $(".update_password_popup_area").removeClass("active")
             $(".payment_out_popup").removeClass("active")
         }else{
             checkOutPopupOFF()
             $(".dropdown-setting").removeClass("active")
-            $(".payment_out_popup_area").addClass("active")
+            $(".update_password_popup_area").addClass("active")
             $(".payment_out_popup").addClass("active")
         }
     }
@@ -1013,7 +1013,7 @@
             </div>
 
 
-            <div class="payment_out_popup_area">
+            <div class="update_password_popup_area">
                 <div class="payment_out_popup">
                     <img src="../image/Box_password_change.svg" alt="비밀번호 변경">
                     <h3>비밀번호 변경</h3>

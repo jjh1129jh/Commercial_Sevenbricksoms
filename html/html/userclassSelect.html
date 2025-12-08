@@ -66,7 +66,21 @@
     <script src="../js/web/common.js?v1.1"></script>
 
 
-    <!-- 퍼블 임시 함수, 확인 후 삭제해주세요. -->
+
+
+    <!-- 퍼블 필수 함수 삭제X -->
+    <script>
+    function NavHoverBackground(e) {
+        let dataKey = $(e).attr("key")
+        $("#navTabs").attr("class",`nav nav-tabs active${dataKey}`)
+    }
+    </script>
+    <!-- 퍼블 필수 함수 삭제X -->
+
+
+
+
+    <!-- 퍼블 확인용 임시 함수, 확인 후 삭제해주세요. -->
     <script>
     function checkOutPopupOFF() {
         $(".check_out_popup").removeClass("active")
@@ -117,7 +131,6 @@
         }
     }
     function dropdownToggle(e) {
-        console.log($(e))
         if($(e).hasClass("active")){
             $(e).removeClass("active")
         }else{
@@ -136,8 +149,24 @@
             $(".col-modify").removeClass("active")
         }
     }
+    function samCall() {
+        if($(".call").hasClass("active")){
+            $(".call").removeClass("active")
+        }else{
+            $(".call").addClass("active")
+        }
+    }
+    function scrollMoveTop() {
+        window.scrollTo({
+          top: 0,
+          left: 0,
+          behavior: 'smooth'
+        });
+    }
     </script>
-    <!-- 퍼블 임시 함수, 확인 후 삭제해주세요. -->
+    <!-- 퍼블 확인용 임시 함수, 확인 후 삭제해주세요. -->
+
+
 
 
 </head>
@@ -276,21 +305,21 @@
                         <!-- 내부 탭 메뉴 -->
                         <div class="tab_panel" role="tabpanel">
                             <div class="nav_box">
-                                <ul class="nav nav-tabs" role="tablist">
-                                    <li role="presentation" class="first presentation1">
-                                        <a class="plannerTab1 " href="#week" aria-controls="week" role="tab" data-toggle="tab"><span></span><p>WEEK 주간스케줄</p></a>
+                                <ul id="navTabs" class="nav nav-tabs active1" role="tablist">
+                                    <li role="presentation" class="first presentation1 active">
+                                        <a class="plannerTab1 " href="#week" aria-controls="week" role="tab" data-toggle="tab" onclick="NavHoverBackground(this)" key="1"><span></span><p>WEEK 주간스케줄</p></a>
                                     </li>
 
-                                    <li role="presentation" class="active presentation2">
-                                        <a class="plannerTab2 active" href="#todayPlan" aria-controls="bricks" role="tab" data-toggle="tab"><span></span><p>PLAN 만들기</p></a>
+                                    <li role="presentation" class="presentation2">
+                                        <a class="plannerTab2 active" href="#todayPlan" aria-controls="bricks" role="tab" data-toggle="tab" onclick="NavHoverBackground(this)" key="2"><span></span><p>PLAN 만들기</p></a>
                                     </li>
 
                                     <li role="presentation" class="presentation3">
-                                        <a class="plannerTab3" href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab"><span></span><p>DO 공부하기</p></a>
+                                        <a class="plannerTab3" href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab" onclick="NavHoverBackground(this)" key="3"><span></span><p>DO 공부하기</p></a>
                                     </li>
 
                                     <li role="presentation" class="presentation4">
-                                        <a class="plannerTab4" href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab"><span></span><p>Check & Action</p></a>
+                                        <a class="plannerTab4" href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab" onclick="NavHoverBackground(this)" key="4"><span></span><p>Check & Action</p></a>
                                     </li>
 
 
@@ -298,9 +327,12 @@
                             </div>
                         </div>
 
+                        <button class="call" onclick="samCall()"><div></div></button>
+                        <button class="scrollTop" onclick="scrollMoveTop()"></button>
+
                         <!-- 내부 탭 콘텐츠 -->
                         <div class="tab-content">
-                            <div role="tabpanel" class="tab-pane" id="week">
+                            <div role="tabpanel" class="tab-pane active" id="week">
                                 <div class="table_box_top">
                                     <div class="table_box_top_info">
                                         <div class="infoTitle"><img style="width:32px;" src="../image/calendar_green.svg" alt="주간 생활 스케줄"><h2>주간 생활 스케줄</h2></div>
@@ -580,7 +612,7 @@
                                 </div>
                             </div>
 
-                            <div role="tabpanel" class="tab-pane active" id="todayPlan">
+                            <div role="tabpanel" class="tab-pane" id="todayPlan">
                                 <div class="todayPlan_header">
                                     <button class="date_prevBtn"></button>
                                     <div class="date_centerArea">

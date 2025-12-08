@@ -9,6 +9,7 @@
 /********** content_left ************/
 .project_wrap .content_section .content_left {
     min-width: 368px;
+    height:100%;
     float: left;
     padding: 38px 22px 0;
     border-right: 1px solid #EEE;
@@ -190,7 +191,7 @@
 
 .project_wrap .content_section .content_left .left_bottom_article {
     width:100%;
-    height: 278px;
+    height: 170px;
     margin-top: 22px;
     border-radius: 16px;
     background: #F4F4F4;
@@ -200,7 +201,7 @@
     align-items: center;
 }
 
-.project_wrap .content_section .content_left .left_bottom_article .chatInfo img {width:38px;margin-bottom:13px;}
+.project_wrap .content_section .content_left .left_bottom_article .chatInfo img {width:38px;margin-bottom:8px;}
 
 .project_wrap .content_section .content_left .left_bottom_article .chat_box {
     width: 100%;
@@ -291,7 +292,7 @@
 
 /* -------------------------------------------------------content_right------------------------------------------------------- */
 .project_wrap .content_section .content_right {flex: 1;height: calc(100% - 80px);float: right;margin-left:368px;margin-top:80px;}
-.project_wrap .content_section .content_right article {height: 100%;padding: 45px 4%;position: relative;}
+.project_wrap .content_section .content_right article {height: 100%;padding: 45px 10.65%;position: relative;}
 /* .project_wrap .content_section .content_right article {height: 100%;padding: 45px 165px;position: relative;} */
 .project_wrap .content_section .content_right article .tab-content {margin-top: 20px;}
 /* -------------------------------------------------------content_right------------------------------------------------------- */
@@ -312,6 +313,38 @@
     align-items: center;
     justify-content: space-between;
     box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.05);
+    position: relative;
+}
+
+.project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs::before{
+    position: absolute;
+    height:44px;
+    content: '';
+    border-radius: 999px;
+    top:7.5px;
+    left:8px;
+    transition: 0.2s;
+}
+
+.project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs.active1::before{
+    background: linear-gradient(246deg, #32CD8B 55.27%, #95DDBE 106.01%);
+    width:180px;
+    transform: translateX(0);
+}
+.project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs.active2::before{
+    background: linear-gradient(195deg, #F2B819 29.92%, #F6E4B3 109.75%);
+    width:154px;
+    transform: translateX(184px);
+}
+.project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs.active3::before{
+    background: linear-gradient(247deg, #19B4F5 58.27%, #B5E9FF 105.91%);
+    width:145px;
+    transform: translateX(346px);
+}
+.project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs.active4::before{
+    background: linear-gradient(260deg, #915B41 51.64%, #FFDECE 161.28%);
+    width:173px;
+    transform: translateX(498px);
 }
 
 .project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs li {
@@ -322,15 +355,13 @@
     justify-content: center;
     padding:12px 0;
     border-radius: 999px;
+    z-index: 2;
+    transition: 0.2s;
 }
 .project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs li.presentation1{min-width:180px;}
 .project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs li.presentation2{min-width:154px;}
 .project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs li.presentation3{min-width:145px;}
 .project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs li.presentation4{min-width:173px;}
-.project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs li.active.presentation1{background: linear-gradient(246deg, #32CD8B 55.27%, #95DDBE 106.01%);}
-.project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs li.active.presentation2{background: linear-gradient(195deg, #F2B819 29.92%, #F6E4B3 109.75%);}
-.project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs li.active.presentation3{background: linear-gradient(247deg, #19B4F5 58.27%, #B5E9FF 105.91%);}
-.project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs li.active.presentation4{background: linear-gradient(260deg, #915B41 51.64%, #FFDECE 161.28%);}
 
 
 .project_wrap .content_section .content_right article .tab_panel .nav_box .nav-tabs li.first {margin-left: 0;}
@@ -590,8 +621,86 @@
     background-size: contain;
     border-radius: 12px;
 }
+
 /* -------------------------------------------------------content_right nav------------------------------------------------------- */
 
+.project_wrap .content_section .content_right article .tab-content .tab-pane{
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.project_wrap .content_section .content_right article .call{
+    position: fixed;
+    right:120px;
+    top:767px;
+    width:70px;
+    height:70px;
+    background: none;
+    background-image: url("../../../image/call.svg");
+    background-repeat: no-repeat;
+    background-size: 90%;
+    background-position: center center;
+}
+.project_wrap .content_section .content_right article .call:hover{
+    background-image: url("../../../image/call_hover.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center center;
+}
+.project_wrap .content_section .content_right article .call.active,
+.project_wrap .content_section .content_right article .call.active:hover{
+    background-image: url("../../../image/call_active.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center center;
+}
+.project_wrap .content_section .content_right article .call div{
+    position: relative;
+    width:100%;
+    height:100%;
+}
+.project_wrap .content_section .content_right article .call div::before{
+    position: absolute;
+    content: '';
+    display: block;
+    width:149px;
+    height:59px;
+    top:-65px;
+    left:50%;
+    transform: translateX(-50%);
+    background-image: url("../../../image/callBalloon.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+.project_wrap .content_section .content_right article .call.active div::before{
+    background-image: url("../../../image/callBalloon_active.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+.project_wrap .content_section .content_right article .scrollTop{
+    position: fixed;
+    right:125px;
+    top:842px;
+    width:59px;
+    height:59px;
+    background: none;
+    background-image: url("../../../image/scroll_Top_btn.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center center;
+}
 /* -------------------------------------------------------WEEK 주간스케줄------------------------------------------------------- */
 
 .project_wrap .content_section .content_right article .tab-content #week .table_box_top {
@@ -1438,25 +1547,27 @@
 
 /* 고해상도 태블릿 */
 @media only screen and (max-width:1480px) {
-.project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .cellArea .cell input{
-    font-size: 14px;
-}
+    .project_wrap .content_section .content_right article{padding:45px 10.65% 45px 4%;}
+    .project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .cellArea .cell input{
+        font-size: 14px;
+    }
 
-.project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-content,
-.project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-range,
-.project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-time{
-    font-size: 14px;
-}
-.project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .col-content input,
-.project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .col-range input{
-    font-size: 14px;
-}
-.project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .col-time .dropdown-btn > span{
-    font-size: 14px;
-}
-.project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .col-time .dropdown-list .dropdown-item{
-    font-size: 14px;
-}
+    .project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-content,
+    .project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-range,
+    .project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-time{
+        font-size: 14px;
+    }
+    .project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .col-content input,
+    .project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .col-range input{
+        font-size: 14px;
+    }
+    .project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .col-time .dropdown-btn > span{
+        font-size: 14px;
+    }
+    .project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .todayPlan-list .col-time .dropdown-list .dropdown-item{
+        font-size: 14px;
+    }
+    
 }
 
 

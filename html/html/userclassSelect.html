@@ -84,9 +84,9 @@
     <script>
     $(window).on('scroll', function () {
         if ($(window).scrollTop() > 250) { //원래 400이상인데 현재 스크롤이 1920해상도에서는 285까지밖에 안내려짐
-            $('.scrollTop').css({"opacity": 1,"pointer-events": "auto"})   // 보이기
+            $('.scrollTop').addClass('active');   // 보이기
         } else {
-            $('.scrollTop').css({"opacity": 0,"pointer-events": "none"})    // 숨기기
+            $('.scrollTop').removeClass('active');   // 숨기기
         }
     });
     function checkOutPopupOFF() {
@@ -170,6 +170,9 @@
           behavior: 'smooth'
         });
     }
+
+
+
     </script>
     <!-- 퍼블 확인용 임시 함수, 확인 후 삭제해주세요. -->
 

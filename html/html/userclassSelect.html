@@ -83,7 +83,7 @@
     <!-- 퍼블 확인용 임시 함수, 확인 후 삭제해주세요. -->
     <script>
     $(window).on('scroll', function () {
-        if ($(window).scrollTop() > 200) { //원래 400이상인데 현재 스크롤이 285까지밖에 안내려짐
+        if ($(window).scrollTop() > 250) { //원래 400이상인데 현재 스크롤이 1920해상도에서는 285까지밖에 안내려짐
             $('.scrollTop').show();   // 보이기
         } else {
             $('.scrollTop').hide();   // 숨기기
@@ -234,9 +234,9 @@
 
                 <div class="header_right">
                     <span>학습이 종료되면 꼭 학습종료 버튼을 눌러주세요.</span>
-                    <button class="check_out_btn" onclick="checkOutPopupON()"><span></span></button>
-                    <button class="payment_out_btn" ><span></span></button>
-                    <button class="setting_btn" onclick="settingToggle()"><span></span></button>
+                    <button class="check_out_btn" onclick="checkOutPopupON()"><span></span><p>학습종료</p></button>
+                    <button class="payment_out_btn" ><span></span><p>결제하기</p></button>
+                    <button class="setting_btn" onclick="settingToggle()"><span></span><p>설정</p></button>
                 </div>
 
                 <div class="dropdown-setting">
@@ -277,7 +277,11 @@
                         <p class="user managerName">박세븐</p>
                     </div>
                     <!--  -->
-                    <button class="shareBtn" id="screenShareBtn" onclick="shareToggle()"><span></span></button>  <!--퍼블 acitve 클래스 CSS있음 갈색배경-->
+                    <button class="shareBtn" id="screenShareBtn" onclick="shareToggle()">
+                        <span></span>
+                        <p class="p1">나의 화면 공유하기</p>
+                        <p class="p2">나의 화면 공유 중지하기</p>
+                    </button>  <!--퍼블 acitve 클래스 CSS있음 갈색배경-->
                 </div>
                 <div class="left_bottom_article">
                     <div class="chatInfo">
@@ -336,7 +340,14 @@
                         </div>
                         
                         <div class="rightBtnbox">
-                            <button class="call" onclick="samCall()"><div></div></button>
+                            <button class="call" onclick="samCall()">
+                                <div>
+                                    <div>
+                                        <p class="t1"><b>선생님</b>을 부르고 싶으면<br>언제든<b>손 흔들어</b>주세요</p>
+                                        <p class="t2"><b>잠시만 기다려주세요<br>선생님이 곧 말할거에요!</b></p>
+                                    </div>
+                                </div>
+                            </button>
                             <button class="scrollTop" onclick="scrollMoveTop()"></button>
                         </div>
 
@@ -351,7 +362,7 @@
                                     <div class="table_box_top_whiteBox">
                                         <div class="whiteBoxTitle"><img style="width:16px;" src="../image/electric bulb.svg" alt="쌤하고 주간 생활 스케줄 입력 방법"><h3>쌤하고 주간 생활 스케줄 입력 방법</h3></div>
                                         <p>스케줄에 드래그해서 영역을 선택하세요! 선택하면 바로 활동 메뉴가 나타나요!<br>자유시간과 빈칸은 공부가능시간에 포함됩니다.</p>
-                                        <button class="mysetting" onclick=""><img src="../image/mySetting.svg" alt="나의 활동 전체 관리"></button>
+                                        <button class="mysetting" onclick=""><img src="../image/mySetting.svg" alt="나의 활동 전체 관리"><span>나의 활동 전체 관리</span></button>
                                     </div>
                                 </div>
                                 <div class="table_box">
@@ -988,9 +999,12 @@
 
             <div class="check_out_popup_Area">
                 <div class="check_out_popup">
+                    <img src="../image/Box_study_end.svg" alt="학습을 종료하시겠습니까?">
+                    <h3>학습을 <span style="color:#F2B819">종료</span>하시겠습니까?</h3>
+                    <p>학습종료시 시스템에서 로그아웃됩니다.</p>
                     <div class="btns">
-                        <button class="no" onclick="checkOutPopupOFF()"></button>
-                        <button class="yes"></button>
+                        <button class="no" onclick="checkOutPopupOFF()">아니요</button>
+                        <button class="yes">예</button>
                     </div>
                 </div>
             </div>
@@ -998,6 +1012,8 @@
 
             <div class="payment_out_popup_Area">
                 <div class="payment_out_popup">
+                    <img src="../image/Box_password_change.svg" alt="비밀번호 변경">
+                    <h3>비밀번호 변경</h3>
                     <div class="input-box">
                       <input type="text" required />
                       <label>현재 비밀번호</label>
@@ -1013,8 +1029,8 @@
                       <label>신규 비밀번호 확인</label>
                     </div>
                     <div class="btns">
-                        <button class="no" onclick="paymentOutPopupOFF()"></button>
-                        <button class="yes"></button>
+                        <button class="no" onclick="paymentOutPopupOFF()">아니요</button>
+                        <button class="yes">예</button>
                     </div>
                 </div>
             </div>

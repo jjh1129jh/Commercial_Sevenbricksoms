@@ -639,10 +639,22 @@
     }
 }
 
-.project_wrap .content_section .content_right article .call{
+.project_wrap .content_section .content_right article .rightBtnbox{
     position: fixed;
-    right:120px;
-    top:767px;
+    right:2.5%;
+    top:50%;
+    transform: translateY(-50%);
+    height:135px;
+    width:70px;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 11;
+}
+
+.project_wrap .content_section .content_right article .call{
     width:70px;
     height:70px;
     background: none;
@@ -661,13 +673,18 @@
 .project_wrap .content_section .content_right article .call.active:hover{
     background-image: url("../../../image/call_active.svg");
     background-repeat: no-repeat;
-    background-size: contain;
+    background-size: 90%;
     background-position: center center;
 }
 .project_wrap .content_section .content_right article .call div{
+    opacity: 0;
+    pointer-events: none;
     position: relative;
     width:100%;
     height:100%;
+}
+.project_wrap .content_section .content_right article .call:hover div{
+    opacity: 1;
 }
 .project_wrap .content_section .content_right article .call div::before{
     position: absolute;
@@ -690,9 +707,6 @@
 }
 
 .project_wrap .content_section .content_right article .scrollTop{
-    position: fixed;
-    right:125px;
-    top:842px;
     width:59px;
     height:59px;
     background: none;
@@ -1545,9 +1559,19 @@
 
 /* 반응형 */
 
+/* qhd 보다 높은 해상도 */
+@media only screen and (min-width:2561px){
+    .project_wrap .content_section .content_right article {
+        padding: 45px 6.65%;
+    }
+}
+
 /* 고해상도 태블릿 */
 @media only screen and (max-width:1480px) {
+    .project_wrap .content_section .content_left{min-width: 310px;}
+    .project_wrap .content_section .content_right{margin-left:310px;}
     .project_wrap .content_section .content_right article{padding:45px 10.65% 45px 4%;}
+    .project_wrap .content_section .content_right article .call div::before{left:25%;}
     .project_wrap .content_section .content_right article .tab-content #todayPlan .todayPlan_container .cellArea .cell input{
         font-size: 14px;
     }

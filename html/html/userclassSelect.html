@@ -82,6 +82,14 @@
 
     <!-- 퍼블 확인용 임시 함수, 확인 후 삭제해주세요. -->
     <script>
+    $(window).on('scroll', function () {
+        if ($(window).scrollTop() > 200) { //원래 400이상인데 현재 스크롤이 285까지밖에 안내려짐
+            $('.scrollTop').show();   // 보이기
+        } else {
+            $('.scrollTop').hide();   // 숨기기
+        }
+        console.log($(window).scrollTop())
+    });
     function checkOutPopupOFF() {
         $(".check_out_popup").removeClass("active")
     }
@@ -326,9 +334,11 @@
                                 </ul>
                             </div>
                         </div>
-
-                        <button class="call" onclick="samCall()"><div></div></button>
-                        <button class="scrollTop" onclick="scrollMoveTop()"></button>
+                        
+                        <div class="rightBtnbox">
+                            <button class="call" onclick="samCall()"><div></div></button>
+                            <button class="scrollTop" onclick="scrollMoveTop()"></button>
+                        </div>
 
                         <!-- 내부 탭 콘텐츠 -->
                         <div class="tab-content">

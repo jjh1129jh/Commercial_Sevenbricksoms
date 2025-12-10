@@ -244,7 +244,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .project_wrap .content_section .content_left .left_bottom_article .chat_box {
     width: 100%;
-    height: calc(100% - 65px);
+    height: 100%;
     padding: 0 20px 36px;
     position: absolute;
     left: 0;

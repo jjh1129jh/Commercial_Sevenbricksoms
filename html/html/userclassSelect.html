@@ -290,6 +290,31 @@
                         <img src="../image/chat_balloon.svg" alt="채팅 아이콘">
                         <p>선생님과 대화/채팅 상담이 진행되면<br>채팅 기능이 활성화 됩니다.</p>
                     </div>
+
+                    <!-- 채팅방 활성화 예시 -->
+                    <div class="chat_box chat_start">
+                        <div class="chat_content" id="oneChattingList">
+
+                            <div class="me_box">
+                                <p class="speech_bubble">2</p>
+                            </div>
+
+                            <div class="you_box">
+                                <p class="student_name">슈퍼관리자</p>
+                                <p class="speech_bubble">33</p>
+                            </div>
+
+                        </div>
+                        <div class="send_box">
+                            <button class="chat_activate_btn" id="insertClassTalkBtn">1 : 1 상담요청</button>
+                            <!--<button class="chat_cancel_btn" id="deleteClassTalkBtn" style="display:none;">1 : 1 상담취소</button>-->
+                            <div class="form_box">
+                                <input type="text" id="chattingOneContent" placeholder="메시지를 입력하세요." onkeypress="fn_chattingOneEnter(event)">
+                                <button class="send_btn"><img src="../image/send.svg" alt="보내기"></button>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- 퍼블 추후 퍼블리싱을 위해 채팅창 주석처리 -->
                     <!-- <div class="chat_box">
                         <div class="chat_content" id="oneChattingList">

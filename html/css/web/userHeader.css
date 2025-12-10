@@ -1,3 +1,7 @@
+* {
+    font-family: 'Wanted Sans', sans-serif;
+}
+
 .project_wrap { 
     width:100%;
     min-height:100vh;
@@ -83,7 +87,7 @@
     align-items: center;
 }
 .project_wrap .header_section .header_content .header_right > span{
-    font-family: 'WantedSans-Regular';
+    font-weight: 400;
     color: #B5B5B5;
     font-size: 14px;
     line-height: 100%; /* 14px */
@@ -123,7 +127,7 @@
 .project_wrap .header_section .header_content .header_right .check_out_btn p{
     margin-left:2px;
     color: #FFF;
-    font-family: 'WantedSans-Medium';
+    font-weight: 500;
     font-size: 16px;
     line-height: 100%; /* 16px */
     letter-spacing: -0.16px;
@@ -160,7 +164,7 @@
     margin-left:2px;
     color: #A4A4A4;
     font-size: 16px;
-    font-family: 'WantedSans-Medium';
+    font-weight: 500;
     line-height: 100%; /* 16px */
     letter-spacing: -0.16px;
 }
@@ -197,7 +201,7 @@
 .project_wrap .header_section .header_content .header_right .setting_btn p{
     color: #A4A4A4;
     font-size: 16px;
-    font-family: 'WantedSans-Medium';
+    font-weight: 500;
     line-height: 100%; /* 16px */
     letter-spacing: -0.16px;
 }
@@ -298,7 +302,7 @@
 }
 .project_wrap .header_section .header_content .dropdown-setting .dropdown-item p{
     color: #575757;
-    font-family: 'WantedSans-Regular';
+    font-weight: 400;
     font-size: 14px;
     line-height: 100%; /* 14px */
 }

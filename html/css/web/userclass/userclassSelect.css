@@ -2018,7 +2018,7 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell > p{
     color: #8A8A8A;
     font-weight: 500;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 100%; /* 12px */
     letter-spacing: -0.12px;
     display: flex;
@@ -2170,7 +2170,7 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-list_header > div{
     color: #8A8A8A;
     font-weight: 500;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 100%; /* 12px */
     letter-spacing: -0.12px;
 }
@@ -2246,7 +2246,7 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-source  { flex: 0 0 10%;min-width: 85px; }
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-subject { flex: 0 0 10%;min-width: 90px; }
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content { flex: 1 1 0; min-width: 120px; margin-right:18px;}
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range   { flex: 1 1 0; min-width: 120px; margin-right:18px;}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range   { flex: 1 1 0; margin-right:18px;}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-review  { flex: 0 0 auto; min-width: 110px;}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time    { flex: 0 0 8%; min-width: 80px; }
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify  { flex: 0 0 130px; min-width: 120px;}
@@ -2361,7 +2361,7 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-source .source.academy{background-image: url("../../../image/icon_academy.svg");background-repeat: no-repeat;background-size: 20px;background-position: center center;}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-source .source.personal{background-image: url("../../../image/icon_personal.svg");background-repeat: no-repeat;background-size: 20px;background-position: center center;}
 
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-source p{font-weight: 600;font-size: 14px;line-height: 100%; /* 14px */letter-spacing: -0.14px;}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-source p{font-weight: 600;font-size: 16px;line-height: 100%; /* 14px */letter-spacing: -0.14px;}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-source p.school{color:#32CD8B}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-source p.academy{color:#A16C52}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-source p.personal{color:#F2B819}
@@ -2376,7 +2376,7 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject .subject.diary{background-image: url("../../../image/icon_diary.svg");background-repeat: no-repeat;background-size: 20px;background-position: center center;}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject .subject.etc{background-image: url("../../../image/icon_etc.svg");background-repeat: no-repeat;background-size: 20px;background-position: center center;}
 
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject p{font-weight: 600;font-size: 14px;line-height: 100%; /* 14px */letter-spacing: -0.14px;}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject p{font-weight: 600;font-size: 16px;line-height: 100%; /* 14px */letter-spacing: -0.14px;}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject p.math{color:#1E95D4}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject p.korean{color:#32CD8B}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject p.english{color:#FF7272}
@@ -2411,14 +2411,14 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div p{
     color: #3A3A3A;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 100%; /* 16px */
     letter-spacing: -0.16px;
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div span{
     color: #8A8A8A;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 400;
     line-height: 100%; /* 14px */
     letter-spacing: -0.14px;
@@ -2606,11 +2606,12 @@ body.dragging * {
     /* PLAN 만들기 */
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell input{
         font-size: 14px;
-    }col-range
-
+    }
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-time p{
         font-size: 14px;
     }
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div span{font-size: 14px;}
+
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div p,
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content input,
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range input,

@@ -205,7 +205,7 @@
     <!-- 퍼블 확인용 임시 함수, 확인 후 삭제해주세요. -->
 
     <!-- 퍼블 확인용 임시 함수, 확인 후 삭제해주세요. 드래그 샘플 기능만 모음-->
-<script>
+    <script>
     // ============================================
     // 시간 배열
     // ============================================
@@ -530,7 +530,7 @@
       
       initializeHardcodedTables();
     });
-</script>
+    </script>
     <!-- 퍼블 확인용 임시 함수, 확인 후 삭제해주세요. 드래그 샘플 기능만 모음 -->
 
 
@@ -637,7 +637,7 @@
                     <button class="shareBtn" id="screenShareBtn" onclick="shareToggle()">
                         <span></span>
                         <p class="p1">나의 화면 공유하기</p>
-                        <p class="p2">나의 화면 공유 중지하기</p>
+                        <p class="p2">나의 화면 공유하기</p>
                     </button>  <!--퍼블 acitve 클래스 CSS있음 갈색배경-->
                 </div>
                 <div class="left_bottom_article">
@@ -1517,7 +1517,7 @@
                                         </div>
                                         <div class="input_quickly">
                                             <h4><img src="../image/planner_icon_1.svg" alt="학교시간 바로 입력하기">학교시간 자동 입력하기</h4>
-                                            <p>월요일 - 금요일 9AM - 2PM</p>
+                                            <p>월요일 - 금요일   09:00 - 14:00</p>
                                             <div><p>Click!</p></div>
                                         </div>
                                     </div>
@@ -1679,46 +1679,83 @@
                                       <!-- 헤더 -->
                                       <div class="todayPlan-list_header">
                                         <div class="col col-drag"></div>
-                                        <div class="col col-order">순서</div>
                                         <div class="col col-source">출처</div>
                                         <div class="col col-subject">과목</div>
-                                        <div class="col col-content">교재/콘텐츠</div>
-                                        <div class="col col-range">교재 범위</div>
+                                        <div class="col col-content">교재/콘텐츠 및 학습 범위</div>
+                                        <div class="col col-range"></div>
                                         <div class="col col-review"></div>
                                         <div class="col col-time">목표 시간</div>
                                         <div class="col col-modify"></div>
                                         <div class="col col-check">완료여부</div>
                                       </div>
+
+                                      <!-- 리스트 없을 경우 -->
+                                       <div class="todayPlan_empty_box"> <!-- 퍼블 기본값은 display none 플랜 리스트가 비었을경우엔 초기 실행시에 todayPlan_empty_box에 active 추가 -->
+                                            <img src="../image/icon_add_object.svg" alt="오늘의 플랜 추가">
+                                            <h2>오늘의 PLAN이 없어요!</h2>
+                                            <p>PLAN을 채워주세요!</p>
+                                       </div>
+                                      <!-- 리스트 없을 경우 -->
                                     
                                       <!-- 리스트 -->
                                       <ul class="todayPlan-items">
                                     
                                         <li class="todayPlan-item">
                                             <div class="col col-drag"><span class="drag-handle">⋮⋮</span></div>
-                                            <div class="col col-order"><span>1</span></div>
                                             <div class="col col-source">
-                                                <span class="source school"></span><p class="school">학교</p>
-                                                <!-- <span class="source academy"></span><p class="academy">학원</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
-                                                <!-- <span class="source personal"></span><p class="personal">개인</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <span class="source confirmed school"></span><p class="confirmed school">학교</p>
+                                                <!-- <span class="source confirmed academy"></span><p class="confirmed academy">학원</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="source confirmed personal"></span><p class="confirmed personal">개인</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <div class="dropdown modify" onclick="dropdownToggle(this)">
+                                                  <button class="dropdown-btn">
+                                                    <span><img class="icon" src="../image/icon_school.svg" alt="">학교</span>
+                                                    <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                  </button>
+                                                  <div class="dropdown-list">
+                                                    <div class="dropdown-item school"><img class="icon" src="../image/icon_school.svg" alt="">학교</div>
+                                                    <div class="dropdown-item academy"><img class="icon" src="../image/icon_academy.svg" alt="">학원</div>
+                                                    <div class="dropdown-item personal"><img class="icon" src="../image/icon_personal.svg" alt="">개인</div>
+                                                  </div>
+                                                </div>
                                             </div>
                                             <div class="col col-subject">
-                                                <span class="subject math"></span><p class="math">수학</p>
-                                                <!-- <span class="subject korean"></span><p class="korean">국어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
-                                                <!-- <span class="subject english"></span><p class="english">영어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
-                                                <!-- <span class="subject society"></span><p class="society">사회</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
-                                                <!-- <span class="subject science"></span><p class="science">과학</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
-                                                <!-- <span class="subject hanja"></span><p class="hanja">한자</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
-                                                <!-- <span class="subject reading"></span><p class="reading">독서</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
-                                                <!-- <span class="subject diary"></span><p class="diary">일기</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
-                                                <!-- <span class="subject etc"></span><p class="etc">기타</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <span class="subject confirmed math confirmed"></span><p class="confirmed math">수학</p>
+                                                <!-- <span class="subject confirmed korean"></span><p class="confirmed korean">국어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed english"></span><p class="confirmed english">영어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed society"></span><p class="confirmed society">사회</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed science"></span><p class="confirmed science">과학</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed hanja"></span><p class="confirmed hanja">한자</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed reading"></span><p class="confirmed reading">독서</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed diary"></span><p class="confirmed diary">일기</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed etc"></span><p class="confirmed etc">기타</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <div class="dropdown modify" onclick="dropdownToggle(this)">
+                                                     <button class="dropdown-btn">
+                                                       <span><img class="icon" src="../image/icon_math.svg" alt="">수학</span>
+                                                       <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                     </button>
+                                                     <div class="dropdown-list">
+                                                       <div class="dropdown-item math"><img class="icon" src="../image/icon_math.svg" alt="">수학</div>
+                                                       <div class="dropdown-item korean"><img class="icon" src="../image/icon_korean.svg" alt="">국어</div>
+                                                       <div class="dropdown-item english"><img class="icon" src="../image/icon_english.svg" alt="">영어</div>
+                                                       <div class="dropdown-item society"><img class="icon" src="../image/icon_society.svg" alt="">사회</div>
+                                                       <div class="dropdown-item science"><img class="icon" src="../image/icon_science.svg" alt="">과학</div>
+                                                       <div class="dropdown-item hanja"><img class="icon" src="../image/icon_hanja.svg" alt="">한자</div>
+                                                       <div class="dropdown-item reading"><img class="icon" src="../image/icon_reading.svg" alt="">독서</div>
+                                                       <div class="dropdown-item diary"><img class="icon" src="../image/icon_diary.svg" alt="">일기</div>
+                                                       <div class="dropdown-item etc"><img class="icon" src="../image/icon_etc.svg" alt="">기타</div>
+                                                     </div>
+                                                </div>
                                             </div>
                                             <div class="col col-content">
-                                                <p class="confirmed">쎈수학 4-1</p>
+                                                <div class="confirmed">
+                                                    <p>쎈수학 4-2</p>
+                                                    <span>학습범위는 어디까지 정해야하는 것인가 학습범위는 어디까지</span>
+                                                </div>
+                                                
                                                 <input class="modify" type="text" placeholder="교재/콘텐츠 수정"></input>
                                             </div>
                                             <div class="col col-range">
-                                                <p class="confirmed">2단원 3번 문제</p>
-                                                <input class="modify" type="text" placeholder="교재 범위 수정"></input>
+                                                <input class="modify" type="text" placeholder="학습 범위 수정"></input>
                                             </div>
                                             <div class="col col-review">
                                                 <span class="review">
@@ -1727,7 +1764,7 @@
                                                 </span>
                                             </div>
                                             <div class="col col-time">
-                                                <p class="confirmed">20분</p>
+                                                <p class="confirmed"><img src="../image/icon_targetTime.svg" alt="목표시간">20분</p>
                                                 <div class="dropdown modify" onclick="dropdownToggle(this)">
                                                   <button class="dropdown-btn">
                                                     <span>20분</span>
@@ -1747,6 +1784,7 @@
                                                 <div class="confirmed">
                                                     <button class="modifyBtn" onclick="modifyMod(this)">수정</button>
                                                     <button class="deleteBtn">삭제</button>
+                                                    <button class="review_closeBtn">취소</button> <!--퍼블 복습플랜 전용 취소버튼 closeBtn와 기능 다름 -->
                                                 </div>
                                                 <div class="modify">
                                                     <button class="saveBtn">저장</button>
@@ -1756,22 +1794,62 @@
                                             <div class="col col-check"><label class="img-checkbox"><input type="checkbox"><div class="checkmark"></div></label></div>
                                         </li>
                                     
-                                        <li class="todayPlan-item">
+                                        <li class="todayPlan-item review_item"> <!-- 퍼블 복습 플랜은 review_item 추가 -->
                                             <div class="col col-drag"><span class="drag-handle">⋮⋮</span></div>
-                                            <div class="col col-order"><span>1</span></div>
                                             <div class="col col-source">
-                                                <span class="source school"></span><p class="school">학교</p>
+                                                <span class="source confirmed school"></span><p class="confirmed school">학교</p>
+                                                <!-- <span class="source confirmed academy"></span><p class="confirmed academy">학원</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="source confirmed personal"></span><p class="confirmed personal">개인</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <div class="dropdown modify" onclick="dropdownToggle(this)">
+                                                  <button class="dropdown-btn">
+                                                    <span><img class="icon" src="../image/icon_school.svg" alt="">학교</span>
+                                                    <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                  </button>
+                                                  <div class="dropdown-list">
+                                                    <div class="dropdown-item school"><img class="icon" src="../image/icon_school.svg" alt="">학교</div>
+                                                    <div class="dropdown-item academy"><img class="icon" src="../image/icon_academy.svg" alt="">학원</div>
+                                                    <div class="dropdown-item personal"><img class="icon" src="../image/icon_personal.svg" alt="">개인</div>
+                                                  </div>
+                                                </div>
                                             </div>
                                             <div class="col col-subject">
-                                                <span class="subject math"></span><p class="math">수학</p>
+                                                <span class="subject confirmed math confirmed"></span><p class="confirmed math">수학</p>
+                                                <!-- <span class="subject confirmed korean"></span><p class="confirmed korean">국어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed english"></span><p class="confirmed english">영어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed society"></span><p class="confirmed society">사회</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed science"></span><p class="confirmed science">과학</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed hanja"></span><p class="confirmed hanja">한자</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed reading"></span><p class="confirmed reading">독서</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed diary"></span><p class="confirmed diary">일기</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed etc"></span><p class="confirmed etc">기타</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <div class="dropdown modify" onclick="dropdownToggle(this)">
+                                                     <button class="dropdown-btn">
+                                                       <span><img class="icon" src="../image/icon_math.svg" alt="">수학</span>
+                                                       <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                     </button>
+                                                     <div class="dropdown-list">
+                                                       <div class="dropdown-item math"><img class="icon" src="../image/icon_math.svg" alt="">수학</div>
+                                                       <div class="dropdown-item korean"><img class="icon" src="../image/icon_korean.svg" alt="">국어</div>
+                                                       <div class="dropdown-item english"><img class="icon" src="../image/icon_english.svg" alt="">영어</div>
+                                                       <div class="dropdown-item society"><img class="icon" src="../image/icon_society.svg" alt="">사회</div>
+                                                       <div class="dropdown-item science"><img class="icon" src="../image/icon_science.svg" alt="">과학</div>
+                                                       <div class="dropdown-item hanja"><img class="icon" src="../image/icon_hanja.svg" alt="">한자</div>
+                                                       <div class="dropdown-item reading"><img class="icon" src="../image/icon_reading.svg" alt="">독서</div>
+                                                       <div class="dropdown-item diary"><img class="icon" src="../image/icon_diary.svg" alt="">일기</div>
+                                                       <div class="dropdown-item etc"><img class="icon" src="../image/icon_etc.svg" alt="">기타</div>
+                                                     </div>
+                                                </div>
                                             </div>
                                             <div class="col col-content">
-                                                <p class="confirmed">쎈수학 4-1</p>
+                                                <div class="confirmed">
+                                                    <p>쎈수학 4-2</p>
+                                                    <span>학습범위는 어디까지 정해야하는 것인가 학습범위는 어디까지</span>
+                                                </div>
+                                                
                                                 <input class="modify" type="text" placeholder="교재/콘텐츠 수정"></input>
                                             </div>
                                             <div class="col col-range">
-                                                <p class="confirmed">2단원 3번 문제</p>
-                                                <input class="modify" type="text" placeholder="교재 범위 수정"></input>
+                                                <input class="modify" type="text" placeholder="학습 범위 수정"></input>
                                             </div>
                                             <div class="col col-review">
                                                 <span class="review">
@@ -1780,7 +1858,7 @@
                                                 </span>
                                             </div>
                                             <div class="col col-time">
-                                                <p class="confirmed">20분</p>
+                                                <p class="confirmed"><img src="../image/icon_targetTime.svg" alt="목표시간">20분</p>
                                                 <div class="dropdown modify" onclick="dropdownToggle(this)">
                                                   <button class="dropdown-btn">
                                                     <span>20분</span>
@@ -1800,59 +1878,7 @@
                                                 <div class="confirmed">
                                                     <button class="modifyBtn" onclick="modifyMod(this)">수정</button>
                                                     <button class="deleteBtn">삭제</button>
-                                                </div>
-                                                <div class="modify">
-                                                    <button class="saveBtn">저장</button>
-                                                    <button class="closeBtn" onclick="modifyMod(this)">취소</button>
-                                                </div>
-                                            </div>
-                                            <div class="col col-check"><label class="img-checkbox"><input type="checkbox"><div class="checkmark"></div></label></div>
-                                        </li>
-                                    
-                                        <li class="todayPlan-item">
-                                            <div class="col col-drag"><span class="drag-handle">⋮⋮</span></div>
-                                            <div class="col col-order"><span>1</span></div>
-                                            <div class="col col-source">
-                                                <span class="source school"></span><p class="school">학교</p>
-                                            </div>
-                                            <div class="col col-subject">
-                                                <span class="subject math"></span><p class="math">수학</p>
-                                            </div>
-                                            <div class="col col-content">
-                                                <p class="confirmed">쎈수학 4-1</p>
-                                                <input class="modify" type="text" placeholder="교재/콘텐츠 수정"></input>
-                                            </div>
-                                            <div class="col col-range">
-                                                <p class="confirmed">2단원 3번 문제</p>
-                                                <input class="modify" type="text" placeholder="교재 범위 수정"></input>
-                                            </div>
-                                            <div class="col col-review">
-                                                <span class="review">
-                                                    <span class="month">11</span>월
-                                                    <span class="day">20</span>일 복습
-                                                </span>
-                                            </div>
-                                            <div class="col col-time">
-                                                <p class="confirmed">20분</p>
-                                                <div class="dropdown modify" onclick="dropdownToggle(this)">
-                                                  <button class="dropdown-btn">
-                                                    <span>20분</span>
-                                                    <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
-                                                  </button>
-                                                  <div class="dropdown-list">
-                                                    <div class="dropdown-item">10분</div>
-                                                    <div class="dropdown-item">20분</div>
-                                                    <div class="dropdown-item">30분</div>
-                                                    <div class="dropdown-item">40분</div>
-                                                    <div class="dropdown-item">50분</div>
-                                                    <div class="dropdown-item">60분</div>
-                                                  </div>
-                                                </div>
-                                            </div>
-                                            <div class="col col-modify">
-                                                <div class="confirmed">
-                                                    <button class="modifyBtn" onclick="modifyMod(this)">수정</button>
-                                                    <button class="deleteBtn">삭제</button>
+                                                    <button class="review_closeBtn">취소</button> <!--퍼블 복습플랜 전용 취소버튼 closeBtn와 기능 다름 -->
                                                 </div>
                                                 <div class="modify">
                                                     <button class="saveBtn">저장</button>
@@ -1864,20 +1890,60 @@
                                     
                                         <li class="todayPlan-item" disabled> <!-- 퍼블 완료된 플랜은 disabled처리 -->
                                             <div class="col col-drag"><span class="drag-handle">⋮⋮</span></div>
-                                            <div class="col col-order"><span>1</span></div>
                                             <div class="col col-source">
-                                                <span class="source school"></span><p class="school">학교</p>
+                                                <span class="source confirmed school"></span><p class="confirmed school">학교</p>
+                                                <!-- <span class="source confirmed academy"></span><p class="confirmed academy">학원</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="source confirmed personal"></span><p class="confirmed personal">개인</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <div class="dropdown modify" onclick="dropdownToggle(this)">
+                                                  <button class="dropdown-btn">
+                                                    <span><img class="icon" src="../image/icon_school.svg" alt="">학교</span>
+                                                    <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                  </button>
+                                                  <div class="dropdown-list">
+                                                    <div class="dropdown-item school"><img class="icon" src="../image/icon_school.svg" alt="">학교</div>
+                                                    <div class="dropdown-item academy"><img class="icon" src="../image/icon_academy.svg" alt="">학원</div>
+                                                    <div class="dropdown-item personal"><img class="icon" src="../image/icon_personal.svg" alt="">개인</div>
+                                                  </div>
+                                                </div>
                                             </div>
                                             <div class="col col-subject">
-                                                <span class="subject math"></span><p class="math">수학</p>
+                                                <span class="subject confirmed math confirmed"></span><p class="confirmed math">수학</p>
+                                                <!-- <span class="subject confirmed korean"></span><p class="confirmed korean">국어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed english"></span><p class="confirmed english">영어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed society"></span><p class="confirmed society">사회</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed science"></span><p class="confirmed science">과학</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed hanja"></span><p class="confirmed hanja">한자</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed reading"></span><p class="confirmed reading">독서</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed diary"></span><p class="confirmed diary">일기</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <!-- <span class="subject confirmed etc"></span><p class="confirmed etc">기타</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                <div class="dropdown modify" onclick="dropdownToggle(this)">
+                                                     <button class="dropdown-btn">
+                                                       <span><img class="icon" src="../image/icon_math.svg" alt="">수학</span>
+                                                       <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                     </button>
+                                                     <div class="dropdown-list">
+                                                       <div class="dropdown-item math"><img class="icon" src="../image/icon_math.svg" alt="">수학</div>
+                                                       <div class="dropdown-item korean"><img class="icon" src="../image/icon_korean.svg" alt="">국어</div>
+                                                       <div class="dropdown-item english"><img class="icon" src="../image/icon_english.svg" alt="">영어</div>
+                                                       <div class="dropdown-item society"><img class="icon" src="../image/icon_society.svg" alt="">사회</div>
+                                                       <div class="dropdown-item science"><img class="icon" src="../image/icon_science.svg" alt="">과학</div>
+                                                       <div class="dropdown-item hanja"><img class="icon" src="../image/icon_hanja.svg" alt="">한자</div>
+                                                       <div class="dropdown-item reading"><img class="icon" src="../image/icon_reading.svg" alt="">독서</div>
+                                                       <div class="dropdown-item diary"><img class="icon" src="../image/icon_diary.svg" alt="">일기</div>
+                                                       <div class="dropdown-item etc"><img class="icon" src="../image/icon_etc.svg" alt="">기타</div>
+                                                     </div>
+                                                </div>
                                             </div>
                                             <div class="col col-content">
-                                                <p class="confirmed">쎈수학 4-1</p>
+                                                <div class="confirmed">
+                                                    <p>쎈수학 4-2</p>
+                                                    <span>학습범위는 어디까지 정해야하는 것인가 학습범위는 어디까지</span>
+                                                </div>
+                                                
                                                 <input class="modify" type="text" placeholder="교재/콘텐츠 수정"></input>
                                             </div>
                                             <div class="col col-range">
-                                                <p class="confirmed">2단원 3번 문제</p>
-                                                <input class="modify" type="text" placeholder="교재 범위 수정"></input>
+                                                <input class="modify" type="text" placeholder="학습 범위 수정"></input>
                                             </div>
                                             <div class="col col-review">
                                                 <span class="review">
@@ -1886,7 +1952,7 @@
                                                 </span>
                                             </div>
                                             <div class="col col-time">
-                                                <p class="confirmed">20분</p>
+                                                <p class="confirmed"><img src="../image/icon_targetTime.svg" alt="목표시간">20분</p>
                                                 <div class="dropdown modify" onclick="dropdownToggle(this)">
                                                   <button class="dropdown-btn">
                                                     <span>20분</span>
@@ -1906,6 +1972,7 @@
                                                 <div class="confirmed">
                                                     <button class="modifyBtn" onclick="modifyMod(this)">수정</button>
                                                     <button class="deleteBtn">삭제</button>
+                                                    <button class="review_closeBtn">취소</button> <!--퍼블 복습플랜 전용 취소버튼 closeBtn와 기능 다름 -->
                                                 </div>
                                                 <div class="modify">
                                                     <button class="saveBtn">저장</button>

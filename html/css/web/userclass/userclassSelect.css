@@ -209,6 +209,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .project_wrap .content_section .content_left .left_top_article .shareBtn.active span{
     width:20px;
+    height:20px;
     background-image: url("../../../image/cam_off.svg");
     background-repeat: no-repeat;
     background-size: contain;    
@@ -978,7 +979,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .project_wrap .content_section .content_right article .tab-content .week .table_box_top .table_box_top_whiteBox{
     width:100%;
-    padding: 30px 50px;
+    padding: 16px 20px;
     border-radius: 20px;
     border: 1px solid #E6E6E6;
     background: #FFF;
@@ -1150,7 +1151,7 @@ h1, h2, h3, h4, h5, h6 {
 
 
 .project_wrap .content_section .content_right article .tab-content .week .table_box {
-    margin-top: 60px;
+    margin-top: 20px;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -2075,6 +2076,8 @@ body.dragging * {
     font-size: 16px;
     line-height: 100%; /* 16px */
     letter-spacing: -0.16px;
+    display: flex;
+    align-items: center;
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell5 .dropdown-btn{padding:10px 22px;}
@@ -2150,6 +2153,11 @@ body.dragging * {
     flex-direction: row;
     justify-content: center;
 }
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell6 .planAdd:hover{
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%), linear-gradient(195deg, #F2B819 29.92%, #F6E4B3 109.75%), #F2B819;
+    box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.30);
+}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell6 .planAdd > img{margin-left:4px;}
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-list_header{
@@ -2167,19 +2175,61 @@ body.dragging * {
     letter-spacing: -0.12px;
 }
 
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan_empty_box{
+    display: none;
+    width: 100%;
+    height: 259px;
+    align-items: center;
+    border-radius: 20px;
+    background: #FFF;
+    box-shadow: 0 2px 7.6px 0 rgba(0, 0, 0, 0.05);
+    margin-top:22px;
+}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan_empty_box.active{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;  
+}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan_empty_box img{
+    width:46px;
+    aspect-ratio: 1/1;
+}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan_empty_box h2{
+    margin-top:24px;
+    color: #8A8A8A;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 100%; /* 20px */
+    letter-spacing: -0.2px;
+}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan_empty_box p{
+    margin-top:10px;
+    color: #B5B5B5;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 100%; /* 16px */
+    letter-spacing: -0.16px;
+}
+
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items{
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item{
     width:100%;
-    height:70px;
+    height:105px;
     border-radius: 20px;
     border: 1px solid #E6E6E6;
     background: #FFF;
     box-shadow: 0 2px 7.6px 0 rgba(0, 0, 0, 0.05);
     display: flex;
     align-items: center;
-    padding: 15px 25px;
+    padding: 30px;
     margin-top:14px;
     cursor: pointer;
 }
@@ -2190,10 +2240,9 @@ body.dragging * {
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item:first-child{margin-top:0;}
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item:last-child{margin-bottom:240px;}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item:last-child{margin-bottom:420px;}
 
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-drag    { width: 50px; display:flex; gap:6px; align-items:center; }
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-order   { width: 50px; display:flex; gap:6px; align-items:center; }
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-drag    { width: 42px; display:flex; gap:6px; align-items:center; }
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-source  { flex: 0 0 10%;min-width: 85px; }
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-subject { flex: 0 0 10%;min-width: 90px; }
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content { flex: 1 1 0; min-width: 120px; margin-right:18px;}
@@ -2212,21 +2261,94 @@ body.dragging * {
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-drag > span{
     color: #3A3A3A;
-    font-size: 18px;
+    font-size: 32px;
     line-height: 100%;
     letter-spacing: -0.18px;
     font-weight: 400;
 }
 
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-content,
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-range,
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-time{
+/* col-source, col-subject, col-time 드롭다운 공통 */
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown {position: relative;width: 100%;}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown .icon{margin-right:12px;}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 13px;
+    border-radius: 999px;
+    border: 1px solid #E6E6E6;
+    background: #FFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     color: #3A3A3A;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 400;
     line-height: 100%; /* 16px */
     letter-spacing: -0.16px;
+    transition: all 0.3s;
 }
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-btn > span{
+    color: #3A3A3A;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 100%;
+    letter-spacing: -0.16px; 
+    display: flex;
+    align-items: center;
+}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-icon {
+    transition: transform 0.3s;
+    font-size: 12px;
+    color: #718096;
+}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown.active .dropdown-icon {
+    transform: rotate(180deg);
+}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    width: 100%;
+    height:0;
+    background: white;
+    border: 1px solid #3A3A3A;
+    border-radius: 22px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform-origin: top center;
+    z-index: 100;
+}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown.active .dropdown-list {
+    opacity: 1;
+    visibility: visible;
+    animation: bounceIn 0.4s cubic-bezier(0.5, 0.3, 0.3, 1);
+    height:unset;
+}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-list .dropdown-item {
+    padding: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background-color: #FFF;
+    border-bottom: 1px solid #f0f0f0;
+    color: #3A3A3A;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 100%;
+    letter-spacing: -0.16px; 
+    display: flex;
+    align-items: center;
+}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-list .dropdown-item:last-child {border-bottom: none;}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-list .dropdown-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #4a5568;
+    margin-bottom: 8px;
+}
+/* col-source, col-subject, col-time 드롭다운 공통 */
 
 /* col-source, col-subject */
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-source,
@@ -2264,9 +2386,48 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject p.reading{color:#9B7EBD}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject p.diary{color:#FFD93D}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject p.etc{color:#96A6A7}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-source .dropdown-btn,
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject .dropdown-btn{
+    padding:10px;
+    width:calc(100% - 10px);
+}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-source .dropdown-list,
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-subject .dropdown-list{
+    width:calc(100% - 10px);
+}
+
+
 /* col-source, col-subject */
 
-/* col-content, col-range input */
+/* col-content */
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div p{
+    color: #3A3A3A;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 100%; /* 16px */
+    letter-spacing: -0.16px;
+}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div span{
+    color: #8A8A8A;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 100%; /* 14px */
+    letter-spacing: -0.14px;
+    white-space: nowrap;
+}
+/* col-content */
+
+
+/* col-content input, col-range input */
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content input{width:157px;}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range input{width:246px;}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content input,
@@ -2279,15 +2440,22 @@ body.dragging * {
     padding:13px;
     font-weight: 400;
     color: #3A3A3A;
-    font-size: 16px;
+    font-size: 14px;
     line-height: 100%; /* 16px */
+    letter-spacing: -0.14px;
+}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content input{
+    font-size: 16px;
+    font-weight: 600;
     letter-spacing: -0.16px;
 }
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content input::placeholder,
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range input::placeholder{
+    font-size: 16px;
+    font-weight: 400;
     color:#8A8A8A;
 }
-/* col-content, col-range input */
+/* col-content input, col-range input */
 
 /* col-review */
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-review .review{
@@ -2296,91 +2464,29 @@ body.dragging * {
     padding:6px 8px;
 }
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-review span{
+    display: none;
     color: #915B41;
     font-size: 12px;
     font-weight: 600;
     line-height: 100%; /* 12px */
 }
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .review_item .col-review span{display: inline;}
 /* col-review */
 
 /* col-time */
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown {position: relative;width: 100%;}
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown .icon{margin-right:12px;}
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown-btn {
-    width: 100%;
-    min-height: 48px;
-    padding: 13px;
-    border-radius: 999px;
-    border: 1px solid #E6E6E6;
-    background: #FFF;
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time p{
     display: flex;
     align-items: center;
-    justify-content: space-between;
     color: #3A3A3A;
-    font-size: 14px;
-    font-weight: 400;
+    font-size: 16px;
+    font-weight: 700;
     line-height: 100%; /* 16px */
     letter-spacing: -0.16px;
-    transition: all 0.3s;
 }
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown-btn > span{
-    color: #3A3A3A;
-    font-weight: 400;
-    font-size: 16px;
-    line-height: 100%;
-    letter-spacing: -0.16px; 
-}
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown-icon {
-    transition: transform 0.3s;
-    font-size: 12px;
-    color: #718096;
-}
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown.active .dropdown-icon {
-    transform: rotate(180deg);
-}
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown-list {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    width: 100%;
-    height:0;
-    background: white;
-    border: 1px solid #3A3A3A;
-    border-radius: 22px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    overflow: hidden;
-    opacity: 0;
-    visibility: hidden;
-    transform-origin: top center;
-    z-index: 100;
-}
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown.active .dropdown-list {
-    opacity: 1;
-    visibility: visible;
-    animation: bounceIn 0.4s cubic-bezier(0.5, 0.3, 0.3, 1);
-    height:unset;
-}
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown-list .dropdown-item {
-    padding: 13px;
-    cursor: pointer;
-    transition: all 0.2s;
-    background-color: #FFF;
-    border-bottom: 1px solid #f0f0f0;
-    color: #3A3A3A;
-    font-weight: 400;
-    font-size: 16px;
-    line-height: 100%;
-    letter-spacing: -0.16px; 
-    display: flex;
-    align-items: center;
-}
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown-list .dropdown-item:last-child {border-bottom: none;}
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown-list .dropdown-label {
-    display: block;
-    font-size: 14px;
-    font-weight: 600;
-    color: #4a5568;
-    margin-bottom: 8px;
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time p img{
+    width:20px;
+    margin-right:8px;
 }
 /* col-time */
 
@@ -2404,8 +2510,15 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify .modifyBtn,
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify .saveBtn{background: #E4FEFE;color: #11BEBE;}
 
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify .deleteBtn{background: #FFEFEF;color: #F46969;}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify .review_closeBtn,
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify .closeBtn{background: #FFF5EF;color: #FF7A41}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify .deleteBtn{background: #FFEFEF;color: #F46969;}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify .review_closeBtn{display: none;}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .review_item .col-modify .review_closeBtn{display: inline-block;}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .review_item .col-modify .deleteBtn{display: none;}
+
 /* col-modify */
 
 /* col-check */
@@ -2452,6 +2565,7 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item[disabled] span{filter: grayscale(100%);color: #B5B5B5 !important;}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item[disabled] .modifyBtn,
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item[disabled] .saveBtn,
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item[disabled] .review_closeBtn,
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item[disabled] .closeBtn{opacity: 0;pointer-events: none;}
 /* 수정 버튼 활성화 이전 수정요소들 안보이게 */
 .modify{display: none;}
@@ -2483,6 +2597,7 @@ body.dragging * {
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .weekly_total .todo_box_area .todo_box{padding:12px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_info{padding:20px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_quickly{padding:20px;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_quickly p{font-size: 11px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_heatmap th{font-size: 14px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell{gap: 4px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell > p{font-size: 10px;}
@@ -2491,21 +2606,28 @@ body.dragging * {
     /* PLAN 만들기 */
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell input{
         font-size: 14px;
+    }col-range
+
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-time p{
+        font-size: 14px;
+    }
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div p,
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content input,
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range input,
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content input::placeholder,
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range input::placeholder
+    {
+        font-size: 14px;
+    }
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown .icon {
+        margin-right: 6px;
+        width: 20px;
+    }
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-btn > span{
+        font-size: 14px;
     }
 
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-content,
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-range,
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-time{
-        font-size: 14px;
-    }
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content input,
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range input{
-        font-size: 14px;
-    }
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown-btn > span{
-        font-size: 14px;
-    }
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown-list .dropdown-item{
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-list .dropdown-item{
         font-size: 14px;
     }
     /* PLAN 만들기 */

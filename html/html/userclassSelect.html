@@ -1618,8 +1618,33 @@
                                         </div>
                                         <p>활동 시간</p>
                                         <div class="time_box_area">
-                                            <div class="time_box"><input class="time_input" type="text" maxlength="5" placeholder="hh:mm"><p>부터</p></div>
-                                            <div class="time_box"><input class="time_input" type="text" maxlength="5" placeholder="hh:mm"><p>까지</p></div>
+                                            <div class="dropdown time_box" onclick="dropdownToggle(this)">
+                                              <button class="dropdown-btn">
+                                                <p>06:00</p>
+                                                <span class="dropdown-phtext">부터</span>
+                                                <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                              </button>
+                                              <div class="dropdown-list">
+                                                <div class="dropdown-item">06:00</div>
+                                                <div class="dropdown-item">06:30</div>
+                                                <div class="dropdown-item">06:00</div>
+                                                <div class="dropdown-item">07:30</div>
+                                              </div>
+                                            </div>
+                                            <div class="dropdown time_box" onclick="dropdownToggle(this)">
+                                              <button class="dropdown-btn">
+                                                <p>07:30</p>
+                                                <span class="dropdown-phtext">까지</span>
+                                                <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                              </button>
+                                              <div class="dropdown-list">
+                                                <div class="dropdown-item">06:00</div>
+                                                <div class="dropdown-item">06:30</div>
+                                                <div class="dropdown-item">06:00</div>
+                                                <div class="dropdown-item">07:30</div>
+                                              </div>
+                                            </div>
+
                                         </div>
                                         <p>활동 타입</p>
                                         <div class="todo_select center"> <!-- 스케줄 입력의 todo_select는 center 클래스로 구분 -->
@@ -2223,7 +2248,76 @@
                             </div>
 
                             <div role="tabpanel" class="tab-pane check_action" id="checkAction">
+                                <div class="check_action_top">
+                                    <div class="check_action_top_info">
+                                        <div class="infoTitle"><img style="width:30px;" src="../image/icon_brown_check.svg" alt="오늘 PLAN을 얼마나 잘 지켰는지 체크해보세요."><h2>오늘 PLAN을 얼마나 잘 지켰는지 체크해보세요.</h2></div>
+                                        <p>PLAN을 잘 지켰는지 확인하는 습관은 정말 중요해요.<br>내일을 위한 간단한 코멘트를 확인해 보세요.</p>
+                                    </div>                        
+                                </div>
 
+                                <div class="check_action_container">
+                                    <section class="check_action_list">
+
+                                      <!-- 리스트 없을 경우 -->
+                                       <div class="check_action_empty_box"> <!-- 퍼블 기본값은 display none 플랜 리스트가 비었을경우엔 초기 실행시에 check_action_empty_box에 active 추가 -->
+                                            <img src="../image/icon_add_object.svg" alt="오늘의 플랜 추가">
+                                            <h2>오늘의 PLAN이 없어요!</h2>
+                                            <p>PLAN을 채워주세요!</p>
+                                       </div>
+                                      <!-- 리스트 없을 경우 -->
+                                    
+                                      <!-- 리스트 -->
+                                        <div class="check_action_plan_box">
+                                            <div class="check_action_plan_header">
+                                                <div class="situation_area">
+                                                    <button class="complete_list_btn"><span></span><p>완료 (<span class="complete_num">5</span>개)</p></button>
+                                                    <button class="fail_list_btn"><span></span><p>미완료 (<span class="fail_num">1</span>개)</p></button>
+                                                </div>
+                                            </div>
+                                            <ul class="check_action_plan_main">
+                                                <h3>오늘 남은 PLAN</h3>
+                                                <li class="check_action_item active"> <!-- 퍼블 바로 다음 진행 예정은 active 클래스 삽입 -->
+                                                    <div class="col col_drag"><span class="drag-handle">⋮⋮</span></div>
+                                                    <div class="col col_source">
+                                                        <span class="source school"></span>
+                                                        <p class="school">학교</p>
+                                                        <!-- <span class="source academy"></span><p class="academy">학원</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="source personal"></span><p class="personal">개인</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                    </div>
+                                                    <div class="col col_subject">
+                                                        <span class="subject math "></span>
+                                                        <p class="math">수학</p>
+                                                        <!-- <span class="subject korean"></span><p class="korean">국어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject english"></span><p class="english">영어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject society"></span><p class="society">사회</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject science"></span><p class="science">과학</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject hanja"></span><p class="hanja">한자</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject reading"></span><p class="reading">독서</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject diary"></span><p class="diary">일기</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject etc"></span><p class="etc">기타</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                    </div>
+                                                    <div class="col col_content">
+                                                        <div class="">
+                                                            <p>쎈수학 4-2</p>
+                                                            <span>학습범위는 어디까지 정해야하는 것인가 학습범위는 어디까지</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col col_next">
+                                                        <p>바로 다음 진행 예정</p>
+                                                    </div>
+                                                    <div class="col col_time"> 
+                                                        <span></span><p>목표는 <span class="time_left">20분</span>이에요!</p>
+                                                    </div>
+                                                </li>
+                                            
+                                            </ul>
+
+                                            <div class="check_action_plan_bottom">
+                                            </div>
+                                        </div>
+
+                                    </section>
+                                </div>
                             </div>
                         </div>
                     </article>

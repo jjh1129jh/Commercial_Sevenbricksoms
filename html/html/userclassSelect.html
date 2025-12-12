@@ -73,6 +73,11 @@
     function NavHoverBackground(e) { //쌤하고 플래너 내부 nav 클릭시 버튼 이동하는 효과
         let dataKey = $(e).attr("key")
         $("#navTabs").attr("class",`nav nav-tabs active${dataKey}`)
+        $("#snackBar").removeClass("active1") //active 클래스 유무는 알수없으니 각각 초기화
+        $("#snackBar").removeClass("active2") //active 클래스 유무는 알수없으니 각각 초기화
+        $("#snackBar").removeClass("active3") //active 클래스 유무는 알수없으니 각각 초기화
+        $("#snackBar").removeClass("active4") //active 클래스 유무는 알수없으니 각각 초기화
+        $("#snackBar").attr("class",`active${dataKey}`)
     }
     </script>
     <!-- 퍼블 필수 함수 삭제X -->
@@ -199,6 +204,60 @@
         $button.toggleClass('active');
         $('.schedule_heatmap').removeClass('active');
         $(`.heatmap${key}`).addClass('active');
+    }
+    function timecontrol() {
+        if($(".play-btn").css("display") == "flex"){
+            $(".play-btn").css("display","none")
+            $(".pause-btn").css("display","flex")
+        }else{
+            $(".play-btn").css("display","flex")
+            $(".pause-btn").css("display","none")
+        }
+    }
+
+    let timerId1 = null; //셋타임아웃 강제 종료 변수
+    let timerId2 = null; //셋타임아웃 강제 종료 변수
+    let timerId3 = null; //셋타임아웃 강제 종료 변수
+    function snackbarToggle(e) {
+        if($("#snackBar").hasClass("active") && !$(e).hasClass("plan_complete")){ //닫기 동작
+            
+            console.log("닫기")
+            $("#snackBar").removeClass("fadein")
+            $("#snackBar").removeClass("active")
+        }else{
+            if($(e).is(':checked') || $(e).hasClass("plan_complete")){
+                $("#snackBar").removeClass("active") //충돌 해결을 위해 초기화부터
+                $("#snackBar").removeClass("fadein") //충돌 해결을 위해 초기화부터
+                $("#snackBar").removeClass("fadeout") //충돌 해결을 위해 초기화부터
+                if (timerId1 !== null) { //셋타임아웃 강제 종료
+                    clearTimeout(timerId1);
+                    timerId1 = null;
+                }
+                if (timerId2 !== null) { //셋타임아웃 강제 종료
+                    clearTimeout(timerId2);
+                    timerId2 = null;
+                }
+                if (timerId3 !== null) { //셋타임아웃 강제 종료
+                    clearTimeout(timerId3);
+                    timerId3 = null;
+                }
+                timerId1 = setTimeout(() => {
+                    $("#snackBar").addClass("fadein")
+                    $("#snackBar").addClass("active")                   
+                }, 100);
+                timerId2 = setTimeout(() => {
+                    $("#snackBar").addClass("fadeout")
+                }, 3600);
+                timerId3 = setTimeout(() => {
+                    $("#snackBar").removeClass("active")
+                    $("#snackBar").removeClass("fadein")
+                }, 4600);
+            }else{
+                return;
+            }
+
+
+        }
     }
 
     </script>
@@ -625,13 +684,13 @@
                         <div class="screen"> 
                             <video id="localVideo" autoplay="" muted="" style="width:100%; height:100%;"></video>
                         </div>
-                        <p class="user userName">사용자이름</p>
+                        <p class="user managerName">사용자이름</p>
                     </div>
                     <div class="screen_box student"> <!--퍼블 acitve 클래스 CSS있음 after 노란 테두리-->
                         <div class="screen">
                             <video id="remoteVideo" autoplay="" muted="" style="width:100%; height:100%;"></video>
                         </div>
-                        <p class="user managerName">박세븐</p>
+                        <p class="user userName">박세븐</p>
                     </div>
                     <!--  -->
                     <button class="shareBtn" id="screenShareBtn" onclick="shareToggle()">
@@ -669,24 +728,6 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- 퍼블 추후 퍼블리싱을 위해 채팅창 주석처리 -->
-                    <!-- <div class="chat_box">
-                        <div class="chat_content" id="oneChattingList">
-                        </div>
-                        <div class="send_box">
-                            <button class="chat_activate_btn" id="insertClassTalkBtn"
-                                onclick="fn_insertClassTalkIntro()">1 : 1 상담요청</button>
-                            <button class="chat_cancel_btn" id="deleteClassTalkBtn" onclick="fn_deleteClassTalkIntro()"
-                                style="display:none;">1 : 1 상담취소</button>
-                            <div class="form_box">
-                                <input type="text" id="chattingOneContent" placeholder="메시지를 입력하세요."
-                                    onkeypress="fn_chattingOneEnter(event)">
-                                <button class="send_btn" onclick="fn_insertClassTalkContentOne()"><img
-                                        src="../image/send.svg" alt="보내기"></button>
-                            </div>
-                        </div>
-                    </div> -->
                 </div>
             </div>
 
@@ -705,7 +746,7 @@
                                     </li>
 
                                     <li role="presentation" class="presentation2">
-                                        <a class="plannerTab2" href="#todayPlan" aria-controls="todayPlan"" role="tab" data-toggle="tab" onclick="NavHoverBackground(this)" key="2"><span></span><p>PLAN 만들기</p></a>
+                                        <a class="plannerTab2" href="#todayPlan" aria-controls="todayPlan" role="tab" data-toggle="tab" onclick="NavHoverBackground(this)" key="2"><span></span><p>PLAN 만들기</p></a>
                                     </li>
 
                                     <li role="presentation" class="presentation3">
@@ -715,9 +756,16 @@
                                     <li role="presentation" class="presentation4">
                                         <a class="plannerTab4" href="#checkAction" aria-controls="checkAction" role="tab" data-toggle="tab" onclick="NavHoverBackground(this)" key="4"><span></span><p>Check & Action</p></a>
                                     </li>
-
-
                                 </ul>
+                            </div>
+                            <div id="snackBar" class="active1">
+                                <span class="snack snack_A"><img src="../image/plan_check.svg" alt="check"></span>
+                                <span class="snack snack_B"><img src="../image/plan_check.svg" alt="check"></span>
+                                <span class="snack snack_C"><img src="../image/icon_boast.svg" alt="자랑하기"></span>
+                                <p class="snack snack_A">학습 하나를 완료했어요!</p>
+                                <p class="snack snack_B">PLAN을 완료했어요!</p>
+                                <p class="snack snack_C">부모님께 자랑하기 완료!</p>
+                                <img class="snack_close" src="../image/icon_snack_bar_close.svg" alt="스낵바 직접 닫기" onclick="snackbarToggle(this)">
                             </div>
                         </div>
                         
@@ -1791,7 +1839,7 @@
                                                     <button class="closeBtn" onclick="modifyMod(this)">취소</button>
                                                 </div>
                                             </div>
-                                            <div class="col col-check"><label class="img-checkbox"><input type="checkbox"><div class="checkmark"></div></label></div>
+                                            <div class="col col-check"><label class="img-checkbox"><input type="checkbox" onclick="snackbarToggle(this)"><div class="checkmark"></div></label></div>
                                         </li>
                                     
                                         <li class="todayPlan-item review_item"> <!-- 퍼블 복습 플랜은 review_item 추가 -->
@@ -1991,7 +2039,7 @@
                                 <div class="do_study_top">
                                     <div class="do_study_top_info">
                                         <div class="infoTitle"><img style="width:32px;" src="../image/icon_blueFire.svg" alt="내가 만든 PLAN을 하나씩 실행해보세요."><h2>내가 만든 PLAN을 하나씩 실행해보세요.</h2></div>
-                                        <p>PLAN을 잘 지켰는지 확인하는 습관은 정말 중요해요.<br>내일을 위한 간단한 코멘트를 확인해 보세요.</p>
+                                        <p>내가 만들고 내가 실천하고 스스로 점검하는 나의  PLAN 습관은 정말 중요해요.</p>
                                     </div>                        
                                 </div>
 
@@ -1999,7 +2047,7 @@
                                     <section class="do_study_list">
 
                                       <!-- 리스트 없을 경우 -->
-                                       <div class="do_study_empty_box active"> <!-- 퍼블 기본값은 display none 플랜 리스트가 비었을경우엔 초기 실행시에 do_study_empty_box에 active 추가 -->
+                                       <div class="do_study_empty_box"> <!-- 퍼블 기본값은 display none 플랜 리스트가 비었을경우엔 초기 실행시에 do_study_empty_box에 active 추가 -->
                                             <img src="../image/icon_add_object.svg" alt="오늘의 플랜 추가">
                                             <h2>오늘의 PLAN이 없어요!</h2>
                                             <p>PLAN을 채워주세요!</p>
@@ -2008,11 +2056,98 @@
                                     
                                       <!-- 리스트 -->
                                         <div class="do_study_plan_box">
-                                            <div class="do_study_main">
-
+                                            <div class="do_study_plan_header">
+                                                <div class="situation_area">
+                                                    <img src="../image/icon_hourglass.svg" alt="PLAN 진행중"> <!-- active 클래스 들어가면 360도 회전 애니메이션 적용 -->
+                                                    <p>
+                                                        PLAN&nbsp;
+                                                        <span class="complete_plan_num">1</span>
+                                                        /
+                                                        <span class="total_plan_num">3</span>
+                                                        &nbsp;진행 중
+                                                    </p>
+                                                </div>
+                                                <div class="progress_area">
+                                                    <div class="progress_bg"><div class="progress_bar"></div></div>
+                                                    <p>100%</p>
+                                                </div>
                                             </div>
-                                            <ul class="do_study_items">
-                                            
+                                            <div class="do_study_plan_main">
+                                                <div class="main_left">
+                                                    <p class="currently">현재 진행 중</p>
+                                                    <div class="field">
+                                                        <div class="field_source school"><span></span><p>학교</p></div>
+                                                        <!-- <div class="field_source academy"><span></span><p>학원</p></div> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <div class="field_source personal"><span></span><p>개인</p></div> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <div class="field_subject math"><span></span><p>수학</p></div>
+                                                        <!-- <div class="field_subject korean"><span></span><p>국어</p></div> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <div class="field_subject english"><span></span><p>영어</p></div> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <div class="field_subject society"><span></span><p>사회</p></div> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <div class="field_subject science"><span></span><p>과학</p></div> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <div class="field_subject hanja"><span></span><p>한자</p></div> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <div class="field_subject reading"><span></span><p>독서</p></div> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <div class="field_subject diary"><span></span><p>일기</p></div> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <div class="field_subject etc"><span></span><p>기타</p></div> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                    </div>
+                                                    <div class="text_area">
+                                                        <h2 class="text_content">쎈수학 4-1</h2>
+                                                        <p class="text_range">학습범위는 어디까지 정해야하는 것인가 학습범위는 어디까지</p>
+                                                        <p class="text_time"><span class="time_limit">20분</span> 동안 집중해서 완료해봐요! 화이팅!<img src="../image/icon_redFire.svg" alt="화이팅 아이콘"></p>
+                                                    </div>
+                                                    <button class="plan_complete" onclick="snackbarToggle(this)">완료했습니다!</button>
+                                                </div>
+                                                <div class="main_right">
+                                                    <div class="timer-wrapper" style="--progress: 75%"> <!-- 퍼블 현재 구조는 두개의 %가 동일하게 바뀌어야 파란색 원이 %를 따라 바뀜-->
+                                                        <div class="circle-bg"></div>
+                                                        <div class="circle-progress" style="--progress: 75%"></div> <!-- 퍼블 현재 구조는 두개의 %가 동일하게 바뀌어야 파란색 원이 %를 따라 바뀜-->
+
+                                                        <div class="inner-circle">
+                                                            <div class="time">18:59</div>
+                                                                <div class="controls">
+                                                                    <button class="stop-btn" onclick=""><img src="../image/icon_timer_stop.svg" alt="타이머 정지"></button>
+                                                                    <button class="play-btn" onclick="timecontrol()"><img src="../image/icon_timer_start.svg" alt="타이머 진행"></button>
+                                                                    <button class="pause-btn" onclick="timecontrol()"><img src="../image/icon_timer_pause.svg" alt="타이머 일시정지"></button>
+                                                                    <button class="reset-btn" onclick=""><img src="../image/icon_timer_restart.svg" alt="타이머 재시작"></button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                </div>
+                                            </div>
+                                            <ul class="do_study_plan_bottom">
+                                                <h3>오늘 남은 PLAN</h3>
+                                                <li class="do_study_item active"> <!-- 퍼블 바로 다음 진행 예정은 active 클래스 삽입 -->
+                                                    <div class="col col_drag"><span class="drag-handle">⋮⋮</span></div>
+                                                    <div class="col col_source">
+                                                        <span class="source school"></span>
+                                                        <p class="school">학교</p>
+                                                        <!-- <span class="source academy"></span><p class="academy">학원</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="source personal"></span><p class="personal">개인</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                    </div>
+                                                    <div class="col col_subject">
+                                                        <span class="subject math "></span>
+                                                        <p class="math">수학</p>
+                                                        <!-- <span class="subject korean"></span><p class="korean">국어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject english"></span><p class="english">영어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject society"></span><p class="society">사회</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject science"></span><p class="science">과학</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject hanja"></span><p class="hanja">한자</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject reading"></span><p class="reading">독서</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject diary"></span><p class="diary">일기</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject etc"></span><p class="etc">기타</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                    </div>
+                                                    <div class="col col_content">
+                                                        <div class="">
+                                                            <p>쎈수학 4-2</p>
+                                                            <span>학습범위는 어디까지 정해야하는 것인가 학습범위는 어디까지</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col col_next">
+                                                        <p>바로 다음 진행 예정</p>
+                                                    </div>
+                                                    <div class="col col_time"> 
+                                                        <span></span><p>목표는 <span class="time_left">20분</span>이에요!</p>
+                                                    </div>
+                                                </li>
                                                 <li class="do_study_item">
                                                     <div class="col col_drag"><span class="drag-handle">⋮⋮</span></div>
                                                     <div class="col col_source">
@@ -2039,18 +2174,45 @@
                                                             <span>학습범위는 어디까지 정해야하는 것인가 학습범위는 어디까지</span>
                                                         </div>
                                                     </div>
-                                                    <div class="col col_review">
-                                                        <span class="review">
-                                                            <span class="month">11</span>월
-                                                            <span class="day">20</span>일 복습
-                                                        </span>
+                                                    <div class="col col_next">
+                                                        <p>바로 다음 진행 예정</p>
                                                     </div>
-                                                    <div class="col col_time">
-                                                        <p class=""><img src="../image/icon_targetTime.svg" alt="목표시간">20분</p>
+                                                    <div class="col col_time"> 
+                                                        <span></span><p>목표는 <span class="time_left">20분</span>이에요!</p>
                                                     </div>
-                                                    <div class="col col_check"><label class="img-checkbox"><input type="checkbox">
-                                                            <div class="checkmark"></div>
-                                                        </label></div>
+                                                </li>
+                                                <li class="do_study_item">
+                                                    <div class="col col_drag"><span class="drag-handle">⋮⋮</span></div>
+                                                    <div class="col col_source">
+                                                        <span class="source school"></span>
+                                                        <p class="school">학교</p>
+                                                        <!-- <span class="source academy"></span><p class="academy">학원</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="source personal"></span><p class="personal">개인</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                    </div>
+                                                    <div class="col col_subject">
+                                                        <span class="subject math "></span>
+                                                        <p class="math">수학</p>
+                                                        <!-- <span class="subject korean"></span><p class="korean">국어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject english"></span><p class="english">영어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject society"></span><p class="society">사회</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject science"></span><p class="science">과학</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject hanja"></span><p class="hanja">한자</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject reading"></span><p class="reading">독서</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject diary"></span><p class="diary">일기</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                        <!-- <span class="subject etc"></span><p class="etc">기타</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                    </div>
+                                                    <div class="col col_content">
+                                                        <div class="">
+                                                            <p>쎈수학 4-2</p>
+                                                            <span>학습범위는 어디까지 정해야하는 것인가 학습범위는 어디까지</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col col_next">
+                                                        <p>바로 다음 진행 예정</p>
+                                                    </div>
+                                                    <div class="col col_time"> 
+                                                        <span></span><p>목표는 <span class="time_left">20분</span>이에요!</p>
+                                                    </div>
                                                 </li>
                                             
                                             </ul>

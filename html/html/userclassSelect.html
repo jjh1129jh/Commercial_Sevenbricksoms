@@ -1666,22 +1666,27 @@
                             </div>
 
                             <div role="tabpanel" class="tab-pane today-plan" id="todayPlan">
-                                <div class="todayPlan_header">
-                                    <button class="date_prevBtn"></button>
-                                    <div class="date_centerArea">
-                                        <div class="date">
-                                            <span class="month">11</span>월
-                                            <span class="day">26</span>일
-                                            (<span class="dayWeek">수요일</span>)
+                                <div class="todayPlan_top">
+                                    <div class="todayPlan_top_date">
+                                        <div>
+                                            <button class="date_prevBtn"></button>
+                                            <div class="date_centerArea">
+                                                <div class="date">
+                                                    <span class="month">11</span>월
+                                                    <span class="day">26</span>일
+                                                    (<span class="dayWeek">수요일</span>)
+                                                </div>
+                                                <!-- <div class="leftTime"></div> --> <!-- 퍼블 추후 남은 시간 추가 시 할당 될 공간--> 
+                                            </div>
+                                            <button class="date_nextBtn"></button>
                                         </div>
-                                        <!-- <div class="leftTime"></div> --> <!-- 퍼블 추후 남은 시간 추가 시 할당 될 공간--> 
                                     </div>
-                                    <button class="date_nextBtn"></button>
-                                </div>
-                                <div class="todayPlan_container">
-                                    <div class="todayPlan_container_info">
+                                    <div class="todayPlan_top_info">
                                         <div class="infoTitle"><img style="width:30px;" src="../image/icon_plan.svg" alt="오늘 plan 만들기"><h2>오늘 PLAN 만들기</h2></div>
                                     </div>
+                                </div>
+                                <div class="todayPlan_container">
+
                                     <div class="cellArea">
                                         <div class="cell cell1">
                                             <p>출처&nbsp;<img src="../image/icon_info.svg" alt="설명"></p>
@@ -2269,7 +2274,7 @@
                                       <!-- 리스트 -->
                                         <div class="check_action_plan_box">
                                             <div class="check_action_plan_header">
-                                                <div class="situation_area">
+                                                <div class="success_btn_area">
                                                     <button class="complete_list_btn"><span></span><p>완료 (<span class="complete_num">5</span>개)</p></button>
                                                     <button class="fail_list_btn"><span></span><p>미완료 (<span class="fail_num">1</span>개)</p></button>
                                                 </div>

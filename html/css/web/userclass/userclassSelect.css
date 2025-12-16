@@ -1720,8 +1720,28 @@ body.dragging * {
     color: #B5B5B5;
 }
 
-.project_wrap .content_section .content_right article .tab-content .week .table_box .selection_popup .schedule_select .schedule_popup_reset{
+.project_wrap .content_section .content_right article .tab-content .week .table_box .selection_popup .schedule_select .schedule_popup_savebtn{
     margin-top:30px;
+    width: 100%;
+    height: 48px;
+    border-radius: 24px;
+    background: linear-gradient(246deg, #915B41 55.27%, #D2BAAE 106.01%), #32CD8B;
+    color: #FFF;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 100%; /* 14px */
+    letter-spacing: -0.14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.project_wrap .content_section .content_right article .tab-content .week .table_box .selection_popup .schedule_select .schedule_popup_savebtn:hover{
+    background:linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%),  linear-gradient(246deg, #915B41 55.27%, #D2BAAE 106.01%), #32CD8B;
+}
+
+.project_wrap .content_section .content_right article .tab-content .week .table_box .selection_popup .schedule_select .schedule_popup_reset{
+    margin-top:10px;
     width: 100%;
     height: 46px;
     border-radius: 24px;
@@ -1735,6 +1755,10 @@ body.dragging * {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.project_wrap .content_section .content_right article .tab-content .week .table_box .selection_popup .schedule_select .schedule_popup_reset:hover{
+    filter: brightness(98%);
 }
 /* 셀 드래그 팝업 */
 
@@ -2044,6 +2068,10 @@ body.dragging * {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.project_wrap .content_section .content_right article .tab-content .week #scheduleAddPopup .scheduleAdd_popup_box .scheduleAdd_savebtn:hover{
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%),  linear-gradient(246deg, #915B41 55.27%, #D2BAAE 106.01%), #32CD8B;
 }
 /* 스케줄 입력하기 팝업 */
 

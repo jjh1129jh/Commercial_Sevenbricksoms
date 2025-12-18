@@ -132,29 +132,26 @@
                     </div>
                 </article>
 
-                <!-- article2: 세븐브릭스 -->
-                <article role="tabpanel" class="tab-pane" id="article2">
+                <div role="tabpanel" class="tab-pane" id="bricks" th:if="${'Y' == sevenbricksYn}">
                     <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
                     <div style="text-align:center;">
-                        <iframe id="iframe"
-                                src="http://app.7bricks.co.kr/webhome/homeIntro.do?token=eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJVMTY5MzI3NDExMzQ1MzAwMDAwMDAwMDA5IiwiZXhwIjoxNzY0MzAxNjQ1LCJuYmYiOjE3NjQyMTUyNDUsImlhdCI6MTc2NDIxNTI0NX0.9iC4wdzV8THc7cwHs7gcBcwXD4kasfgvO5E55Afoqf0"
-                                frameborder="0" scrolling="auto" width="960" height="540"></iframe>
+                        <iframe id="iframe" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
                     </div>
-                </article>
+                </div>
 
-                <!-- article3: 매일국어 -->
-                <article role="tabpanel" class="tab-pane" id="article3">
+                <div role="tabpanel" class="tab-pane" id="dailykor" th:if="${'Y' == dailyKorYn}">
                     <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
                     <div style="text-align:center;">
-                        <iframe id="iframe2" src="https://api_app.ycb.dev.mesiltong.com?token="
-                                frameborder="0" scrolling="auto" width="960" height="540"></iframe>
+                        <iframe id="iframe2" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
                     </div>
-                </article>
+                </div>
 
-                <!-- article4: 독도 -->
-                <article role="tabpanel" class="tab-pane" id="article4">
-                    <p>독도 콘텐츠</p>
-                </article>
+                <div role="tabpanel" class="tab-pane" id="dokdo" th:if="${'Y' == dokdoYn}">
+                    <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
+                    <div style="text-align:center;">
+                        <iframe id="iframe3" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
+                    </div>
+                </div>
             </div>
         </div>
 

@@ -132,26 +132,24 @@
                     </div>
                 </article>
 
-                <div role="tabpanel" class="tab-pane" id="bricks" th:if="${'Y' == sevenbricksYn}">
+                <article role="tabpanel" class="tab-pane" id="article2" th:if="${'Y' == sevenbricksYn}">
                     <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
                     <div style="text-align:center;">
                         <iframe id="iframe" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
                     </div>
-                </div>
+                </article>
 
-                <div role="tabpanel" class="tab-pane" id="dailykor" th:if="${'Y' == dailyKorYn}">
-                    <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
+                <!-- article3: 매일국어 -->
+                <article role="tabpanel" class="tab-pane" id="article3"  th:if="${'Y' == dailyKorYn}">
                     <div style="text-align:center;">
                         <iframe id="iframe2" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
                     </div>
-                </div>
+                </article>
 
-                <div role="tabpanel" class="tab-pane" id="dokdo" th:if="${'Y' == dokdoYn}">
-                    <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
-                    <div style="text-align:center;">
-                        <iframe id="iframe3" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
-                    </div>
-                </div>
+                <!-- article4: 독도 -->
+                <article role="tabpanel" class="tab-pane" id="article4">
+                    <p>독도 콘텐츠</p>
+                </article>
             </div>
         </div>
 
@@ -381,7 +379,7 @@
     <script type="text/javascript" src="/js/web/userclass/makingPlan.js"></script>
 
     <!------------------ webRTC ------------------>
-    <script type="module" src="/js/web/webrtc/adapter-latest.js"></script>
+    <!--<script type="module" src="/js/web/webrtc/adapter-latest.js"></script>
     <script type="module">
         import { initWebRTCUser } from '/js/web/webrtc/webrtc-user.js';
 
@@ -391,6 +389,6 @@
             screenYn: '[[${screenYn}]]',
             sbUserId: '[[${sbUserId}]]'
         });
-    </script>
+    </script>-->
 </th:block>
 </html>

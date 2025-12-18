@@ -435,7 +435,9 @@ $(function() {
             });
 
             // 드롭다운 처리
-            $('#scheduleAddPopup').off('click', '.dropdown').on('click', '.dropdown', function() {
+            $('#scheduleAddPopup').off('click', '.dropdown').on('click', '.dropdown', function(e) {
+                e.stopPropagation();
+                $('.dropdown').not(this).removeClass('active');
                 $(this).toggleClass('active');
             });
 

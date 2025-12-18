@@ -243,7 +243,7 @@ $(function() {
             this.event();
 
             // 데이터 조회
-            this.loadPlanList();
+            await this.loadPlanList();
         },
 
         renderLayout: function() {
@@ -282,7 +282,7 @@ $(function() {
         },
 
         // 날짜 변경
-        changeDate: function(direction) {
+        changeDate: async function(direction) {
             let parts = STATE.searchDate.split('-');
             let date = new Date(parts[0], parts[1] - 1, parts[2]);
 
@@ -294,7 +294,7 @@ $(function() {
 
             // 다시 그리기
             this.renderLayout();
-            this.loadPlanList();
+            await this.loadPlanList();
         },
 
         // 플랜 추가
@@ -315,11 +315,13 @@ $(function() {
                 planData: STATE.searchDate
             });
 
-            let res = await API.request(CONFIG.URL.INSERT, formData);
-            if (res.msgCode === '0') {
-                // 입력폼 초기화 및 리스트 갱신
-                $root.html(Templates.inputCells());
-                this.loadPlanList();
+            if (this.validationCheck(formData)) {
+                let res = await API.request(CONFIG.URL.INSERT, formData);
+                if (res.msgCode === '0') {
+                    // 입력폼 초기화 및 리스트 갱신
+                    $root.html(Templates.inputCells());
+                    await this.loadPlanList();
+                }
             }
         },
 
@@ -338,11 +340,15 @@ $(function() {
                 data.expectedTime = $item.find('button[name=modExpectedTime]').attr('data-value');
             }
 
-            let res = await API.request(CONFIG.URL.UPDATE, API.toFormData(data));
-            if (res.msgCode === '0') {
-                this.loadPlanList();
-                if (isCheckUpdate && data.completeYn === 'Y') {
-                    this.showSnackbar();
+            let formData = API.toFormData(data);
+
+            if (this.validationCheck(formData)) {
+                let res = await API.request(CONFIG.URL.UPDATE, formData);
+                if (res.msgCode === '0') {
+                    await this.loadPlanList();
+                    if (isCheckUpdate && data.completeYn === 'Y') {
+                        this.showSnackbar();
+                    }
                 }
             }
         },
@@ -350,7 +356,7 @@ $(function() {
         deletePlan: async function(id) {
             let res = await API.request(CONFIG.URL.DELETE, API.toFormData({ chatPlanId: id }));
             if (res.msgCode === '0') {
-                this.loadPlanList();
+                await this.loadPlanList();
             }
         },
 
@@ -410,6 +416,27 @@ $(function() {
                     API.request(CONFIG.URL.SORT, API.toFormData({ chatPlanIdArr: ids }));
                 }
             });
+        },
+
+        // 유효성 검사
+        validationCheck: function(formData) {
+            for (let [key, value] of formData.entries()) {
+                if (key === 'contentName') {
+                    if (!fn_emptyCheck(value.trim())) {
+                        modalEvent.warning('', '교재/콘텐츠를 입력해주세요.');
+                        return false;
+                    }
+                }
+
+                if (key === 'studyRange') {
+                    if (!fn_emptyCheck(value.trim())) {
+                        modalEvent.warning('', '학습범위를 입력해주세요.');
+                        return false;
+                    }
+                }
+            }
+
+            return true;
         },
 
         event: function() {

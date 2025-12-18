@@ -4,12 +4,10 @@
 	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{/web/layout/userLayout}">
 <th:block layout:fragment="layout_css">
-<link rel="stylesheet" href="/css/web/userclass/userclassSelect.css?v1.4">
-<link rel="stylesheet" href="/css/web/userclass/userclassSelect_style.css?v1.6">
+<link rel="stylesheet" href="/css/web/userclass/userclassSelect.css?v1.6">
 <link rel="stylesheet" href="/css/web/userclass/userclassSelectModal.css?v1.0">
 <link rel="stylesheet" href="/css/web/userclass/userclassSelectModal_style.css?v1.1">
 <link rel="stylesheet" href="/css/web/userHeader.css?v1.2">
-<link rel="stylesheet" href="/css/web/userHeader_style.css?v1.3">
 <link rel="stylesheet" href="/js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.css">
 </th:block>
 
@@ -22,136 +20,181 @@
     <section class="content_section">
         <!-- left -->
         <div class="content_left">
-            <article class="left_top_article">
+            <div class="left_top_article">
                 <div class="mypage">
-                    <!--a href="#"><img src='/image/person3.svg' alt="마이페이지"/></a-->
+                    <span id="classSubTitle"></span>
                     <p class="user" id="classTitle"></p>
-                    <button class="shareBtn" id="screenShareBtn" disabled>화면 공유</button>
-                    <!--<button class="shareBtn" onClick="fn_changeView('camera')">카메라</button>-->
+                    <div class="today_study">
+                        <p>오늘 학습 시간</p>
+                        <div class="today_study_check">
+                            <div class="dot"></div>
+                            <p><span class="today_study_hour" id="studyTimeHour">0</span>시간</p>&nbsp;
+                            <p><span class="today_study_minute" id="studyTimeMinutes">00</span>분</p>
+                        </div>
+                    </div>
+
                 </div>
-                <div class="screen_box">
-                    <div class="screen"><video id="localVideo" autoplay muted style="width:100%; height:100%;"></video></div>
+                <div class="screen_box manager">
+                    <div class="screen">
+                        <video id="remoteVideo" autoplay="" muted="" style="width:100%; height:100%;"></video>
+                    </div>
+                    <p class="user managerName"></p>
+                </div>
+                <div class="screen_box student">
+                    <div class="screen">
+                        <video id="localVideo" autoplay="" muted="" style="width:100%; height:100%;"></video>
+                    </div>
                     <p class="user userName"></p>
                 </div>
-                <div class="screen_box" style="display:none;">
-                    <div class="screen"><video id="localVideo2" autoplay muted style="width:100%; height:100%;"></video></div>
-                    <p class="user userName"></p>
+                <button class="shareBtn" id="screenShareBtn">
+                    <span></span>
+                    <p class="p1">나의 화면 공유하기</p>
+                    <p class="p2">나의 화면 공유 중지하기</p>
+                </button>
+            </div>
+            <div class="left_bottom_article">
+                <div class="chatInfo">
+                    <img src="/image/chat_balloon.svg" alt="채팅 아이콘">
+                    <p>선생님과 대화/채팅 상담이 진행되면<br>채팅 기능이 활성화 됩니다.</p>
                 </div>
-                <div class="screen_box">
-                    <div class="screen"><video id="remoteVideo" autoplay muted style="width:100%; height:100%;"></video></div>
-                    <p class="user managerName">-</p>
-                </div>
-                <!--<p id="managerBitrate"></p>-->
-            </article>
-            <article class="left_bottom_article">
-                <p>선생님과 대화/채팅 상담이 진행되면<br/>채팅 기능이 활성화 됩니다.</p>
-                <div class="chat_box">
+
+                <div class="chat_box" style="display:none;">
                     <div class="chat_content" id="oneChattingList">
                     </div>
                     <div class="send_box">
-                        <button class="chat_activate_btn" id="insertClassTalkBtn">1 : 1 상담요청</button>
-                        <button class="chat_cancel_btn" id="deleteClassTalkBtn" style="display:none;">1 : 1 상담취소</button>
                         <div class="form_box">
                             <input type="text" id="chattingOneContent" placeholder="메시지를 입력하세요."/>
                             <button class="send_btn" id="sendClassTalkBtn"><img src='/image/send.svg' alt="보내기"/></button>
                         </div>
                     </div>
                 </div>
-            </article>
+
+            </div>
         </div>
 
         <!-- right -->
         <div class="content_right">
-            <article>
-                <!-- Nav tabs -->
-                <div class="tab_panel" role="tabpanel">
-                    <div class="nav_box">
-                        <ul class="nav nav-tabs" role="tablist">
-                            <li role="presentation" th:if="${'Y' == todoYn}">
-                                <a class="active" href="#todo" aria-controls="todo" role="tab" data-toggle="tab">
-                                    <p>오늘 할 일</p>
-                                </a>
-                            </li>
+            <!-- 상위 탭 콘텐츠 -->
+            <div class="tab-content">
+                <!-- article1: 쌤하고 플래너 -->
+                <article role="tabpanel" class="tab-pane active" id="article1">
+                    <!-- 내부 탭 메뉴 -->
+                    <div class="tab_panel" role="tabpanel">
+                        <div class="nav_box">
+                            <ul id="navTabs" class="nav nav-tabs active1" role="tablist">
+                                <li role="presentation" class="first presentation1 active">
+                                    <a class="plannerTab1" href="javascript:weeklyScheduleInit();" data-index="1"><span></span><p>WEEK 주간스케줄</p></a>
+                                </li>
 
-                            <li role="presentation" th:if="${'Y' == sevenbricksYn}">
-                                <a href="#bricks" aria-controls="bricks" role="tab" data-toggle="tab">
-                                    <p>7브릭스</p>
-                                </a>
-                            </li>
+                                <li role="presentation" class="presentation2">
+                                    <a class="plannerTab2" href="javascript:makingPlanInit();" data-index="2"><span></span><p>PLAN 만들기</p></a>
+                                </li>
 
-                            <li role="presentation" th:if="${'Y' == dailyKorYn}">
-                                <a href="#dailykor" aria-controls="dailykor" role="tab" data-toggle="tab">
-                                    <p>매일국어</p>
-                                </a>
-                            </li>
+                                <!--<li role="presentation" class="presentation3">
+                                    <a class="plannerTab3" href="javascript:void(0);" data-index="3"><span></span><p>DO 공부하기</p></a>
+                                </li>
 
-                            <li role="presentation" th:if="${'Y' == dokdoYn}">
-                                <a href="#dokdo" aria-controls="dokdo" role="tab" data-toggle="tab">
-                                    <p>독도</p>
-                                </a>
-                            </li>
-                        </ul>
+                                <li role="presentation" class="presentation4">
+                                    <a class="plannerTab4" href="javascript:void(0);" data-index="4"><span></span><p>Check & Action</p></a>
+                                </li>-->
+                            </ul>
+                        </div>
+
+                        <div id="snackBar" class="active1">
+                            <span class="snack snack_A"><img src="/image/plan_check.svg" alt="check"></span>
+                            <span class="snack snack_B"><img src="/image/plan_check.svg" alt="check"></span>
+                            <span class="snack snack_C"><img src="/image/icon_boast.svg" alt="자랑하기"></span>
+                            <p class="snack snack_A">학습 하나를 완료했어요!</p>
+                            <p class="snack snack_B">PLAN을 완료했어요!</p>
+                            <p class="snack snack_C">부모님께 자랑하기 완료!</p>
+                            <img class="snack_close" src="/image/icon_snack_bar_close.svg" alt="스낵바 직접 닫기">
+                        </div>
                     </div>
-                </div>
-                <!-- 탭 상세 -->
-                <div class="tab-content">
-                    <div role="tabpanel" class="tab-pane" id="todo" th:if="${'Y' == todoYn}">
-                        <div class="table_box_top">
-                            <div class="calendar_box">
-                                <button class="prev_btn"><img src='/image/arrow_black.svg' alt="이전"/></button>
-                                <div class="date_box">
-                                    <img src="/image/calendar.svg">
-                                    <input type="text" class="date_picker" id="todoDate">
-                                    <!--<input type="date" class="date_picker" id="hidden_todoDate" onchange="javascript:fn_selectDateTime('todoDate', this.value);" style="display:none">
-                                    <p class="warning" id="userCareerStartDateEssential0" style="display:none;"></p>-->
+
+                    <!-- 내부 탭 콘텐츠 -->
+                    <div class="tab-content">
+                        <div role="tabpanel" class="tab-pane active">
+
+                        </div>
+
+                        <div class="right_btn_box">
+                            <button class="call" id="classTalkBtn">
+                                <span></span>
+                                <div>
+                                    <div>
+                                        <p class="t1"><b>선생님</b>을 부르고 싶으면<br>언제든<b> 손 흔들어</b>주세요</p>
+                                        <p class="t2"><b>잠시만 기다려주세요<br>선생님이 곧 말할거에요!</b></p>
+                                    </div>
                                 </div>
-                                <button class="next_btn"><img src='/image/arrow_black.svg' alt="이전"/></button>
-                            </div>
-
-                            <div class="button_box">
-                                <button class="todo_btn" id="todoAddBtn">할 일 추가</button>
-                                <button class="todo_btn" id="totoSaveAllBtn">일괄저장</button>
-                            </div>
-                        </div>
-                        <div class="table_box">
-                            <table>
-                                <thead>
-                                <tr>
-                                    <th>순서</th>
-                                    <th class="">학습과목</th>
-                                    <th>학습내용</th>
-                                    <th></th>
-                                    <th>완료</th>
-                                </tr>
-                                </thead>
-                                <tbody id="todoList">
-                                </tbody>
-                            </table>
+                            </button>
+                            <button class="scrollTop" onclick="scrollMoveTop()"><span></span></button>
                         </div>
                     </div>
+                </article>
 
-                    <div role="tabpanel" class="tab-pane" id="bricks" th:if="${'Y' == sevenbricksYn}">
-                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
-                        <div style="text-align:center;">
-                            <iframe id="iframe" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
-                        </div>
+                <!-- article2: 세븐브릭스 -->
+                <article role="tabpanel" class="tab-pane" id="article2">
+                    <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
+                    <div style="text-align:center;">
+                        <iframe id="iframe"
+                                src="http://app.7bricks.co.kr/webhome/homeIntro.do?token=eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJVMTY5MzI3NDExMzQ1MzAwMDAwMDAwMDA5IiwiZXhwIjoxNzY0MzAxNjQ1LCJuYmYiOjE3NjQyMTUyNDUsImlhdCI6MTc2NDIxNTI0NX0.9iC4wdzV8THc7cwHs7gcBcwXD4kasfgvO5E55Afoqf0"
+                                frameborder="0" scrolling="auto" width="960" height="540"></iframe>
                     </div>
+                </article>
 
-                    <div role="tabpanel" class="tab-pane" id="dailykor" th:if="${'Y' == dailyKorYn}">
-                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
-                        <div style="text-align:center;">
-                            <iframe id="iframe2" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
-                        </div>
+                <!-- article3: 매일국어 -->
+                <article role="tabpanel" class="tab-pane" id="article3">
+                    <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
+                    <div style="text-align:center;">
+                        <iframe id="iframe2" src="https://api_app.ycb.dev.mesiltong.com?token="
+                                frameborder="0" scrolling="auto" width="960" height="540"></iframe>
                     </div>
+                </article>
 
-                    <div role="tabpanel" class="tab-pane" id="dokdo" th:if="${'Y' == dokdoYn}">
-                        <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
-                        <div style="text-align:center;">
-                            <iframe id="iframe3" src="" frameborder="0" scrolling="auto" width="1280" height="700"></iframe>
-                        </div>
-                    </div>
+                <!-- article4: 독도 -->
+                <article role="tabpanel" class="tab-pane" id="article4">
+                    <p>독도 콘텐츠</p>
+                </article>
+            </div>
+        </div>
+
+        <!-- 학습 종료 -->
+        <div class="check_out_popup_area">
+            <div class="check_out_popup">
+                <img src="/image/Box_study_end.svg" alt="학습을 종료하시겠습니까?">
+                <h3>학습을 <span style="color:#F2B819">종료</span>하시겠습니까?</h3>
+                <p>학습종료시 시스템에서 로그아웃됩니다.</p>
+                <div class="btns">
+                    <button class="no" onclick="fn_userLogoutRefuse()">아니요</button>
+                    <button class="yes" onclick="fn_userLogoutAccept()">예</button>
                 </div>
-            </article>
+            </div>
+        </div>
+
+        <!-- 비밀번호 변경 -->
+        <div class="update_password_popup_area">
+            <div class="update_password_popup">
+                <img src="/image/Box_password_change.svg" alt="비밀번호 변경">
+                <h3>비밀번호 변경</h3>
+                <div class="input-box">
+                    <input type="password" name="password" maxlength="20"/>
+                    <label>현재 비밀번호</label>
+                </div>
+
+                <div class="input-box">
+                    <input type="password" name="newPassword" maxlength="20"/>
+                    <label>신규 비밀번호</label>
+                </div>
+
+                <div class="input-box">
+                    <input type="password" name="newPasswordConfirm" maxlength="20"/>
+                    <label>신규 비밀번호 확인</label>
+                </div>
+                <div class="btns">
+                    <button class="no" onclick="fn_updatePasswordRefuse()">아니요</button>
+                    <button class="yes" onclick="fn_updatePasswordAccept()">예</button>
+                </div>
+            </div>
         </div>
 
         <input type="hidden" id="sbManagerId">
@@ -174,46 +217,29 @@
 </th:block>
 
 <th:block layout:fragment="layout_content_modal">
-    <!-- 비밀번호 변경 -->
-    <div class="modal updatePassword fade" id="updatePasswordModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <p>비밀번호 변경</p>
-                    <!--<div class="button_box">
-                        <button class="close_btn" data-dismiss="modal"><img src='/image/close.svg' alt="닫기"/></button>
-                    </div>-->
-                </div>
-                <div class="modal-body">
-                    <div class="form_wrap">
-                        <div class="input_wrap first">
-                            <label>현재 비밀번호</label>
-                            <input type="password" placeholder="" id="password">
-                        </div>
 
-                        <div class="input_wrap">
-                            <label>신규 비밀번호</label>
-                            <input type="password" placeholder="" id="newPassword">
-                        </div>
-
-                        <div class="input_wrap">
-                            <label>신규 비밀번호 확인</label>
-                            <input type="password" placeholder="" id="newPasswordConfirm">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn left_btn" data-dismiss="modal">취소</button>
-                    <button type="button" class="btn right_btn" onclick="fn_updatePassword()">비밀번호 변경</button>
-                </div>
-            </div>
-        </div>
-    </div>
 </th:block>
 
 
 <th:block layout:fragment="layout_script">
+    <script>
+        $(window).on('scroll', function () {
+            if ($(window).scrollTop() > 250) {
+                $('.scrollTop').addClass('active');
+            } else {
+                $('.scrollTop').removeClass('active');
+            }
+        });
+
+        function scrollMoveTop() {
+            window.scrollTo({
+                top: 0,
+                left: 0,
+                behavior: 'smooth'
+            });
+        }
+    </script>
+
     <script>
         let chatClassDetailId = "[[${param.chatClassDetailId}]]";
         let classTitle = '[[${param.classTitle}]]';
@@ -244,7 +270,22 @@
 
         function fn_init(){
 
-            //fn_insertClassUserRelation();
+            // 플래너 탭 버튼 이벤트 바인딩
+            $('#navTabs li a').on('click', function (e) {
+                $('#navTabs li').removeClass('active');
+                $(e.currentTarget).parent().addClass('active');
+
+                let index = $(e.currentTarget).data('index');
+                $('#navTabs').attr('class', `nav nav-tabs active${index}`);
+
+                // 스낵바 active 클래스 변경
+                $("#snackBar").attr("class",`active${index}`)
+            });
+
+            // 스낵바 닫기 버튼 이벤트 바인딩
+            $('#snackBar .snack_close').on('click', function(e) {
+                $("#snackBar").removeClass("fadein active");
+            });
 
             // iframe 7브릭스
             fn_iframeSevenbricks();
@@ -255,25 +296,8 @@
             // iframe 독도
             fn_iframeDokDo();
 
-            // 첫번째 탭 활성화
-            fn_firstTabActive();
-
-
-        }
-
-        /****************************************************************************
-         * 첫번째 탭 활성화
-         ****************************************************************************/
-        function fn_firstTabActive(){
-            let li = $(".tab_panel .nav.nav-tabs li");
-            let div = $(".tab-content .tab-pane");
-
-            if(0<li.length && 0<div.length){
-                li.eq(0).addClass("first active");
-                div.eq(0).addClass("active");
-            }
-
-            classTodoInit();
+            // weeklySchedule init
+            weeklyScheduleInit();
         }
 
         /****************************************************************************
@@ -353,8 +377,11 @@
         }
     </script>
 
-    <!------------------ classTodo ------------------>
-    <script type="text/javascript" src="/js/web/classTodo.js"></script>
+    <!------------------ WEEK 주간스케줄 ------------------>
+    <script type="text/javascript" src="/js/web/userclass/weeklySchedule.js"></script>
+
+    <!------------------ PLAN 만들기 ------------------>
+    <script type="text/javascript" src="/js/web/userclass/makingPlan.js"></script>
 
     <!------------------ webRTC ------------------>
     <script type="module" src="/js/web/webrtc/adapter-latest.js"></script>

@@ -7,6 +7,7 @@
 		SELECT SCI.SB_CATEGORY_ITEM_ID  AS "sbCategoryItemId"
 			  ,SCI.CODE                 AS "categoryItemCode"
 			  ,SCI.NAME                 AS "categoryItemName"
+			  ,SCI.REMARK               AS "categoryItemRemark"
 		  FROM SB_CATEGORY_ITEM AS SCI
 	INNER JOIN SB_CATEGORY AS SC
 		  	ON SCI.SB_CATEGORY_ID = SC.SB_CATEGORY_ID

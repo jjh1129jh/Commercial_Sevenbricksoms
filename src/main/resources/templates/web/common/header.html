@@ -1,27 +1,53 @@
 <!DOCTYPE html>
 <html lagn="ko" xmlns:th="http://www.thymeleaf.org">
 <th:block th:fragment="layout_header_user">
-	<header class="header_section">
-		<div class="header_content">
-			<div class="header_left">
-				<img src="/image/logo2.svg" alt="logo"/>
-			</div>
+    <header class="header_section">
+        <div class="header_logo">
+            <img src="/image/top_logo.svg" alt="logo">
+        </div>
+        <div class="header_content">
+            <div class="header_left">
+                <ul class="nav nav-tabs" style="border:none" role="tablist">
+                    <li role="presentation" class="first active">
+                        <a class="active BtnArticle1" href="#article1" aria-controls="article1" role="tab" data-toggle="tab" style="border:none">
+                            <img src="/image/top_tab_1.svg" alt="쌤하고 플래너">
+                        </a>
+                    </li>
 
-			<!--<div class="header_center">
-				<p><img src='/image/alarm.svg' alt="알림"/>선생님께서 상담요청을 하였습니다.</p>
-			</div>-->
+                    <li role="presentation" th:if="${'Y' == sevenbricksYn}">
+                        <a class="BtnArticle2" href="#article2" aria-controls="article2" role="tab" data-toggle="tab" style="border:none">
+                            <img src="/image/top_tab_2.svg" alt="세븐브릭스">
+                        </a>
+                    </li>
 
-			<div class="header_right">
-				<p>학습시간 <span id="studyTimeText">00:00:00</span></p>
-				<button class="updatePassword_btn" onClick="fn_updatePasswordIntro()">비밀번호 변경</button>
-				<button class="moveRoom_btn" onClick="fn_moveRoom()">교육지원</button>
-				<button class="ezHelp_btn" onClick="fn_ezHelpIntro()">원격지원</button>
-				<!--<button class="deviceSetting_btn">장치설정</button>-->
-				<button class="payment_out_btn" onClick="fn_insertPaymentHistIntro()">결제하기</button>
-				<button class="check_out_btn" onClick="fn_userLogout()">학습종료</button>
-			</div>
-		</div>
-	</header>
+                    <li role="presentation" th:if="${'Y' == dailyKorYn}">
+                        <a class="BtnArticle3" href="#article3" aria-controls="article3" role="tab" data-toggle="tab" style="border:none">
+                            <img src="/image/top_tab_3.svg" alt="매일국어">
+                        </a>
+                    </li>
+
+                    <li role="presentation" th:if="${'Y' == dokdoYn}">
+                        <a class="BtnArticle4" href="#article4" aria-controls="article4" role="tab" data-toggle="tab" style="border:none">
+                            <img src="/image/top_tab_4.svg" alt="독도">
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="header_right">
+                <span>학습이 종료되면 꼭 학습종료 버튼을 눌러주세요.</span>
+                <button class="check_out_btn" onclick="fn_userLogoutIntro()"><span></span><p>학습종료</p></button>
+                <button class="payment_out_btn" onclick="fn_insertPaymentHistIntro();"><span></span><p>결제하기</p></button>
+                <button class="setting_btn" onclick="fn_settingToggle()"><span></span><p>설정</p></button>
+            </div>
+
+            <div class="dropdown-setting">
+                <div class="dropdown-item" onclick="fn_updatePasswordIntro()"><span class="settingListImg settingListImg1"></span><p>비밀번호 변경</p></div>
+                <div class="dropdown-item" onclick="fn_moveRoom();"><span class="settingListImg settingListImg2"></span><p>교육지원</p></div>
+                <div class="dropdown-item" onclick="fn_ezHelpIntro();"><span class="settingListImg settingListImg3"></span><p>원격지원</p></div>
+            </div>
+        </div>
+    </header>
 
 <script>
 // 학습시간 interval
@@ -29,83 +55,105 @@ let orgSeconds = 0;
 let studyTimeInterval;
 
 function fn_studyTimeInterval(){
-	let hours, minutes, seconds;
+	let hours, minutes;
 
-		hours	= parseInt(orgSeconds / 3600, 10);
-		minutes = parseInt((orgSeconds - hours*3600) / 60, 10);
-		seconds = parseInt(orgSeconds % 60, 10);
+    hours	= parseInt(orgSeconds / 3600, 10);
+    minutes = parseInt((orgSeconds - hours*3600) / 60, 10);
 
-		hours 	= hours < 10 ? "0" + hours : hours;
-		minutes = minutes < 10 ? "0" + minutes : minutes;
-		seconds = seconds < 10 ? "0" + seconds : seconds;
+    hours 	= hours < 10 ? "0" + hours : hours;
+    minutes = minutes < 10 ? "0" + minutes : minutes;
 
-		$("#studyTimeText").text(hours+":"+minutes+":"+seconds);
+    $('#studyTimeHour').text(hours);
+    $('#studyTimeMinutes').text(minutes);
 
-		orgSeconds++;
+    orgSeconds++;
 }
 
 /****************************************************************************
-* 학습종료 (로그아웃)
-****************************************************************************/
-function fn_userLogout(){
+ * 학습종료 Modal
+ ****************************************************************************/
+function fn_userLogoutIntro() {
+    $('div.check_out_popup_area').addClass('active');
+    $('div.check_out_popup').addClass('active');
+}
 
-	modalEvent.info("학습종료", "학습을 종료하시겠습니까?\n학습종료시 시스템에서 로그아웃됩니다.", function(){
-		// interval 종료
-		clearInterval(studyTimeInterval);
+/****************************************************************************
+ * 학습종료 Modal - NO
+ ****************************************************************************/
+function fn_userLogoutRefuse() {
+    $('div.check_out_popup_area').removeClass('active');
+    $('div.check_out_popup').removeClass('active');
+}
 
-		if(true != fn_emptyCheck(chatClassDetailId)){
-			modalEvent.warning("", "수업 교실 상세 정보가 없습니다.");
+/****************************************************************************
+ * 학습종료 Modal - YES
+ ****************************************************************************/
+function fn_userLogoutAccept() {
+    $('div.check_out_popup_area').removeClass('active');
+    $('div.check_out_popup').removeClass('active');
 
-			return;
-		}
+    // interval 종료
+    clearInterval(studyTimeInterval);
 
-		let chatSessionId = $("#chatSessionId").val();
+    if(true != fn_emptyCheck(chatClassDetailId)){
+        modalEvent.warning("", "수업 교실 상세 정보가 없습니다.");
 
-		let formData = new FormData();
-		formData.append("chatClassDetailId", chatClassDetailId);
-		formData.append("chatSessionId", chatSessionId);
+        return;
+    }
 
-		$.ajax({
-			url: encodeURI('/webclassuserrelation/updateClassUserRelation.do'),
-			data: formData,
-			dataType: 'json',
-			processData: false,
-			contentType: false,
-			type: 'POST',
-			async: true,
-			success: function(data){
-				if(data.msgCode=='0'){
+    let chatSessionId = $("#chatSessionId").val();
 
-					let studyTime = $("#studyTimeText").text();
-					let studyTimeArr = studyTime.split(":"); // 시:분:초
+    let formData = new FormData();
+    formData.append("chatClassDetailId", chatClassDetailId);
+    formData.append("chatSessionId", chatSessionId);
 
-					// relation 업데이트
-					modalEvent.success("학습종료", "총 "+studyTimeArr[0]+"시 "+studyTimeArr[1]+"분 "+studyTimeArr[2]+"초 학습을\n진행하셨습니다.", function(){
-						// 로그아웃
-						location.href = "/weblogin/tokenLogout.do";
-					});
-				}else{
-					modalEvent.danger("등록 오류", data.msgDesc);
-				}
-			},
-			error : function(xhr, status, error) {
-				modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
-			},
-			beforeSend:function(xhr){
-				xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-				// 로딩열기
-				$(".loading-image-layer").show();
-			},
-			complete:function(){
-				// 로딩닫기
-				$(".loading-image-layer").hide();
-			}
-		});
+    $.ajax({
+        url: encodeURI('/webclassuserrelation/updateClassUserRelation.do'),
+        data: formData,
+        dataType: 'json',
+        processData: false,
+        contentType: false,
+        type: 'POST',
+        async: true,
+        success: function(data) {
+            if (data.msgCode=='0') {
 
-	}, function(){
-		// interval 재시작
-		// studyTimeInterval = setInterval(fn_studyTimeInterval, 1000);
-	});
+                let studyTimeHour = $('#studyTimeHour').text();
+                let studyTimeMinutes = $('#studyTimeMinutes').text();
+
+                // relation 업데이트
+                modalEvent.success("학습종료", "총 "+studyTimeHour+"시간 "+studyTimeMinutes+"분 학습을 진행하셨습니다.", function() {
+                    // 로그아웃
+                    location.href = "/weblogin/tokenLogout.do";
+                });
+            } else {
+                modalEvent.danger("등록 오류", data.msgDesc);
+            }
+        },
+        error : function(xhr, status, error) {
+            modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+        },
+        beforeSend:function(xhr) {
+            xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+            // 로딩열기
+            $(".loading-image-layer").show();
+        },
+        complete:function() {
+            // 로딩닫기
+            $(".loading-image-layer").hide();
+        }
+    });
+}
+
+/****************************************************************************
+ * 설정 토글
+ ****************************************************************************/
+function fn_settingToggle() {
+    if ($('div.dropdown-setting').hasClass('active')) {
+        $('div.dropdown-setting').removeClass('active');
+    } else {
+        $('div.dropdown-setting').addClass('active');
+    }
 }
 
 /****************************************************************************
@@ -120,111 +168,113 @@ function fn_ezHelpIntro(){
 * 비밀번호 변경 이동
 ****************************************************************************/
 function fn_updatePasswordIntro(){
+    // 변수 초기화
+    $('div.update_password_popup_area input[name=password]').val('');
+    $('div.update_password_popup_area input[name=newPassword]').val('');
+    $('div.update_password_popup_area input[name=newPasswordConfirm]').val('');
 
-	// 초기화
-	$("#updatePasswordModal #password").val("");
-	$("#updatePasswordModal #newPassword").val("");
-	$("#updatePasswordModal #newPasswordConfirm").val("");
-
-	$("#updatePasswordModal").modal({keyboard:false, backdrop:'static'});
+    $('div.dropdown-setting').removeClass('active');
+    $('div.update_password_popup_area').addClass('active');
+    $('div.update_password_popup').addClass('active');
 }
 
 /****************************************************************************
-* 비밀번호 변경
-****************************************************************************/
-function fn_updatePassword(){
+ * 비밀번호 변경 - NO
+ ****************************************************************************/
+function fn_updatePasswordRefuse(){
+    $('div.update_password_popup_area').removeClass('active');
+    $('div.update_password_popup').removeClass('active');
+}
 
-	let password            = $("#updatePasswordModal #password").val();
-	let newPassword         = $("#updatePasswordModal #newPassword").val();
-	let newPasswordConfirm  = $("#updatePasswordModal #newPasswordConfirm").val();
-	let reg_password = /^(?=.*[a-zA-Z])((?=.*\d)(?=.*\W)).{8,20}$/;
+/****************************************************************************
+ * 비밀번호 변경 - YES
+ ****************************************************************************/
+function fn_updatePasswordAccept(){
+    let password            = $('div.update_password_popup_area input[name=password]').val();
+    let newPassword         = $('div.update_password_popup_area input[name=newPassword]').val();
+    let newPasswordConfirm  = $('div.update_password_popup_area input[name=newPasswordConfirm]').val();
+    let reg_password = /^(?=.*[a-zA-Z])((?=.*\d)(?=.*\W)).{8,20}$/;
 
-	if(true != fn_emptyCheck(password)) {
-		modalEvent.warning("", "현재 비밀번호 정보가 없습니다.");
+    if(true != fn_emptyCheck(password)) {
+        modalEvent.warning("", "현재 비밀번호 정보가 없습니다.");
 
-		return;
-	}else{
-		if(!reg_password.test(password)) {
-			// modalEvent.warning("", "현재 비밀번호는 숫자,영문,특수문자 조합 최소 8자리 최대 20자리로 입력해야합니다.");
+        return;
+    }else{
+        if(!reg_password.test(password)) {
+            // modalEvent.warning("", "현재 비밀번호는 숫자,영문,특수문자 조합 최소 8자리 최대 20자리로 입력해야합니다.");
 
-			// return;
-		}else if(true != fn_lengthCheck(password, 20)) {
-			modalEvent.warning("", "현재 비밀번호 정보는 20자를 넘을 수 없습니다.");
+            // return;
+        }else if(true != fn_lengthCheck(password, 20)) {
+            modalEvent.warning("", "현재 비밀번호 정보는 20자를 넘을 수 없습니다.");
 
-			return;
-		}
-	}
+            return;
+        }
+    }
 
-	if(true != fn_emptyCheck(newPassword)) {
-		modalEvent.warning("", "신규 비밀번호 정보가 없습니다.");
+    if(true != fn_emptyCheck(newPassword)) {
+        modalEvent.warning("", "신규 비밀번호 정보가 없습니다.");
 
-		return;
-	}else{
-		if(!reg_password.test(newPassword)) {
-			modalEvent.warning("", "신규 비밀번호는 숫자,영문,특수문자 조합 최소 8자리 최대 20자리로 입력해야합니다.");
+        return;
+    }else{
+        if(!reg_password.test(newPassword)) {
+            modalEvent.warning("", "신규 비밀번호는 숫자,영문,특수문자 조합 최소 8자리 최대 20자리로 입력해야합니다.");
 
-			return;
-		}else if(true != fn_lengthCheck(newPassword, 20)) {
-			modalEvent.warning("", "신규 비밀번호 정보는 20자를 넘을 수 없습니다.");
+            return;
+        }else if(true != fn_lengthCheck(newPassword, 20)) {
+            modalEvent.warning("", "신규 비밀번호 정보는 20자를 넘을 수 없습니다.");
 
-			return;
-		}
-	}
+            return;
+        }
+    }
 
-	if(newPassword!=newPasswordConfirm){
-		modalEvent.warning("", "신규 비밀번호와 신규 비밀번호 확인 정보가 일치하지 않습니다.");
+    if(newPassword!=newPasswordConfirm){
+        modalEvent.warning("", "신규 비밀번호와 신규 비밀번호 확인 정보가 일치하지 않습니다.");
 
-		return;
-	}
+        return;
+    }
 
-	modalEvent.info("", "비밀번호를 변경하시겠습니까?", function(){
+    let formData = new FormData();
+    formData.append("oldPassword", password);
+    formData.append("newPassword", newPassword);
+    formData.append("newPasswordConfirm", newPasswordConfirm);
 
-		let formData = new FormData();
-		formData.append("oldPassword", password);
-		formData.append("newPassword", newPassword);
-		formData.append("newPasswordConfirm", newPasswordConfirm);
+    $.ajax({
+        url: encodeURI('/webuser/updatePassword.do'),
+        data: formData,
+        dataType: 'json',
+        processData: false,
+        contentType: false,
+        type: 'POST',
+        async: true,
+        success: function(data){
+            if(data.msgCode=='0'){
 
-		$.ajax({
-			url: encodeURI('/webuser/updatePassword.do'),
-			data: formData,
-			dataType: 'json',
-			processData: false,
-			contentType: false,
-			type: 'POST',
-			async: true,
-			success: function(data){
-				if(data.msgCode=='0'){
+                modalEvent.success("", data.msgDesc, function(){
+                    $('div.update_password_popup_area').removeClass('active');
+                    $('div.update_password_popup').removeClass('active');
+                });
 
-					modalEvent.success("", data.msgDesc, function(){
-						$("#password").val("");
-						$("#newPassword").val("");
-						$("#newPasswordConfirm").val("");
-
-						$("#updatePasswordModal").modal("hide");
-					});
-
-				}else if(data.msgCode=='-2'){
-                    modalEvent.danger("로그인 오류", data.msgDesc, function(){
-                        fn_leftFormAction(data.returnUrl);
-                    });
-				}else{
-					modalEvent.danger("", data.msgDesc);
-				}
-			},
-			error : function(xhr, status, error) {
-				modalEvent.danger("", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-			},
-			beforeSend:function(xhr){
-				xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-				// 로딩열기
-				$(".loading-image-layer").show();
-			},
-			complete:function(){
-				// 로딩닫기
-				$(".loading-image-layer").hide();
-			}
-		});
-	});
+            }else if(data.msgCode=='-2'){
+                modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                    fn_leftFormAction(data.returnUrl);
+                });
+            }else{
+                modalEvent.danger("", data.msgDesc);
+            }
+        },
+        error : function(xhr, status, error) {
+            modalEvent.danger("", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+        },
+        beforeSend:function(xhr){
+            xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+            // 로딩열기
+            $(".loading-image-layer").show();
+        },
+        complete:function(){
+            // 로딩닫기
+            $(".loading-image-layer").hide();
+        }
+    });
 }
 
 /****************************************************************************

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="WebUserPlan">
+
+	<select id="selectPlanList" parameterType="hashmap" resultType="hashmap">
+		SELECT
+            CP.CHAT_PLAN_ID                             AS chatPlanId
+		    , DATE_FORMAT(CP.PlAN_DATE, '%Y-%m-%d')     AS planDate
+		    , CP.ORDER_NUMBER                           AS orderNumber
+		    , CP.PLAN_ORIGIN_CODE                       AS planOriginCode
+		    , CP.PLAN_SUBJECT_CODE                      AS planSubjectCode
+            , SCI1.NAME                                 AS planOriginName
+            , SCI2.NAME                                 AS planSubjectName
+            , SCI1.REMARK                               AS planOriginRemark
+            , SCI2.REMARK                               AS planSubjectRemark
+		    , CP.CONTENT_NAME                           AS contentName
+		    , CP.STUDY_RANGE                            AS studyRange
+		    , CP.EXPECTED_TIME                          AS expectedTime
+		    , CP.COMPLETE_YN                            AS completeYn
+		FROM CHAT_PLAN CP
+        LEFT JOIN SB_CATEGORY_ITEM SCI1 ON SCI1.CODE = CP.PLAN_ORIGIN_CODE
+        LEFT JOIN SB_CATEGORY_ITEM SCI2 ON SCI2.CODE = CP.PLAN_SUBJECT_CODE
+		WHERE CP.USE_YN = 'Y'
+		AND CP.SB_USER_ID = #{sbUserId}
+		AND CP.PLAN_DATE = #{searchDate}
+		ORDER BY CP.COMPLETE_YN, CP.ORDER_NUMBER
+	</select>
+
+    <select id="selectMaxOrder" parameterType="hashmap" resultType="int">
+        SELECT COALESCE(MAX(ORDER_NUMBER), 0) + 1
+        FROM CHAT_PLAN
+        WHERE USE_YN = 'Y'
+          AND SB_USER_ID = #{sbUserId}
+          AND PLAN_DATE = #{planData}
+    </select>
+
+    <insert id="insertPlan" parameterType="hashmap">
+        <selectKey resultType="string" keyProperty="id" order="BEFORE">
+            SELECT CONCAT(#{chatPlanId},LPAD((SELECT NEXTVAL(CHAT_PLAN_SEQ)), 10, 0))
+        </selectKey>
+        INSERT INTO CHAT_PLAN (
+                        CHAT_PLAN_ID
+                        , SB_USER_ID
+                        , PLAN_DATE
+                        , ORDER_NUMBER
+                        , PLAN_ORIGIN_CODE
+                        , PLAN_SUBJECT_CODE
+                        , CONTENT_NAME
+                        , STUDY_RANGE
+                        , EXPECTED_TIME
+                        , COMPLETE_YN
+                        , CUD_FLAG
+                        , USE_YN
+                        , REG_ID
+                        , REG_DATE
+                        , MOD_ID
+                        , MOD_DATE
+                        , T_ID
+                        , T_DATE
+        )VALUES(
+                        #{id}
+                        , #{sbUserId}
+                        , #{planData}
+                        , #{orderNumber}
+                        , #{planOriginCode}
+                        , #{planSubjectCode}
+                        , #{contentName}
+                        , #{studyRange}
+                        , #{expectedTime}
+                        , 'N'
+                        , 'C'
+                        , 'Y'
+                        , #{regId}
+                        , NOW()
+                        , #{modId}
+                        , NOW()
+                        , #{tId}
+                        , #{tDate}
+        )
+    </insert>
+
+    <update id="updatePlan" parameterType="hashmap">
+        UPDATE CHAT_PLAN
+        SET CUD_FLAG = #{cudFlag}
+            , MOD_ID = #{modId}
+            , MOD_DATE = NOW()
+        <if test="planOriginCode != null and planOriginCode != ''">
+            , PLAN_ORIGIN_CODE = #{planOriginCode}
+        </if>
+        <if test="planSubjectCode != null and planSubjectCode != ''">
+            , PLAN_SUBJECT_CODE = #{planSubjectCode}
+        </if>
+        <if test="contentName != null">
+            , CONTENT_NAME = #{contentName}
+        </if>
+        <if test="studyRange != null">
+            , STUDY_RANGE = #{studyRange}
+        </if>
+        <if test="expectedTime != null and expectedTime != ''">
+            , EXPECTED_TIME = #{expectedTime}
+        </if>
+        <if test="completeYn != null and completeYn != ''">
+            , COMPLETE_YN = #{completeYn}
+        </if>
+        <if test="useYn != null and useYn != ''">
+            , USE_YN = #{useYn}
+        </if>
+        WHERE SB_USER_ID = #{sbUserId}
+        AND CHAT_PLAN_ID = #{chatPlanId}
+    </update>
+
+    <update id="updateOrder" parameterType="hashmap">
+        UPDATE CHAT_PLAN
+        SET CUD_FLAG = #{cudFlag}
+          , MOD_ID = #{modId}
+          , MOD_DATE = NOW()
+          , ORDER_NUMBER = #{orderNumber}
+        WHERE CHAT_PLAN_ID = #{chatPlanId}
+    </update>
+
+</mapper>

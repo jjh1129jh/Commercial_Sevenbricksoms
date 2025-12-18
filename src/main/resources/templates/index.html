@@ -276,12 +276,13 @@ function fn_tokenLogin(){
 		error : function(xhr, status, error) {
 			modalEvent.danger("로그인 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
 		},
-		beforeSend:function(xhr){
-			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-		},
-		complete:function(){
-
-		}
+        beforeSend: function (xhr) {
+            xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+            $('.loading-image-layer').show();
+        },
+        complete: function () {
+            $('.loading-image-layer').hide();
+        }
 	});
 }
 

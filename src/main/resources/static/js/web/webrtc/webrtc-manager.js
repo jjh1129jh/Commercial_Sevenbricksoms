@@ -1,1498 +1,1014 @@
 import { WebRTCAdaptor } from "/js/web/webrtc/webrtc_adaptor.js"
 
-
-export function initWebRTCManager(params) {
-
-    $(function () {
-
-        let webrtc = {
-
-            v: { // variable
-
-                chatClassId: params.chatClassId,
-                chatClassDetailId: params.chatClassDetailId,
-                oneChatRoomId: '',
-                stompClient: null,
-                videoType: '',
-
-                adaptor: null,
-                websocketURL: 'wss://ams-edge-semhago-01.bbidc-cdn.com/semhago/websocket',
-                playOnly: false,
-                roomTimerId: -1,
-                publishStreamId: null,
-
-                mediaConstraints: {
-                    video: true,
-                    audio: true
-                },
-
-                pc_config: {
-                    'iceServers': [
-                        {
-                            'urls': 'turn:ams-edge-semhago-01.bbidc-cdn.com:3478',
-                            'username': 'antmedia',
-                            'credential': 'antmedia1234',
-                        }
-                    ]
-                },
-
-                sdpConstraints: {
-                    OfferToReceiveAudio: false,
-                    OfferToReceiveVideo: false
-                },
-
-                screenYn: params.screenYn, // 화면공유방 여부
-                cameraYn: 'N', // 카메라 여부
-                screenShareYn: 'N', // 화면공유 중인지 여부
-                tempSbManagerId: params.sbManagerId, // 현재 사용자 식별자
-                insertClassManagerRelationYn: false, // 방 - 학생 릴레이션 등록여부
-                selectListRoomAPIInterval: null, // 방 리스트 조회 API interval
-                selectListRoomAPIIntervalYn: false, // 방 리스트 조회 API interval YN
-                deleteBroadcastsUserAPIFlag: false, // 송출 사용자 제거 플래그
-
-            },
-
-            f: { // function
-                
-                callback: function(info, obj) {
-
-                    if (info == 'initialized') {
-                        // 초기화
-                        webrtc.v.adaptor.joinRoom(webrtc.v.chatClassDetailId, webrtc.v.tempSbManagerId, 'legacy');
-
-                    } else if (info == 'joinedTheRoom') {
-                        // 방에 들어왔을 때
-                        // 기본 음소거
-                        webrtc.f.controlMic('mute');
-                        webrtc.f.controlVideoVolume('mute', 'localVideo');
-
-                        webrtc.v.publishStreamId = obj.streamId
-
-                        webrtc.v.adaptor.stop(obj.streamId);
-
-                        setTimeout(function() {
-                            // webRTC 동기화
-                            // 쌤하고 방 리스트 조회 API 10초마다 호출
-                            if (false == webrtc.v.selectListRoomAPIIntervalYn) {
-                                webrtc.v.selectListRoomAPIInterval = setInterval(webrtc.c.selectListRoomBroadcastsUserAPI, 10000);
-                            }
-
-                            webrtc.f.publish(obj.streamId);
-                        }, 2000)
-
-                        webrtc.v.roomTimerId = setInterval(() => {
-                            webrtc.v.adaptor.getRoomInfo(webrtc.v.chatClassDetailId, webrtc.v.publishStreamId);
-                        }, 10000);
-
-                        // 선생님 비디오 무조건 플레이 (가끔 새로고침시 비디오가 일시정지일 때 있음)
-                        let video = document.getElementById('localVideo');
-                        video.play();
-
-                    } else if (info == 'newStreamAvailable') {
-                        // 이미 이전에 있는 사람들
-                        webrtc.f.playVideo(obj);
-
-                    } else if (info == 'publish_started') {
-                        // 송출 시작됐을 때
-                        webrtc.v.adaptor.enableStats(obj.streamId, 10000);
-
-                    } else if (info == 'play_started') {
-                        // update_stats 호출
-                        webrtc.v.adaptor.enableStats(obj.streamId, 10000);
-
-
-                    } else if (info == 'roomInformation') {
-                        for (let str of obj.streams) {
-                            if (!this.playStreamId.includes(str)) {
-                                webrtc.v.adaptor.play(str, '', webrtc.v.chatClassDetailId);
-                            }
-                        }
-
-                        for (let str of this.playStreamId) {
-                            if (!obj.streams.includes(str)) {
-                                webrtc.v.adaptor.stop(str);
-                            }
-                        }
-
-                    } else if (info == 'updated_stats') {
-                        
-                    } else if (info == 'publish_finished') {
-                        // 송출 종료됐을 때
-                    } else if (info == 'leavedFromRoom') {
-                        // 방에서 나갔을 때
-                    } else if (info == 'closed') {
-
-                    } else if (info == 'play_finished') {
-
-                    } else if (info == 'streamInformation') {
-
-                    } else if (info == 'data_channel_opened') {
-
-                    } else if (info == 'data_channel_closed') {
-
-                    } else if (info == 'data_received') {
-
-                    } else if (info == 'refreshConnection') {
-
-                    } else if (info == 'newTrackAvailable') {
-
-                    } else if (info == 'reconnection_attempt_for_player') {
-                        
-                    } else if (info == 'pong') {
-                        let set = new Set(this.playStreamId);
-                        this.playStreamId = [...set];
-
-                        let tempArr = [];
-
-                        for (let streamId of Object.keys(this.remotePeerConnectionStats)) {
-                            tempArr.push(streamId);
-                        }
-
-                        let sbManagerId = $('#sbManagerId').val();
-
-                        // connection에는 있고, stats에는 없을 때
-                        // stop하고 play
-                        for (let streamId of Object.keys(this.remotePeerConnection)) {
-                            if (streamId != sbManagerId) {
-                                if (!tempArr.includes(streamId)) {
-                                    webrtc.v.adaptor.stop(streamId);
-
-                                    setTimeout(function() {
-                                        webrtc.v.adaptor.play(streamId, '', webrtc.v.chatClassDetailId);
-                                    },3000);
-                                }
-                            }
-                        }
-
-                        // stats에 있는 사람 중에서 비트 전송률이 0, -1, 1 일 때
-                        // stop하고 play
-                        for (let peerStats of Object.entries(this.remotePeerConnectionStats)) {
-                            let streamId = peerStats[1].streamId;
-
-                            if (streamId != sbManagerId) {
-                                if (!isNaN(peerStats[1].startTime)) {
-
-                                    let result = parseInt((peerStats[1].currentTimestamp*1) - (peerStats[1].startTime*1));
-
-
-                                    if (10000 < (result*1)) {
-                                        if (!isNaN(peerStats[1].currentIncomingBitrate)) {
-                                            let value = peerStats[1].currentIncomingBitrate;
-                                            if ('0' == value || '-1' == value || '1' == value) {
-                                                webrtc.v.adaptor.stop(streamId);
-
-                                                setTimeout(function() {
-                                                    webrtc.v.adaptor.play(streamId, '', webrtc.v.chatClassDetailId);
-                                                },3000);
-                                            }
-                                        }
-                                    }
-                                }
-
-
-                                if (!isNaN(peerStats[1].currentIncomingBitrate)) {
-                                    $('#enterTime_'+streamId).text(peerStats[1].currentIncomingBitrate);
-                                    // 입장 시간 계산
-                                    webrtc.f.calcClassTalkEnterTime(streamId);
-                                }
-
-                            } else {
-                                if (!isNaN(peerStats[1].currentOutgoingBitrate)) {
-                                    // 선생님
-                                    $('#currentOutgoingBitrate_manager').text(peerStats[1].currentOutgoingBitrate);
-                                }
-                                if (!isNaN(peerStats[1].averageOutgoingBitrate)) {
-                                    // 선생님
-                                    $('#averageOutgoingBitrate_manager').text(peerStats[1].averageOutgoingBitrate);
-                                }
-                            }
-                        }
-                    }
-
-                },
-
-                callbackError: function(error, message) {
-
-                    console.log('callbackError : ' + error + ' : ' + message);
-
-                    if (error.indexOf('WebSocketNotConnected') != -1) {
-                        let streamId = $("#streamId").val();
-                        webrtc.v.adaptor.stop(streamId);
-
-                    } else if (error.indexOf('streamIdInUse') != -1) {
-                        if (!webrtc.v.deleteBroadcastsUserAPIFlag){
-                            webrtc.c.deleteBroadcastsUserAPI();
-                        }
-
-                    } else if (error.indexOf('no_stream_exist') != -1) {
-                        let streamId = message.streamId;
-                        webrtc.v.adaptor.stop(streamId);
-
-                    }
-
-                },
-
-                calcClassTalkEnterTime: function(param) {
-
-                    let sbUserId = param;
-                    let text = '';
-
-                    let now = new Date();
-                    let enterDate = $('#classTalkEnterDate_'+sbUserId).val();
-                    let userEnterDate = new Date(enterDate);
-
-                    let diff = now - userEnterDate;
-                    let diffMinute = diff / 1000 / 60;
-                    let time = Math.floor(diffMinute);
-
-                    if (10 < time) {
-                        // text = userEnterDate.getHours() + ':' + userEnterDate.getMinutes();
-                        text = enterDate.slice(-5);
-                    } else if (0 < time) {
-                        text = time+'분 전';
-                    } else if (0 == time) {
-                        text = time+'분 전';
-                    } else {
-                        text = '-';
-                    }
-
-                    $('#classTalkEnterTime_'+sbUserId).text(text);
-
-                },
-
-                playVideo: function(obj) {
-
-                    if (obj) {
-                        let videoBox = document.getElementById('videoBox_'+obj.streamId);
-                        if (videoBox) {
-                            let video = videoBox.querySelector('#remoteVideo_'+obj.streamId);
-                            if (video) {
-                                video.srcObject = obj.stream;
-                            }
-                        }
-                    }
-
-                },
-
-                publish: function(streamName, token) {
-
-                    webrtc.v.publishStreamId = streamName;
-                    webrtc.v.adaptor.publish(streamName, token);
-
-                },
-
-                selectListClassUserRelationIntro: function(param) {
-
-                    webrtc.c.selectClassManagerRelationEndYnCheck();
-
-                    let endYn = param;
-
-                    $('#classUserRelationListModal1').empty();
-
-                    $('#classUserRelationModal').removeClass('connect_student out_student');
-
-                    if ('N' == endYn) {
-                        // 접속인원
-                        $('#headerText').text('(접속인원)');
-                        $('#bodyText').text('접속인원');
-                        $('#classUserRelationModal').addClass('connect_student');
-                    } else if ('Y' == endYn) {
-                        // 퇴실인원
-                        $('#headerText').text('(퇴실인원)');
-                        $('#bodyText').text('퇴실인원');
-                        $('#classUserRelationModal').addClass('out_student');
-                    }
-
-                    // 리스트 조회
-                    webrtc.c.selectListClassUserRelation(endYn);
-
-                },
-
-                endChattingOne: function() {
-
-                    let userName = $('#userNameOne').val();
-
-                    modalEvent.info('', userName+' 학생과 대화상담을\n종료하시겠습니까?', function() {
-
-                        let sbManagerId = $('#sbManagerId').val();
-                        let sessionId = $('#chatSessionId').val();
-                        let receiveId = $('#sbUserIdOne').val();
-
-                        let roomId = webrtc.v.oneChatRoomId;
-
-                        const messageData = JSON.stringify({
-                            'roomId'        : roomId,
-                            'userId'        : sbManagerId,
-                            'msgType'       : 'LEAVE',
-                            'chatType'      : 'ONE',
-                            'chatSessionId' : sessionId,
-                            'content'       : '',
-                            'fileUrl'       : '',
-                            'newRoomId'     : '',
-                            'sendId'        : sbManagerId,
-                            'receiveId'     : receiveId,
-                        });
-                        webrtc.v.stompClient.send('/app/chat/leaveRoom', {}, messageData);
-
-
-                        $('#chattingOneBox').hide();
-
-                        webrtc.f.chattingOneInit();
-                    });
-
-                },
-
-                controlVideoVolumeUserAll2: function(param) { // 비디오 볼륨 제어 (전체 학생)
-
-                    let muteType = param;
-
-                    // 학생 리스트
-                    let userList = $('[name=userVideo]');
-                    if (0<userList.length) {
-                        for (let i=0; i<userList.length; i++) {
-                            let sbUserId = $('[name=userVideo]').eq(i).attr('id').split('_')[1];
-                            let video = document.getElementById('remoteVideo_'+sbUserId);
-
-                            if ('mute' == muteType) {
-                                video.muted = true;
-                                video.volume = 0.00;
-                            } else if ('unmute' == param) {
-                                video.muted = false;
-                                video.volume = 1.00;
-                            }
-                        }
-                    }
-
-                },
-
-                controlMicUser: function(param) { // 마이크 제어 (학생)
-
-                    let muteType = param;
-
-                    // 학생한테 메시지 전송
-                    let sbManagerId = $('#sbManagerId').val();
-                    let sessionId = $('#chatSessionId').val();
-
-                    let roomId = webrtc.v.oneChatRoomId;
-
-                    const messageData = JSON.stringify({
-                        'roomId'        : roomId,
-                        'userId'        : sbManagerId,
-                        'msgType'       : 'CONTROL',
-                        'chatType'      : 'ONE',
-                        'chatSessionId' : sessionId,
-                        'content'       : 'MIC/'+muteType,
-                        'fileUrl'       : '',
-                        'newRoomId'     : ''
-                    });
-                    webrtc.v.stompClient.send('/app/chat/' + roomId + '/sendMessage', {}, messageData);
-
-                    if ('mute' == muteType) {
-                        $('#userMicControlOn').show();
-                        $('#userMicControlOff').hide();
-
-                    } else if ('unmute' == param) {
-                        $('#userMicControlOn').hide();
-                        $('#userMicControlOff').show();
-                    }
-
-                },
-
-                controlVideoVolumeUser: function(param) { // 비디오 볼륨 제어 (학생)
-
-                    let muteType = param;
-
-                    // 학생한테 메시지 전송
-                    let sbManagerId = $('#sbManagerId').val();
-                    let sessionId = $('#chatSessionId').val();
-
-                    let roomId = webrtc.v.oneChatRoomId;
-
-                    const messageData = JSON.stringify({
-                        'roomId'        : roomId,
-                        'userId'        : sbManagerId,
-                        'msgType'       : 'CONTROL',
-                        'chatType'      : 'ONE',
-                        'chatSessionId' : sessionId,
-                        'content'       : 'VIDEO_VOLUME/'+muteType,
-                        'fileUrl'       : '',
-                        'newRoomId'     : ''
-                    });
-                    webrtc.v.stompClient.send('/app/chat/' + roomId + '/sendMessage', {}, messageData);
-
-                    if ('mute' == muteType) {
-                        $('#userVideoVolumeOn').show();
-                        $('#userVideoVolumeOff').hide();
-
-                    } else if ('unmute' == param) {
-                        $('#userVideoVolumeOn').hide();
-                        $('#userVideoVolumeOff').show();
-                    }
-
-                },
-
-                controlMic: function(param) { // 마이크 제어
-
-                    let muteType = param;
-
-                    if ('mute' == muteType) {
-                        webrtc.v.adaptor.muteLocalMic();
-                    } else if ('unmute' == param) {
-                        webrtc.v.adaptor.unmuteLocalMic();
-                    }
-
-                },
-
-                controlVideoVolume: function(param, id) { // 비디오 볼륨 제어
-
-                    let muteType = param;
-                    let video = document.getElementById(id);
-
-                    if ('mute' == muteType) {
-                        video.muted = true;
-                        video.volume = 0.00;
-                    } else if ('unmute' == param) {
-                        video.muted = false;
-                        video.volume = 1.00;
-                    }
-
-                },
-
-                chattingOneInit: function() {
-                    $('#modal .userName').text('');
-                    $('#sbUserIdOne').val('');
-                    $('#userNameOne').val('');
-                    $('.chattingOneUserName').text('');
-                    $('#chattingOneContent').val('');
-
-                    webrtc.v.oneChatRoomId = '';
-                },
-
-                chattingOneIntro: function(param, param2, param3) {
-                    
-                    webrtc.c.selectClassManagerRelationEndYnCheck();
-
-                    let bitrate = $('#enterTime_'+param).text();
-
-                    if ('-' == bitrate || '0' == bitrate) {
-                        // 학생 비트 전송률이 없거나 0일 때
-                        modalEvent.warning('', '상단 숫자가 0 이상일 경우에만 상담 가능합니다.');
-
-                    } else if (fn_emptyCheck(webrtc.v.oneChatRoomId)) {
-                        // 일대일 채팅 있는지 확인
-                        modalEvent.warning('', '이미 상담 중인 학생이 있습니다.');
-
-                    } else {
-
-                        // 일대일 채팅 초기화
-                        webrtc.f.chattingOneInit();
-
-                        let sbUserId = param;
-                        let userName = param2;
-                        let userSessionId = param3;
-
-                        $('#sbUserIdOne').val(sbUserId);
-                        $('#userNameOne').val(userName);
-
-                        $('.chattingOneUserName').text(userName);
-
-                        let formData = new FormData();
-
-                        $.ajax({
-                            url: encodeURI('/webchat/selectListChatSessionId.do'),
-                            data: formData,
-                            dataType: 'json',
-                            processData: false,
-                            contentType: false,
-                            type: 'POST',
-                            async: true,
-                            success: function(data) {
-
-                                let sessionIdList = data.sessionIdList;
-
-                                if (sessionIdList.includes(userSessionId)) {
-                                    modalEvent.info('', userName+' 학생과 대화상담을\n진행하시겠습니까?', function() {
-                                        webrtc.v.oneChatRoomId = '';
-
-                                        let sbManagerId = $('#sbManagerId').val();
-                                        let sbUserId = $('#sbUserIdOne').val();
-                                        let sessionId = $('#chatSessionId').val();
-                                        let type = $('#type').val();
-
-                                        let roomId = webrtc.v.chatClassDetailId+'_'+sbManagerId+'_'+sbUserId+'_'+Date.now();
-                                        webrtc.v.oneChatRoomId = roomId;
-
-                                        webrtc.v.stompClient.subscribe('/topic/rooms/' + roomId, webrtc.f.subscribeCallback);
-
-                                        // 채팅 메시지 전송 (새로운 roomId 전송)
-                                        const messageData = JSON.stringify({
-                                            'roomId'        : webrtc.v.chatClassDetailId,
-                                            'userId'        : sbManagerId,
-                                            'msgType'       : 'ENTER',
-                                            'chatType'      : 'ONE',
-                                            'chatSessionId' : sessionId,
-                                            'content'       : '',
-                                            'fileUrl'       : '',
-                                            'type'          : type,
-                                            'newRoomId'     : roomId
-                                        });
-
-                                        webrtc.v.stompClient.send('/app/chat/enterRoom', {}, messageData);
-
-
-                                        // 일대일 채팅 메시지 전송 (스피커, 마이크 제어)
-                                        webrtc.f.createSocketClassOne(roomId);
-
-                                        // playVideoOne();
-
-                                        // 학생 스피커 마이크 제어
-                                        webrtc.f.controlVideoVolume('unmute', 'remoteVideo_'+sbUserId);
-                                        webrtc.f.controlVideoVolumeUser('unmute');
-                                        webrtc.f.controlMicUser('unmute');
-
-                                        // 일대일 채팅 화면 표시
-                                        $('#chattingOneBox').show();
-
-                                        // 대화 내용 조회
-                                        webrtc.c.selectListClassTalkContent();
-
-                                        // 학년 및 레벨 표시
-                                        let grade                = $('#grade_'+sbUserId).val();
-                                        let koreanLevelName      = $('#koreanLevelName_'+sbUserId).val();
-                                        let mathematicsLevelName = $('#mathematicsLevelName_'+sbUserId).val();
-                                        let englishLevelName     = $('#englishLevelName_'+sbUserId).val();
-
-                                        if (fn_emptyCheck(grade)) {
-                                            $('#gradeName').show();
-                                            $('#gradeName').text('초등 '+grade+'학년');
-                                        } else {
-                                            $('#gradeName').hide();
-                                        }
-
-                                        if (fn_emptyCheck(koreanLevelName) && fn_emptyCheck(mathematicsLevelName) && fn_emptyCheck(englishLevelName)) {
-                                            $('#koreanLevelName').show();
-                                            $('#mathematicsLevelName').show();
-                                            $('#englishLevelName').show();
-
-                                            $('#koreanLevelName').text('국어 : '+koreanLevelName);
-                                            $('#mathematicsLevelName').text('수학 : '+mathematicsLevelName);
-                                            $('#englishLevelName').text('영어 : '+englishLevelName);
-                                        } else {
-                                            $('#koreanLevelName').hide();
-                                            $('#mathematicsLevelName').hide();
-                                            $('#englishLevelName').hide();
-                                        }
-
-                                        // 상담 대기 리스트 조회
-                                        let rows2 = $('[name=classTalk]');
-                                        let videoList = $('[name=videoBox]');
-                                        if (0<rows2.length) {
-                                            $('#classUserRelationList2 li').removeClass('waiting');
-
-                                            if (0<videoList.length) {
-                                                for (let i=0; i<rows2.length; i++) {
-                                                    for (let j=0; j<videoList.length; j++) {
-                                                        if (rows2.eq(i).attr('id').split('_')[1] == videoList.eq(j).attr('id').split('_')[1]) {
-                                                            videoList.eq(j).addClass('waiting');
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        $('#videoBox_'+sbUserId).addClass('first_waiting');
-                                    });
-                                } else {
-
-                                    // 상담 취소 로직
-                                    webrtc.v.stompClient.send('/app/chat/leaveRoom', {}, JSON.stringify({
-                                        'roomId'  : webrtc.v.chatClassDetailId,
-                                        'msgType'  : 'LEAVE',
-                                        'chatType'  : 'TALK',
-                                        'chatSessionId'  : '',
-                                        'userId'  : sbUserId,
-                                        'userName'  : userName,
-                                        'type'  : type
-                                    }));
-
-                                }
-
-                            },
-                            error : function(xhr, status, error) {
-                                modalEvent.danger('조회 오류', '정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.');
-                            },
-                            beforeSend:function(xhr) {
-                                xhr.setRequestHeader('token', sessionStorage.getItem('token'));
-                                // 로딩열기
-                                $('.loading-image-layer').show();
-                            },
-                            complete:function() {
-                                // 로딩닫기
-                                $('.loading-image-layer').hide();
-                            }
-                        });
-                    }
-                    
-                },
-
-                chattingOneEnter: function(e) { // 채팅 엔터 이벤트 (상담 메시지)
-
-                    webrtc.c.selectClassManagerRelationEndYnCheck();
-
-                    if (e.which) {
-                        // 파이어폭스
-                        if (e.which==13) {
-                            //로그인 액션 스크립트
-                            webrtc.f.insertClassTalkContentOne();
-                        }
-                    } else {
-                        // 윈도우, 사파리, 크롬
-                        if (event.keyCode==13) {
-                            //로그인 액션 스크립트
-                            webrtc.f.insertClassTalkContentOne();
-                        }
-                    }
-                    
-                },
-
-                insertClassTalkContentOne: function() { // 수업 교실 메시지 전송 (상담 메시지)
-                    
-                    webrtc.c.selectClassManagerRelationEndYnCheck();
-
-                    let roomId = webrtc.v.oneChatRoomId;
-                    let userId = $('#sbManagerId').val();
-                    let userName = $('#managerName').val();
-                    let chatSessionId = $('#chatSessionId').val();
-                    let content = $('#chattingOneContent').val();
-                    let receiveId = $('#sbUserIdOne').val();
-
-                    if (!fn_emptyCheck(roomId)) {
-                        modalEvent.warning('', '방 식별자가 없습니다.');
-                        return;
-                    }
-
-                    if (!fn_emptyCheck(userId)) {
-                        modalEvent.warning('', '사용자 식별자가 없습니다.');
-                        return;
-                    }
-
-                    if (!fn_emptyCheck(userName)) {
-                        modalEvent.warning('', '사용자 이름이 없습니다.');
-                        return;
-                    }
-
-                    if (!fn_emptyCheck(chatSessionId)) {
-                        modalEvent.warning('', '사용자 세션 식별자가 없습니다.');
-                        return;
-                    }
-
-                    if (!fn_emptyCheck(receiveId)) {
-                        modalEvent.warning('', '받는 사람이 없습니다.');
-                        return;
-                    }
-
-                    if (fn_emptyCheck(content)) {
-                        const messageData = JSON.stringify({
-                            'roomId'        : roomId,
-                            'userId'        : userId,
-                            'userName'      : userName,
-                            'msgType'       : 'MESSAGE',
-                            'chatType'      : 'ONE',
-                            'chatSessionId' : chatSessionId,
-                            'content'       : content,
-                            'fileUrl'       : '',
-                            'type'          : 'M',
-                            'sendId'        : userId,
-                            'receiveId'     : receiveId,
-                        });
-
-                        webrtc.v.stompClient.send('/app/chat/' + roomId + '/sendMessage', {}, messageData);
-
-                        $('#chattingOneContent').val('');
-                    }
-                    
-                },
-
-                createSocketClassOne: function(param) { // 일대일 소켓 생성
-
-                    let sbManagerId = $('#sbManagerId').val();
-                    let sbUserId = $('#sbUserIdOne').val();
-
-                    let sessionId = $('#chatSessionId').val();
-
-                    webrtc.f.controlMic('unmute');
-                    webrtc.f.controlVideoVolumeUser('unmute');
-                    webrtc.f.controlVideoVolume('unmute', 'remoteVideo_'+sbUserId);
-
-                    const messageData = JSON.stringify({
-                        'roomId'        : param,
-                        'userId'        : sbManagerId,
-                        'msgType'       : 'MESSAGE',
-                        'chatType'      : 'ONE',
-                        'chatSessionId' : sessionId,
-                        'content'       : '',
-                        'fileUrl'       : ''
-                    });
-
-                    webrtc.v.stompClient.send('/app/chat/' + param + '/sendMessage', {}, messageData);
-                    
-                },
-
-                classTalk: function(rows, msgType, chatType) {
-                    let listHTML = '';
-                    let totalCount = 0;
-                    if ('LEAVE' == msgType && 'ONE' == chatType) {
-                        $('#classUserRelationList2 li').removeClass('first_waiting waiting');
-                    } else {
-                        $('#classUserRelationList2 li').removeClass('waiting');
-                    }
-                    if (0<rows.length) {
-                        for (let i=0; i<rows.length; i++) {
-                            let roomId = rows[i].roomId;
-                            let userId = rows[i].userId;
-                            let type = userId.substring(0, 1);
-
-                            if ('U' == type && webrtc.v.chatClassDetailId == roomId) {
-                                $('#videoBox_'+rows[i].userId).addClass('waiting');
-
-                                listHTML += '<tr id="classTalk_'+rows[i].userId+'" class="chatting-one" data-userid="'+rows[i].userId+'" data-username="'+rows[i].userName+'" data-chatsessionid="'+rows[i].chatSessionId+'" name="classTalk">';
-                                listHTML += '    <td>'+(i+1)+'</td>';
-                                listHTML += '    <td>'+rows[i].userName+'</td>';
-                                listHTML += '    <td id="classTalkEnterTime_'+rows[i].userId+'">-</td>';
-                                listHTML += '    <input type="hidden" id="classTalkEnterDate_'+rows[i].userId+'" value="'+rows[i].enterDate+'">';
-                                listHTML += '</tr>';
-
-                                totalCount++;
-                            }
-                        }
-
-                        $('#classTalkList').empty().html(listHTML).trigger('create');
-
-                        webrtc.event();
-
-                    } else {
-                        $('#classTalkList').empty();
-                    }
-
-                    $('#classTalkTotalCount').text('('+totalCount+'명)');
-                },
-
-                fullScreenIntro: function(sbUserId) { // 전체화면 들어가기
-                    console.log(sbUserId);
-                    console.log(document.querySelector('#remoteVideo_'+sbUserId));
-                    document.querySelector('#remoteVideo_'+sbUserId).requestFullscreen();
-                },
-
-                subscribeCallback: function(message) { // 메시지
-
-                    let jsonMessage = JSON.parse(message.body);
-
-                    let msgHTML = '';
-
-                    let userId =  $('#sbManagerId').val();
-
-                    if ('ENTER' == jsonMessage['msgType']) {
-                        if ('ALL' == jsonMessage['chatType']) {
-                            // 학생 리스트
-                            let rows = jsonMessage['classUserRelationList'];
-                            let listHTML = '';
-                            let enterUserCount = 0;
-                            if (0<rows.length) {
-                                for (let i=0; i<rows.length; i++) {
-                                    let roomId = rows[i].roomId;
-                                    let userId = rows[i].userId;
-                                    let type = userId.substring(0, 1);
-
-                                    if ('U' == type && webrtc.v.chatClassDetailId == roomId) {
-                                        enterUserCount++;
-                                        listHTML = '';
-
-                                        if (!fn_emptyCheck($('#video_'+rows[i].userId).val())) {
-                                            listHTML += '    <li class="" id="videoBox_'+rows[i].userId+'" name="videoBox">';
-                                            listHTML += '        <div class="screen_box">';
-                                            listHTML += '            <div class="screen"><video id="remoteVideo_'+rows[i].userId+'" autoplay muted style="width:100%; height:100%;" name="userVideo"></video></div>';
-                                            listHTML += '            <p class="user">'+rows[i].userName+'</p>';
-                                            listHTML += '            <p class="entering_time" id="enterTime_'+rows[i].userId+'">-</p>';
-                                            listHTML += '            <p class="finish_study" id="finishStudy_'+rows[i].userId+'" style="display:none;">학습완료</p>';
-                                            listHTML += '            <button class="full_screen" id="fullScreenBtn" data-userid="'+rows[i].userId+'""><img src="/image/full.svg" alt="전체화면"></button>';
-                                            listHTML += '            <button class="play"><img src="/image/play.svg" alt="재생"></button>';
-                                            listHTML += '            <input type="hidden" id="video_'+rows[i].userId+'" value="'+rows[i].userId+'">';
-                                            listHTML += '            <input type="hidden" id="enterDate_'+rows[i].userId+'" value="'+rows[i].enterDate+'">';
-                                            listHTML += '            <input type="hidden" id="grade_'+rows[i].userId+'" value="'+rows[i].grade+'">';
-                                            listHTML += '            <input type="hidden" id="koreanLevelName_'+rows[i].userId+'" value="'+rows[i].koreanLevelName+'">';
-                                            listHTML += '            <input type="hidden" id="mathematicsLevelName_'+rows[i].userId+'" value="'+rows[i].mathematicsLevelName+'">';
-                                            listHTML += '            <input type="hidden" id="englishLevelName_'+rows[i].userId+'" value="'+rows[i].englishLevelName+'">';
-                                            listHTML += '        </div>';
-                                            listHTML += '        <div class="btn_box">';
-                                            listHTML += '            <button onClick="fn_selectListTodoUserIntro(\''+rows[i].userId+'\')">학습내역</button>';
-                                            listHTML += '            <button class="chatting-one" data-userid="'+rows[i].userId+'" data-username="'+rows[i].userName+'" data-chatsessionid="'+rows[i].chatSessionId+'">상담하기</button>';
-                                            listHTML += '            <button onClick="fn_updateMemoIntro(\''+rows[i].userId+'\')">메모장</button>';
-                                            listHTML += '        </div>';
-                                            listHTML += '    </li>';
-                                        }
-
-                                        $('#classUserRelationList2').append(listHTML);
-
-                                        webrtc.event();
-                                    }
-                                }
-
-                            } else {
-                                $('#classUserRelationList2').empty();
-
-                            }
-
-                            $('#enterUserCount').text(enterUserCount);
-
-                            // 상담 리스트
-                            webrtc.f.classTalk(jsonMessage['classTalkList'], jsonMessage['msgType'], jsonMessage['chatType']);
-
-                        } else if ('ONE' == jsonMessage['chatType']) {
-
-                        } else if ('TALK' == jsonMessage['chatType']) {
-                            // 상담 리스트
-                            webrtc.f.classTalk(jsonMessage['classTalkList'], jsonMessage['msgType'], jsonMessage['chatType']);
-                        }
-
-                    } else if ('LEAVE' == jsonMessage['msgType']) {
-                        if ('ALL' == jsonMessage['chatType']) {
-                            // 학생 리스트 인원
-                            let rows = jsonMessage['classUserRelationList'];
-                            let enterUserCount = 0;
-                            if (0<rows.length) {
-                                for (let i=0; i<rows.length; i++) {
-                                    let roomId = rows[i].roomId;
-                                    let type = userId.substring(0, 1);
-                                    if ('U' == type && webrtc.v.chatClassDetailId == roomId) {
-                                        enterUserCount++;
-                                    }
-                                }
-                            }
-                            $("#enterUserCount").text(enterUserCount);
-
-
-                            // 삭제
-                            let sbUserId = jsonMessage["userId"];
-                            $("#videoBox_"+sbUserId).remove();
-                            $("#classTalk_"+sbUserId).remove();
-
-                            webrtc.v.adaptor.stop(sbUserId);
-                            webrtc.v.adaptor.leave(sbUserId);
-
-                            if (webrtc.v.oneChatRoomId) {
-                                if (webrtc.v.oneChatRoomId.includes(sbUserId)) {
-                                    let sbManagerId = $('#sbManagerId').val();
-                                    let sessionId = $('#chatSessionId').val();
-                                    let receiveId = $('#sbUserIdOne').val();
-
-                                    let roomId = webrtc.v.oneChatRoomId;
-
-                                    const messageData = JSON.stringify({
-                                        'roomId'        : roomId,
-                                        'userId'        : sbManagerId,
-                                        'msgType'       : 'LEAVE',
-                                        'chatType'      : 'ONE',
-                                        'chatSessionId' : sessionId,
-                                        'content'       : '',
-                                        'fileUrl'       : '',
-                                        'newRoomId'     : webrtc.v.oneChatRoomId,
-                                        'sendId'        : sbManagerId,
-                                        'receiveId'     : receiveId,
-                                    });
-                                    webrtc.v.stompClient.send('/app/chat/leaveRoom', {}, messageData);
-
-
-                                    $('#chattingOneBox').hide();
-
-                                    webrtc.f.chattingOneInit();
-                                }
-                            }
-
-                        } else if ('ONE' == jsonMessage['chatType']) {
-                            webrtc.f.controlMic('mute');
-                            webrtc.f.controlVideoVolume('mute', 'localVideo');
-                            webrtc.f.controlVideoVolumeUser('mute');
-                            webrtc.f.controlVideoVolumeUserAll2('mute'); // 모든 학생(리스트) 전부 mute
-
-                            // 상담 리스트
-                            webrtc.f.classTalk(jsonMessage['classTalkList'], jsonMessage['msgType'], jsonMessage['chatType']);
-
-                        } else if ('TALK' == jsonMessage['chatType']) {
-                            // 상담 리스트 갱신
-                            // 상담 리스트
-                            webrtc.f.classTalk(jsonMessage['classTalkList'], jsonMessage['msgType'], jsonMessage['chatType']);
-                        }
-
-                    } else if ('CONTROL' == jsonMessage['msgType']) {
-                        if ('ALL' == jsonMessage['chatType']) {
-
-                        } else if ('ONE' == jsonMessage['chatType']) {
-
-                        }
-
-                    } else if ('STUDY_FINISH' == jsonMessage['msgType']) {
-                        if ('ALL' == jsonMessage['chatType']) {
-
-                        } else if ('ONE' == jsonMessage['chatType']) {
-                            $('#finishStudy_'+jsonMessage['userId']).show();
-                        }
-
-                    } else if ('DISCONNECT' == jsonMessage['msgType']) {
-                        if ('ALL' == jsonMessage['chatType']) {
-
-                        } else if ('ONE' == jsonMessage['chatType']) {
-                            let chatSessionId = $('#chatSessionId').val();
-                            if (chatSessionId == jsonMessage['disconnectSessionId']) {
-                                fn_logout();
-                            }
-                        }
-
-                    } else {
-                        // 채팅
-                        if ('ALL' == jsonMessage['chatType']) {
-                            // 전체 채팅
-                            let allChattingList = $('#allChattingList');
-
-                            if (userId == jsonMessage['userId']) {
-
-                                msgHTML += '<div class="me_box">';
-                                msgHTML += '     <p class="speech_bubble">'+jsonMessage["content"]+'</p>';
-                                msgHTML += '</div>';
-
-                                allChattingList.append(msgHTML);
-                            } else {
-                                msgHTML += '<div class="you_box">';
-                                msgHTML += '     <p class="student_name">'+jsonMessage["userId"]+'</p>';
-                                msgHTML += '     <p class="speech_bubble">'+jsonMessage["content"]+'</p>';
-                                msgHTML += '</div>';
-
-                                allChattingList.append(msgHTML);
-                            }
-                        } else if ('ONE' == jsonMessage['chatType']) {
-                            if (webrtc.v.oneChatRoomId == jsonMessage['roomId']) {
-                                // 일대일 채팅
-                                let oneChattingList = $('#oneChattingList');
-
-                                if (userId == jsonMessage['userId']) {
-
-                                    msgHTML += '<div class="me_box">';
-                                    msgHTML += '     <p class="speech_bubble">'+jsonMessage["content"]+'</p>';
-                                    msgHTML += '</div>';
-
-                                    oneChattingList.append(msgHTML);
-                                } else {
-                                    msgHTML += '<div class="you_box">';
-                                    msgHTML += '     <p class="student_name">'+jsonMessage["userName"]+'</p>';
-                                    msgHTML += '     <p class="speech_bubble">'+jsonMessage["content"]+'</p>';
-                                    msgHTML += '</div>';
-
-                                    oneChattingList.append(msgHTML);
-                                }
-
-                                // 스크롤 아래로
-                                $('#oneChattingList').scrollTop($('#oneChattingList')[0].scrollHeight);
-                            }
-                        }
-                    }
-                    
-                },
-
-                createSocketClass: function() { // 수업 교실 소켓 생성
-
-                    webrtc.f.disconnectSocketClass();
-
-                    let roomId = webrtc.v.chatClassDetailId;
-                    let headers = {
-                        userId : webrtc.v.tempSbManagerId,
-                        roomId : webrtc.v.chatClassDetailId,
-                        type : 'M'
-                    }
-
-                    let socket = new SockJS(fn_url()+'/chat');
-                    webrtc.v.stompClient = Stomp.over(socket);
-                    webrtc.v.stompClient.connect(headers, function(frame) {
-
-                        let wsUrl = socket._transport.url; // ws://app.samhago.com/chat/909/mdjdluo5/websocket
-
-                        let urlArray = wsUrl.split('/');
-                        let sessionId = urlArray[5];
-
-                        $('#chatSessionId').val(sessionId);
-
-                        webrtc.v.stompClient.subscribe('/topic/rooms/' + roomId, webrtc.f.subscribeCallback);
-
-                        let sbManagerId = $('#sbManagerId').val();
-                        let managerName = $('#managerName').val();
-                        let type = $('#type').val();
-                        let enterDate = $('#enterDate').val();
-                        let chatClassManagerRelationId = $('#chatClassManagerRelationId').val();
-
-                        webrtc.v.stompClient.send('/app/chat/enterRoom', {}, JSON.stringify({
-                            'roomId'  : roomId,
-                            'msgType'  : 'ENTER',
-                            'chatType'  : 'ALL',
-                            'chatSessionId'  : sessionId,
-                            'userId'  : sbManagerId,
-                            'userName'  : managerName,
-                            'type'  : type,
-                            'enterDate'  : enterDate,
-                            'chatClassManagerRelationId' : chatClassManagerRelationId,
-                            'wsUrl' : wsUrl,
-                        }));
-                    });
-
-                },
-
-                disconnectSocketClass: function() { // 소켓 연결 해제
-                    if (webrtc.v.stompClient !== null) {
-                        webrtc.v.stompClient.disconnect();
-                    }
-                },
-
-                mediaDeviceCheck: function() { // 카메라 확인
-                    navigator.mediaDevices.enumerateDevices()
-                        .then(function(devices) {
-                            let hasVideoInput = devices.some(device => device.kind === 'videoinput');
-
-                            if (hasVideoInput) {
-                                // WebRTCAdaptor 초기화 등 추가 작업 수행
-                                webrtc.v.cameraYn = 'Y';
-
-                                // 선생님 - 수업 교실 릴레이션 등록
-                                webrtc.c.insertClassManagerRelation();
-
-                            } else {
-                                // 카메라가 없을 때의 처리 로직
-                                modalEvent.warning('', '카메라를 인식하지 못했습니다. 카메라 연결 후 다시 시도해 주세요.');
-                            }
-                        })
-                        .catch(function(err) {
-                            // console.log('장치 목록을 가져오는 중 오류가 발생했습니다: ' + err);
-                        });
-                },
-
-            },
-
-            c: {
-
-                selectClassManagerRelationEndYnCheck: function() { // 종료 확인
-                    $.ajax({
-                        url: '/webclassmanagerrelation/selectClassManagerRelationEndYnCheck.do',
-                        type: 'post',
-                        dataType: 'json',
-                        success:function(data) {
-                            if ('Y' == data.endYn) {
-                                fn_logout();
-                            }
-                        },
-                        error : function(xhr, status, error) {
-                            modalEvent.danger('조회 오류', '정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.');
-                        },
-                        beforeSend:function(xhr) {
-                            xhr.setRequestHeader('token', sessionStorage.getItem('token'));
-                        },
-                        complete:function() {
-
-                        }
-                    });
-                },
-
-                selectListClassUserRelation: function(param) { // 접속인원, 퇴실인원 리스트 조회
-
-                    webrtc.c.selectClassManagerRelationEndYnCheck();
-
-                    let formData = new FormData();
-                    formData.append('chatClassDetailId', webrtc.v.chatClassDetailId);
-                    formData.append('endYn', param);
-
-                    $.ajax({
-                        url: encodeURI('/webclassuserrelation/selectListClassUserRelation.do'),
-                        data: formData,
-                        dataType: 'json',
-                        processData: false,
-                        contentType: false,
-                        type: 'POST',
-                        async: true,
-                        success: function(data) {
-                            if (data.msgCode=='0') {
-
-                                $('#classUserRelationListModalTotalCount').text(data.totalCount);
-
-                                let listHTML = '';
-                                if (0<data.rows.length) {
-                                    for (let i=0; i<data.rows.length; i++) {
-                                        listHTML += '<tr>';
-                                        listHTML += '    <td>'+data.rows[i].userName+'</td>';
-                                        listHTML += '    <td>'+data.rows[i].gradeName+'</td>';
-                                        listHTML += '    <td>'+data.rows[i].startTime+'</td>';
-                                        listHTML += '    <td>'+data.rows[i].endTime+'</td>';
-                                        listHTML += '</tr>';
-                                    }
-
-                                    $('#classUserRelationListModal1').empty().html(listHTML).trigger('create');
-                                } else {
-                                    $('#classUserRelationListModal1').empty();
-                                }
-
-                                $('#classUserRelationModal').modal({keyboard:false, backdrop:'static'});
-
-                            } else if (data.msgCode=='-2') {
-                                modalEvent.danger('로그인 오류', data.msgDesc, function() {
-                                    fn_leftFormAction(data.returnUrl);
-                                });
-                            } else {
-                                modalEvent.danger('조회 오류', data.msgDesc);
-                            }
-
-                        },
-                        error : function(xhr, status, error) {
-                            modalEvent.danger('조회 오류', '정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.');
-                        },
-                        beforeSend:function(xhr) {
-                            xhr.setRequestHeader('token', sessionStorage.getItem('token'));
-                            // 로딩열기
-                            $('.loading-image-layer').show();
-                        },
-                        complete:function() {
-                            // 로딩닫기
-                            $('.loading-image-layer').hide();
-                        }
-                    });
-
-                },
-
-                selectListClassTalkContent: function() { // 메시지 리스트 조회 (상담 메시지)
-
-                    webrtc.c.selectClassManagerRelationEndYnCheck();
-
-                    let sbUserId = $('#sbUserIdOne').val();
-
-                    let formData = new FormData();
-                    formData.append('sbUserId', sbUserId);
-                    formData.append('start', 0);
-                    formData.append('limit', 10);
-                    formData.append('type', 'ONE');
-                    formData.append('userType', 'M');
-
-                    $.ajax({
-                        url: encodeURI('/webclasstalkcontent/selectListClassTalkContent.do'),
-                        data: formData,
-                        dataType: 'json',
-                        processData: false,
-                        contentType: false,
-                        type: 'POST',
-                        async: true,
-                        success: function(data) {
-                            if (data.msgCode=='0') {
-                                let listHTML = '';
-                                if (data.rows.length>0) {
-
-                                    for (let i=0; i<data.rows.length; i++) {
-                                        if (sbUserId == data.rows[i].sendId) {
-                                            listHTML += '<div class="you_box">';
-                                            listHTML += '     <p class="student_name">'+data.rows[i].userName+'</p>';
-                                            listHTML += '     <p class="speech_bubble">'+data.rows[i].content+'</p>';
-                                            listHTML += '</div>';
-                                        } else {
-                                            listHTML += '<div class="me_box">';
-                                            listHTML += '     <p class="speech_bubble">'+data.rows[i].content+'</p>';
-                                            listHTML += '</div>';
-                                        }
-                                    }
-
-                                    $('#oneChattingList').empty().html(listHTML).trigger('create');
-
-                                } else {
-                                    $('#oneChattingList').empty();
-                                }
-
-                                // 스크롤 아래로
-                                $('#oneChattingList').scrollTop($('#oneChattingList')[0].scrollHeight);
-
-                            } else if (data.msgCode=='-2') {
-                                modalEvent.danger('로그인 오류', data.msgDesc, function() {
-                                    fn_leftFormAction(data.returnUrl);
-                                });
-                            } else {
-                                modalEvent.danger('조회 오류', data.msgDesc);
-                            }
-
-                        },
-                        error : function(xhr, status, error) {
-                            modalEvent.danger('조회 오류', '정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.');
-                        },
-                        beforeSend:function(xhr) {
-                            xhr.setRequestHeader('token', sessionStorage.getItem('token'));
-                            // 로딩열기
-                            $('.loading-image-layer').show();
-                        },
-                        complete:function() {
-                            // 로딩닫기
-                            $('.loading-image-layer').hide();
-                        }
-                    });
-                    
-                },
-
-                insertClassManagerRelation: function() {
-                    
-                    if (!fn_emptyCheck(webrtc.v.chatClassId)) {
-                        modalEvent.warning('', '수업 교실 정보가 없습니다.');
-
-                        return;
-                    }
-
-                    if (!fn_emptyCheck(webrtc.v.chatClassDetailId)) {
-                        modalEvent.warning('', '수업 교실 상세 정보가 없습니다.');
-
-                        return;
-                    }
-
-                    let formData = new FormData();
-                    formData.append('chatClassId', webrtc.v.chatClassId);
-                    formData.append('chatClassDetailId', webrtc.v.chatClassDetailId);
-
-                    $.ajax({
-                        url: encodeURI('/webclassmanagerrelation/insertClassManagerRelation.do'),
-                        data: formData,
-                        dataType: 'json',
-                        processData: false,
-                        contentType: false,
-                        type: 'POST',
-                        async: true,
-                        success: function(data) {
-                            if (data.msgCode=='0') {
-
-                                $('#sbManagerId').val(data.sbManagerId);
-                                $('#streamId').val(data.sbManagerId);
-                                $('#managerName').val(data.managerName);
-                                $('#type').val(data.type);
-                                $('#enterDate').val(data.enterDate);
-
-                                $('.managerName').text(data.managerName);
-                                $('#chatClassManagerRelationId').val(data.chatClassManagerRelationId);
-
-                                webrtc.v.insertClassManagerRelationYn = true;
-
-                                webrtc.f.createSocketClass();
-                            } else {
-                                modalEvent.danger('등록 오류', data.msgDesc);
-                            }
-                        },
-                        error : function(xhr, status, error) {
-                            modalEvent.danger('등록 오류', '등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.');
-                        },
-                        beforeSend:function(xhr) {
-                            xhr.setRequestHeader('token', sessionStorage.getItem('token'));
-                            // 로딩열기
-                            $('.loading-image-layer').show();
-                        },
-                        complete:function() {
-                            // 로딩닫기
-                            $('.loading-image-layer').hide();
-                        }
-                    });
-                    
-                },
-
-                deleteBroadcastsUserAPI: function() { // API 쌤하고 송출 사용자 제거
-
-                    webrtc.v.deleteBroadcastsUserAPIFlag = true;
-
-                    let formData = new FormData();
-                    formData.append('roomId', webrtc.v.chatClassDetailId);
-                    formData.append('userId', webrtc.v.tempSbManagerId);
-
-                    $.ajax({
-                        url: encodeURI('/webrtcapiutil/deleteBroadcastsUser.do'),
-                        data: formData,
-                        dataType: 'json',
-                        processData: false,
-                        contentType: false,
-                        type: 'POST',
-                        async: true,
-                        success: function(data) {
-                            if (data.msgCode=='0') {
-                                setTimeout(function() {
-                                    // 10초 후 플래그 false로 변경
-                                    // 인터넷 연결이 다시 해제될 수 있는 가능성 때문에
-                                    webrtc.v.deleteBroadcastsUserAPIFlag = false;
-                                }, 10000);
-                            }
-                        },
-                        error : function(xhr, status, error) {
-                            modalEvent.danger('조회 오류', '정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.');
-                        },
-                        beforeSend:function(xhr) {
-                            xhr.setRequestHeader('token', sessionStorage.getItem('token'));
-                        },
-                        complete:function() {
-
-                        }
-                    });
-                    
-                },
-
-                selectListRoomBroadcastsUserAPI: function() { // API 쌤하고 방 리스트 & 송출 사용자 리스트 조회
-
-
-                    let formData = new FormData();
-                    formData.append('roomId', webrtc.v.chatClassDetailId);
-                    formData.append('sbManagerId', webrtc.v.tempSbManagerId);
-
-                    $.ajax({
-                        url: encodeURI('/webrtcapiutil/selectListRoomBroadcastsUser.do'),
-                        data: formData,
-                        dataType: 'json',
-                        processData: false,
-                        contentType: false,
-                        type: 'POST',
-                        async: true,
-                        success: function(data) {
-                            if (data.msgCode=='0') {
-                                let streamId = $('#streamId').val();
-                                let roomData = data.rows;
-                                let roomStreamList;
-                                let streamIdList = data.rows2[0].streamIdList;
-                                let joinYn = true;
-
-                                if (0<roomData.length) {
-                                    for (let i=0; i<roomData.length; i++) {
-                                        let roomId = roomData[i].roomId;
-                                        if (webrtc.v.chatClassDetailId == roomId) {
-                                            roomStreamList = roomData[i].roomStreamList;
-
-                                            // 방 안에 사용자가 없으면 joinRoom
-                                            if (!roomStreamList.includes(streamId)) {
-                                                webrtc.v.adaptor.joinRoom(webrtc.v.chatClassDetailId, webrtc.v.tempSbManagerId, 'legacy');
-                                                joinYn = false;
-
-                                                break;
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    webrtc.v.adaptor.joinRoom(webrtc.v.chatClassDetailId, webrtc.v.tempSbManagerId, 'legacy');
-
-                                    joinYn = false;
-                                }
-
-                                if (joinYn) {
-                                    // 송출 사용자 리스트에 없으면 joinRoom
-                                    if (!streamIdList.includes(streamId)) {
-                                        webrtc.v.adaptor.joinRoom(webrtc.v.chatClassDetailId, webrtc.v.tempSbManagerId, 'legacy');
-                                    }
-                                }
-                            }
-
-                        },
-                        error : function(xhr, status, error) {
-                            // modalEvent.danger('조회 오류', '정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.');
-                        },
-                        beforeSend:function(xhr) {
-                            xhr.setRequestHeader('token', sessionStorage.getItem('token'));
-                        },
-                        complete:function() {
-                            webrtc.v.selectListRoomAPIIntervalYn = true;
-                        }
-                    });
-                    
-                },
-
-            },
-
-            init: function () {
-                webrtc.f.mediaDeviceCheck();
-
-                webrtc.v.adaptor = new WebRTCAdaptor({
-                    websocket_url: webrtc.v.websocketURL,
-                    mediaConstraints: webrtc.v.mediaConstraints,
-                    peerconnection_config: webrtc.v.pc_config,
-                    localVideoId: 'localVideo',
-                    isPlayMode: webrtc.v.playOnly,
-                    onlyDataChannel: false,
-                    debug: false,
-                    bandwidth: 300,
-                    callback: webrtc.f.callback,
-                    callbackError: webrtc.f.callbackError
-                });
-
-                webrtc.event();
-
-                // 시스템 시간 기준 세션 시간 재할당
-                $(window).focus(function() {
-                    if(webrtc.v.insertClassManagerRelationYn){
-                        //시스템 시간으로 세션 시간 재할당
-                        $.ajax({
-                            url: '/webclassmanagerrelation/selectClassManagerRelationEndYnCheck.do',
-                            type: 'post',
-                            dataType: 'json',
-                            success:function(data){
-                                if (data.endYn == 'Y') {
-                                    fn_logout();
-                                }
-                            },
-                            error : function(xhr, status, error) {
-                                modalEvent.danger('조회 오류', '정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.');
-                            },
-                            beforeSend:function(xhr){
-                                xhr.setRequestHeader('token', sessionStorage.getItem('token'));
-                            },
-                            complete:function(){
-
-                            }
-                        });
-                    }
-                });
-
-            },
-
-            event: function () {
-
-                $('.chatting-one').off('click').on('click', function(e) {
-                    let userId = $(e.currentTarget).data('userid');
-                    let userName = $(e.currentTarget).data('username');
-                    let chatSessionId = $(e.currentTarget).data('chatsessionid');
-
-                   webrtc.f.chattingOneIntro(userId, userName, chatSessionId);
-                });
-
-                // 메세지 입력 이벤트
-                $('input#chattingOneContent').off('keypress').on('keypress', function (e) {
-                    webrtc.f.chattingOneEnter(e);
-                });
-
-                // 메세지 보내기 버튼 클릭 이벤트
-                $('button#sendClassTalkBtn').off('click').on('click', function (e) {
-                    webrtc.f.insertClassTalkContentOne();
-                });
-
-                // 상담 종료 버튼 클릭 이벤트
-                $('button#endClassTalkBtn').off('click').on('click', function (e) {
-                    webrtc.f.endChattingOne();
-                });
-
-                // 접속 인원 확인 클릭 이벤트
-                $('li#enterUserBtn').off('click').on('click', function (e) {
-                    webrtc.f.selectListClassUserRelationIntro('N');
-                });
-
-                // 퇴실 인원 확인 클릭 이벤트
-                $('li#leaveUserBtn').off('click').on('click', function (e) {
-                    webrtc.f.selectListClassUserRelationIntro('Y');
-                });
-
-                // 전체화면 클릭 이벤트
-                $('button#fullScreenBtn').off('click').on('click', function (e) {
-                    let userId = $(e.currentTarget).data('userid');
-                    webrtc.f.fullScreenIntro(userId);
-                });
-
+class ManagerClassroom {
+    constructor(params) {
+        this.params = params;
+
+        // 상태 변수
+        this.state = {
+            chatClassId: params.chatClassId,
+            chatClassDetailId: params.chatClassDetailId,
+            screenYn: params.screenYn,
+            managerId: params.sbManagerId,
+            managerName: '',
+
+            oneChatRoomId: '',
+            chatSessionId: '',
+
+            isWebRTCReady: false,
+            isRoomJoined: false,
+
+            // 재생 중인 스트림 목록
+            playingStreamIds: new Set(),
+
+            // API 중복 호출 방지 플래그
+            deleteBroadcastsUserAPIFlag: false,
+
+            timers: {
+                roomInfo: null,
+                roomSync: null
+            }
+        };
+
+        this.adaptor = null;
+        this.stompClient = null;
+
+        this.init();
+    }
+
+    async init() {
+        console.log('ManagerClassroom init');
+        try {
+            await this.checkMediaDevice();
+            await this.insertClassManagerRelation();
+            this.initWebRTC();
+            this.createSocketClass();
+            this.bindEvents();
+        } catch (e) {
+            console.error('초기화 중 오류 발생:', e);
+            modalEvent.danger('입장 오류', '수업 입장에 실패했습니다.');
+        }
+    }
+
+    async checkMediaDevice() {
+        try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const hasVideoInput = devices.some(device => device.kind === 'videoinput');
+            if (!hasVideoInput) {
+                modalEvent.warning('', '카메라를 인식하지 못했습니다. 카메라 연결 후 다시 시도해 주세요.');
+            }
+        } catch (err) {
+            console.error("Camera check error:", err);
+        }
+    }
+
+    initWebRTC() {
+        const mediaConstraints = { video: true, audio: true };
+        const sdpConstraints = { OfferToReceiveAudio: false, OfferToReceiveVideo: false };
+        const websocketURL = 'wss://ams-edge-semhago-01.bbidc-cdn.com/semhago/websocket';
+        const iceServers = [
+            { 'urls': 'turn:ams-edge-semhago-01.bbidc-cdn.com:3478', 'username': 'antmedia', 'credential': 'antmedia1234' },
+            { 'urls': 'stun:stun.l.google.com:19302' }
+        ];
+
+        this.adaptor = new WebRTCAdaptor({
+            websocket_url: websocketURL,
+            mediaConstraints: mediaConstraints,
+            peerconnection_config: { 'iceServers': iceServers },
+            sdp_constraints: sdpConstraints,
+            localVideoId: 'localVideo',
+            isPlayMode: false,
+            debug: false,
+            bandwidth: 300,
+            callback: (info, obj) => this.handleWebRTCCallback(info, obj),
+            callbackError: (error, message) => this.handleWebRTCError(error, message)
+        });
+    }
+
+    handleWebRTCCallback(info, obj) {
+        // console.log(`[WebRTC Event] ${info}`, obj);
+
+        switch (info) {
+            case 'initialized':
+                this.state.isWebRTCReady = true;
+                this.adaptor.joinRoom(this.state.chatClassDetailId, this.state.managerId, 'legacy');
+                break;
+
+            case 'joinedTheRoom':
+                this.handleJoinedTheRoom(obj);
+                break;
+
+            case 'newStreamAvailable':
+                this.handleNewStream(obj);
+                break;
+
+            case 'publish_started':
+                this.adaptor.enableStats(obj.streamId, 10000);
+                break;
+
+            case 'play_started':
+                this.adaptor.enableStats(obj.streamId, 10000);
+                this.state.playingStreamIds.add(obj.streamId);
+                break;
+
+            case 'play_finished':
+                this.state.playingStreamIds.delete(obj.streamId);
+                break;
+
+            case 'roomInformation':
+                this.handleRoomInformation(obj);
+                break;
+
+            case 'updated_stats':
+                this.handleUpdatedStats(obj);
+                break;
+
+            case 'ice_connection_state_changed':
+                // 연결 상태 모니터링 (학생 새로고침/종료 감지)
+                this.handleIceConnectionStateChange(obj);
+                break;
+
+            case 'leavedFromRoom':
+            case 'closed':
+                this.state.isWebRTCReady = false;
+                this.state.playingStreamIds.clear();
+                this.clearTimers();
+                break;
+        }
+    }
+
+    handleWebRTCError(error, message) {
+        if (error.indexOf('already_playing') !== -1) return; // 무시
+
+        console.error(`[WebRTC Error] ${error}`, message);
+
+        if (error.indexOf('publishTimeoutError') !== -1) {
+            setTimeout(() => {
+                if (this.state.isRoomJoined) {
+                    this.adaptor.publish(this.state.managerId);
+                }
+            }, 2000);
+
+        } else if (error.indexOf('WebSocketNotConnected') !== -1) {
+            this.adaptor.stop(this.state.managerId);
+
+        } else if (error.indexOf('streamIdInUse') !== -1) {
+            if (!this.state.deleteBroadcastsUserAPIFlag) {
+                this.deleteBroadcastsUserAPI();
+            }
+
+        } else if (error.indexOf('no_stream_exist') !== -1) {
+            if (message && message.streamId) {
+                this.adaptor.stop(message.streamId);
+                this.state.playingStreamIds.delete(message.streamId);
+            }
+        }
+    }
+
+    handleIceConnectionStateChange(obj) {
+        const { state, streamId } = obj;
+
+        // 학생 연결이 끊긴 경우
+        if (streamId !== this.state.managerId) {
+            if (state === 'disconnected' || state === 'failed' || state === 'closed') {
+                console.warn(`Student(${streamId}) connection lost. Cleaning up...`);
+                this.state.playingStreamIds.delete(streamId);
+                this.adaptor.stop(streamId); // 중지, 재접속 시 다시 play됨
+            }
+        } else {
+            // 선생님 연결 끊김
+            if (state === 'failed' || state === 'disconnected') {
+                console.warn("My connection lost. Trying to republish...");
+                setTimeout(() => {
+                    if(this.state.isRoomJoined) this.adaptor.publish(this.state.managerId);
+                }, 2000);
+            }
+        }
+    }
+
+    handleJoinedTheRoom(obj) {
+        this.state.isRoomJoined = true;
+        const streamId = obj.streamId;
+
+        // 송출 시작
+        this.adaptor.publish(streamId);
+
+        this.controlMic('mute');
+        this.controlVideoVolume('mute', 'localVideo');
+
+        this.state.timers.roomInfo = setInterval(() => {
+            if (this.state.isWebRTCReady) {
+                this.adaptor.getRoomInfo(this.state.chatClassDetailId, streamId);
+            }
+        }, 5000); // 상태 갱신 5s
+
+        if (!this.state.timers.roomSync) {
+            this.state.timers.roomSync = setInterval(() => this.selectListRoomBroadcastsUserAPI(), 10000);
+        }
+
+        const video = document.getElementById('localVideo');
+        if (video) {
+            video.muted = true;
+            video.play().catch(e => console.log('Local video play warning:', e));
+        }
+    }
+
+    handleNewStream(obj) {
+        // 학생 스트림이 들어오면 재생
+        if (obj.streamId !== this.state.managerId) {
+            this.playVideo(obj);
+        }
+    }
+
+    handleRoomInformation(obj) {
+        if (!obj.streams) return;
+
+        // 새로운 스트림 재생
+        for (const str of obj.streams) {
+            if (str === this.state.managerId) continue;
+
+            if (!this.state.playingStreamIds.has(str)) {
+                this.adaptor.play(str, '', this.state.chatClassDetailId);
+                this.state.playingStreamIds.add(str);
             }
         }
 
-        webrtc.init();
+        // 없어진 스트림 중지
+        for (const playingId of this.state.playingStreamIds) {
+            if (!obj.streams.includes(playingId)) {
+                this.adaptor.stop(playingId);
+                this.state.playingStreamIds.delete(playingId);
+            }
+        }
+    }
 
+    handleUpdatedStats(obj) {
+        if (obj.streamId === this.state.managerId) {
+            if (obj.currentOutgoingBitrate) $('#currentOutgoingBitrate_manager').text(obj.currentOutgoingBitrate);
+            if (obj.averageOutgoingBitrate) $('#averageOutgoingBitrate_manager').text(obj.averageOutgoingBitrate);
+        } else {
+            if (obj.currentIncomingBitrate) {
+                $('#enterTime_' + obj.streamId).text(obj.currentIncomingBitrate);
+                this.calcClassTalkEnterTime(obj.streamId);
+            }
+        }
+    }
+
+    calcClassTalkEnterTime(userId) {
+        let text = '';
+        const enterDateVal = $(`#classTalkEnterDate_${userId}`).val() || $(`#enterDate_${userId}`).val();
+
+        if (enterDateVal) {
+            const now = new Date();
+            const userEnterDate = new Date(enterDateVal);
+            const diff = now - userEnterDate;
+            const time = Math.floor(diff / 1000 / 60);
+
+            if (time > 10) {
+                text = enterDateVal.slice(-5);
+            } else if (time > 0) {
+                text = time + '분 전';
+            } else {
+                text = '방금 전';
+            }
+        } else {
+            text = '-';
+        }
+        $(`#classTalkEnterTime_${userId}`).text(text);
+        $(`#enterTime_${userId}`).text(text);
+    }
+
+    playVideo(obj) {
+        if (obj && obj.stream) {
+            const videoBox = document.getElementById('videoBox_' + obj.streamId);
+            if (videoBox) {
+                const video = videoBox.querySelector('#remoteVideo_' + obj.streamId);
+                if (video) {
+                    if (video.srcObject !== obj.stream) {
+                        video.srcObject = obj.stream;
+                        video.play().catch(e => {
+                            console.error(`학생(${obj.streamId}) 비디오 재생 실패:`, e);
+                            video.muted = true;
+                            video.play();
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    controlMic(type) {
+        if (!this.state.isWebRTCReady) return;
+        if (type === 'mute') this.adaptor.muteLocalMic();
+        else if (type === 'unmute') this.adaptor.unmuteLocalMic();
+    }
+
+    controlVideoVolume(type, elementId) {
+        const video = document.getElementById(elementId);
+        if (!video) return;
+        if (type === 'mute') {
+            video.muted = true;
+            video.volume = 0.00;
+        } else if (type === 'unmute') {
+            video.muted = false;
+            video.volume = 1.00;
+        }
+    }
+
+    controlVideoVolumeUserAll(type) {
+        const userList = $('[name=userVideo]');
+        if (userList.length > 0) {
+            for (let i = 0; i < userList.length; i++) {
+                const sbUserId = $('[name=userVideo]').eq(i).attr('id').split('_')[1];
+                this.controlVideoVolume(type, 'remoteVideo_' + sbUserId);
+            }
+        }
+    }
+
+    clearTimers() {
+        if (this.state.timers.roomInfo) clearInterval(this.state.timers.roomInfo);
+        if (this.state.timers.roomSync) clearInterval(this.state.timers.roomSync);
+    }
+
+    checkSessionStatus() {
+        $.ajax({
+            url: '/webclassmanagerrelation/selectClassManagerRelationEndYnCheck.do',
+            type: 'post',
+            dataType: 'json',
+            success: (data) => {
+                if (data.endYn === 'Y') fn_logout();
+            },
+            beforeSend: (xhr) => xhr.setRequestHeader('token', sessionStorage.getItem('token'))
+        });
+    }
+
+    chattingOneInit() {
+        $('#modal .userName').text('');
+        $('#sbUserIdOne').val('');
+        $('#userNameOne').val('');
+        $('.chattingOneUserName').text('');
+        $('#chattingOneContent').val('');
+        this.state.oneChatRoomId = '';
+    }
+
+    chattingOneIntro(userId, userName, userSessionId) {
+        this.checkSessionStatus();
+
+        const bitrate = $(`#enterTime_${userId}`).text();
+        if (bitrate === '-' || bitrate === '0') {
+            modalEvent.warning('', '상단 숫자가 0 이상일 경우에만 상담 가능합니다.');
+            return;
+        } else if (this.state.oneChatRoomId) {
+            modalEvent.warning('', '이미 상담 중인 학생이 있습니다.');
+            return;
+        }
+
+        this.chattingOneInit();
+
+        $('#sbUserIdOne').val(userId);
+        $('#userNameOne').val(userName);
+        $('.chattingOneUserName').text(userName);
+
+        let formData = new FormData();
+
+        $.ajax({
+            url: encodeURI('/webchat/selectListChatSessionId.do'),
+            data: formData,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            type: 'POST',
+            async: true,
+            success: (data) => {
+                const sessionIdList = (data && Array.isArray(data.sessionIdList)) ? data.sessionIdList : [];
+
+                if (sessionIdList.includes(userSessionId)) {
+                    modalEvent.info('', `${userName} 학생과 대화상담을\n진행하시겠습니까?`, () => {
+                        this.startOneToOneChat(userId);
+                    });
+                } else {
+                    this.stompClient.send('/app/chat/leaveRoom', {}, JSON.stringify({
+                        'roomId': this.state.chatClassDetailId,
+                        'msgType': 'LEAVE',
+                        'chatType': 'TALK',
+                        'chatSessionId': '',
+                        'userId': userId,
+                        'userName': userName,
+                        'type': $('#type').val()
+                    }));
+                }
+            },
+            error: (xhr) => modalEvent.danger('조회 오류', '정상적으로 수행되지 않았습니다.'),
+            beforeSend: (xhr) => {
+                xhr.setRequestHeader('token', sessionStorage.getItem('token'));
+                $('.loading-image-layer').show();
+            },
+            complete: () => $('.loading-image-layer').hide()
+        });
+    }
+
+    startOneToOneChat(sbUserId) {
+        const roomId = `${this.state.chatClassDetailId}_${this.state.managerId}_${sbUserId}_${Date.now()}`;
+        this.state.oneChatRoomId = roomId;
+
+        this.stompClient.subscribe('/topic/rooms/' + roomId, (msg) => this.handleSocketMessage(msg));
+
+        const messageData = JSON.stringify({
+            'roomId': this.state.chatClassDetailId,
+            'userId': this.state.managerId,
+            'msgType': 'ENTER',
+            'chatType': 'ONE',
+            'chatSessionId': this.state.chatSessionId,
+            'content': '',
+            'fileUrl': '',
+            'type': $('#type').val(),
+            'newRoomId': roomId
+        });
+        this.stompClient.send('/app/chat/enterRoom', {}, messageData);
+
+        this.createSocketClassOne(roomId, sbUserId);
+        this.controlVideoVolume('unmute', 'remoteVideo_' + sbUserId);
+        this.controlVideoVolumeUser('unmute');
+        this.controlMicUser('unmute');
+
+        $('#chattingOneBox').show();
+        this.selectListClassTalkContent();
+        this.displayStudentInfo(sbUserId);
+        $(`#videoBox_${sbUserId}`).addClass('first_waiting');
+    }
+
+    createSocketClassOne(roomId, sbUserId) {
+        this.controlMic('unmute');
+        this.controlVideoVolumeUser('unmute');
+        this.controlVideoVolume('unmute', 'remoteVideo_' + sbUserId);
+
+        const messageData = JSON.stringify({
+            'roomId': roomId,
+            'userId': this.state.managerId,
+            'msgType': 'MESSAGE',
+            'chatType': 'ONE',
+            'chatSessionId': this.state.chatSessionId,
+            'content': '',
+            'fileUrl': ''
+        });
+        this.stompClient.send('/app/chat/' + roomId + '/sendMessage', {}, messageData);
+    }
+
+    endChattingOne() {
+        const userName = $('#userNameOne').val();
+        modalEvent.info('', `${userName} 학생과 대화상담을\n종료하시겠습니까?`, () => {
+            const receiveId = $('#sbUserIdOne').val();
+            const roomId = this.state.oneChatRoomId;
+
+            const messageData = JSON.stringify({
+                'roomId': roomId,
+                'userId': this.state.managerId,
+                'msgType': 'LEAVE',
+                'chatType': 'ONE',
+                'chatSessionId': this.state.chatSessionId,
+                'content': '',
+                'fileUrl': '',
+                'newRoomId': '',
+                'sendId': this.state.managerId,
+                'receiveId': receiveId,
+            });
+            this.stompClient.send('/app/chat/leaveRoom', {}, messageData);
+
+            $('#chattingOneBox').hide();
+            this.chattingOneInit();
+        });
+    }
+
+    displayStudentInfo(userId) {
+        const grade = $(`#grade_${userId}`).val();
+        const kor = $(`#koreanLevelName_${userId}`).val();
+        const math = $(`#mathematicsLevelName_${userId}`).val();
+        const eng = $(`#englishLevelName_${userId}`).val();
+
+        if (grade) $('#gradeName').show().text(`초등 ${grade}학년`);
+        else $('#gradeName').hide();
+
+        if (kor && math && eng) {
+            $('#koreanLevelName').show().text(`국어 : ${kor}`);
+            $('#mathematicsLevelName').show().text(`수학 : ${math}`);
+            $('#englishLevelName').show().text(`영어 : ${eng}`);
+        } else {
+            $('#koreanLevelName').hide();
+            $('#mathematicsLevelName').hide();
+            $('#englishLevelName').hide();
+        }
+    }
+
+    insertClassTalkContentOne() {
+        this.checkSessionStatus();
+
+        const roomId = this.state.oneChatRoomId;
+        const content = $('#chattingOneContent').val();
+        const receiveId = $('#sbUserIdOne').val();
+
+        if (!roomId || !this.state.managerId || !content || !receiveId) {
+            modalEvent.warning('', '정보가 부족합니다.');
+            return;
+        }
+
+        const messageData = JSON.stringify({
+            'roomId': roomId,
+            'userId': this.state.managerId,
+            'userName': this.state.managerName,
+            'msgType': 'MESSAGE',
+            'chatType': 'ONE',
+            'chatSessionId': this.state.chatSessionId,
+            'content': content,
+            'fileUrl': '',
+            'type': 'M',
+            'sendId': this.state.managerId,
+            'receiveId': receiveId,
+        });
+
+        this.stompClient.send('/app/chat/' + roomId + '/sendMessage', {}, messageData);
+        $('#chattingOneContent').val('');
+    }
+
+    controlMicUser(muteType) {
+        const roomId = this.state.oneChatRoomId;
+        const messageData = JSON.stringify({
+            'roomId': roomId,
+            'userId': this.state.managerId,
+            'msgType': 'CONTROL',
+            'chatType': 'ONE',
+            'chatSessionId': this.state.chatSessionId,
+            'content': 'MIC/' + muteType,
+            'fileUrl': '',
+            'newRoomId': ''
+        });
+        this.stompClient.send('/app/chat/' + roomId + '/sendMessage', {}, messageData);
+
+        if ('mute' === muteType) {
+            $('#userMicControlOn').show();
+            $('#userMicControlOff').hide();
+        } else {
+            $('#userMicControlOn').hide();
+            $('#userMicControlOff').show();
+        }
+    }
+
+    controlVideoVolumeUser(muteType) {
+        const roomId = this.state.oneChatRoomId;
+        const messageData = JSON.stringify({
+            'roomId': roomId,
+            'userId': this.state.managerId,
+            'msgType': 'CONTROL',
+            'chatType': 'ONE',
+            'chatSessionId': this.state.chatSessionId,
+            'content': 'VIDEO_VOLUME/' + muteType,
+            'fileUrl': '',
+            'newRoomId': ''
+        });
+        this.stompClient.send('/app/chat/' + roomId + '/sendMessage', {}, messageData);
+
+        if ('mute' === muteType) {
+            $('#userVideoVolumeOn').show();
+            $('#userVideoVolumeOff').hide();
+        } else {
+            $('#userVideoVolumeOn').hide();
+            $('#userVideoVolumeOff').show();
+        }
+    }
+
+    selectListClassUserRelationIntro(endYn) {
+        this.checkSessionStatus();
+
+        $('#classUserRelationListModal1').empty();
+        $('#classUserRelationModal').removeClass('connect_student out_student');
+
+        if ('N' === endYn) {
+            $('#headerText').text('(접속인원)');
+            $('#bodyText').text('접속인원');
+            $('#classUserRelationModal').addClass('connect_student');
+        } else if ('Y' === endYn) {
+            $('#headerText').text('(퇴실인원)');
+            $('#bodyText').text('퇴실인원');
+            $('#classUserRelationModal').addClass('out_student');
+        }
+
+        this.selectListClassUserRelation(endYn);
+    }
+
+    fullScreenIntro(userId) {
+        const el = document.querySelector('#remoteVideo_' + userId);
+        if (el) el.requestFullscreen();
+    }
+
+    // --- HTML 렌더링 ---
+
+    renderStudentList(rows) {
+        let enterUserCount = 0;
+        if (rows && rows.length > 0) {
+            for (let i = 0; i < rows.length; i++) {
+                const userId = rows[i].userId;
+                const roomId = rows[i].roomId;
+                const type = userId.substring(0, 1);
+
+                if ('U' === type && this.state.chatClassDetailId === roomId) {
+                    enterUserCount++;
+                    if ($(`#videoBox_${userId}`).length === 0) {
+                        const listHTML = `
+                            <li class="" id="videoBox_${userId}" name="videoBox">
+                                <div class="screen_box">
+                                    <div class="screen"><video id="remoteVideo_${userId}" autoplay muted style="width:100%; height:100%;" name="userVideo"></video></div>
+                                    <p class="user">${rows[i].userName}</p>
+                                    <p class="entering_time" id="enterTime_${userId}">-</p>
+                                    <p class="finish_study" id="finishStudy_${userId}" style="display:none;">학습완료</p>
+                                    <button class="full_screen" id="fullScreenBtn" data-userid="${userId}"><img src="/image/full.svg" alt="전체화면"></button>
+                                    <input type="hidden" id="video_${userId}" value="${userId}">
+                                    <input type="hidden" id="enterDate_${userId}" value="${rows[i].enterDate}">
+                                    <input type="hidden" id="grade_${userId}" value="${rows[i].grade}">
+                                    <input type="hidden" id="koreanLevelName_${userId}" value="${rows[i].koreanLevelName}">
+                                    <input type="hidden" id="mathematicsLevelName_${userId}" value="${rows[i].mathematicsLevelName}">
+                                    <input type="hidden" id="englishLevelName_${userId}" value="${rows[i].englishLevelName}">
+                                </div>
+                                <div class="btn_box">
+                                    <button onClick="fn_selectListTodoUserIntro('${userId}')">학습내역</button>
+                                    <button class="chatting-one" data-userid="${userId}" data-username="${rows[i].userName}" data-chatsessionid="${rows[i].chatSessionId}">상담하기</button>
+                                    <button onClick="fn_updateMemoIntro('${userId}')">메모장</button>
+                                </div>
+                            </li>
+                        `;
+                        $('#classUserRelationList2').append(listHTML);
+                        this.bindDynamicEvents(userId);
+
+                        // 이미 WebRTC가 준비되었다면 바로 재생 시도
+                        if (this.state.isWebRTCReady) {
+                            this.playVideo({streamId: userId, stream: null}); // stream 객체는 없지만 DOM이 생성되었으므로 play 호출 시도
+                            this.state.playingStreamIds.add(userId);
+                            this.adaptor.play(userId, '', this.state.chatClassDetailId);
+                        }
+                    }
+                }
+            }
+        } else {
+            $('#classUserRelationList2').empty();
+        }
+        $('#enterUserCount').text(enterUserCount);
+    }
+
+    renderClassTalkList(rows, msgType, chatType) {
+        let listHTML = '';
+        let totalCount = 0;
+
+        $('#classUserRelationList2 li').removeClass('waiting');
+        if ('LEAVE' === msgType && 'ONE' === chatType) {
+            $('#classUserRelationList2 li').removeClass('first_waiting');
+        }
+
+        if (rows && rows.length > 0) {
+            for (let i = 0; i < rows.length; i++) {
+                const userId = rows[i].userId;
+                const roomId = rows[i].roomId;
+                const type = userId.substring(0, 1);
+
+                if ('U' === type && this.state.chatClassDetailId === roomId) {
+                    $(`#videoBox_${userId}`).addClass('waiting');
+                    listHTML += `
+                        <tr id="classTalk_${userId}" class="chatting-one" data-userid="${userId}" data-username="${rows[i].userName}" data-chatsessionid="${rows[i].chatSessionId}" name="classTalk">
+                            <td>${i + 1}</td>
+                            <td>${rows[i].userName}</td>
+                            <td id="classTalkEnterTime_${userId}">-</td>
+                            <input type="hidden" id="classTalkEnterDate_${userId}" value="${rows[i].enterDate}">
+                        </tr>
+                    `;
+                    totalCount++;
+                }
+            }
+            $('#classTalkList').empty().html(listHTML).trigger('create');
+
+            $('#classTalkList .chatting-one').off('click').on('click', (e) => {
+                const userId = $(e.currentTarget).data('userid');
+                const userName = $(e.currentTarget).data('username');
+                const chatSessionId = $(e.currentTarget).data('chatsessionid');
+                this.chattingOneIntro(userId, userName, chatSessionId);
+            });
+
+            rows.forEach(row => this.calcClassTalkEnterTime(row.userId));
+
+        } else {
+            $('#classTalkList').empty();
+        }
+        $('#classTalkTotalCount').text(`(${totalCount}명)`);
+    }
+
+    renderChatMessage(msg) {
+        const listId = (msg.chatType === 'ALL') ? '#allChattingList' : '#oneChattingList';
+        if (msg.chatType === 'ONE' && this.state.oneChatRoomId !== msg.roomId) return;
+
+        let msgHTML = '';
+        if (this.state.managerId === msg.userId) {
+            msgHTML = `<div class="me_box"><p class="speech_bubble">${msg.content}</p></div>`;
+        } else {
+            const name = (msg.chatType === 'ALL') ? msg.userId : msg.userName;
+            msgHTML = `<div class="you_box"><p class="student_name">${name}</p><p class="speech_bubble">${msg.content}</p></div>`;
+        }
+        $(listId).append(msgHTML);
+        $(listId).scrollTop($(listId)[0].scrollHeight);
+    }
+
+    insertClassManagerRelation() {
+        return new Promise((resolve, reject) => {
+            if (!this.state.chatClassId || !this.state.chatClassDetailId) {
+                modalEvent.warning('', '수업 교실 정보가 없습니다.');
+                return reject();
+            }
+            const formData = new FormData();
+            formData.append('chatClassId', this.state.chatClassId);
+            formData.append('chatClassDetailId', this.state.chatClassDetailId);
+
+            $.ajax({
+                url: encodeURI('/webclassmanagerrelation/insertClassManagerRelation.do'),
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                type: 'POST',
+                beforeSend: (xhr) => {
+                    xhr.setRequestHeader('token', sessionStorage.getItem('token'));
+                    //$('.loading-image-layer').show();
+                },
+                success: (data) => {
+                    if (data.msgCode === '0') {
+                        this.updateManagerInfo(data);
+                        resolve(data);
+                    } else {
+                        modalEvent.danger('등록 오류', data.msgDesc);
+                        reject(data.msgDesc);
+                    }
+                },
+                error: () => {
+                    modalEvent.danger('등록 오류', '등록 중 오류가 발생하였습니다.');
+                    reject('Ajax Error');
+                },
+                //complete: () => $('.loading-image-layer').hide()
+            });
+        });
+    }
+
+    updateManagerInfo(data) {
+        $('#sbManagerId').val(data.sbManagerId);
+        $('#streamId').val(data.sbManagerId);
+        $('#managerName').val(data.managerName);
+        $('#type').val(data.type);
+        $('#enterDate').val(data.enterDate);
+        $('.managerName').text(data.managerName);
+        $('#chatClassManagerRelationId').val(data.chatClassManagerRelationId);
+        this.state.managerId = data.sbManagerId;
+        this.state.managerName = data.managerName;
+    }
+
+    createSocketClass() {
+        if (this.stompClient) this.stompClient.disconnect();
+
+        const socket = new SockJS(fn_url() + '/chat');
+        this.stompClient = Stomp.over(socket);
+        const headers = { userId: this.state.managerId, roomId: this.state.chatClassDetailId, type: 'M' };
+
+        this.stompClient.connect(headers, () => {
+            const wsUrl = socket._transport.url;
+            const sessionId = wsUrl.split('/')[5];
+            this.state.chatSessionId = sessionId;
+            $('#chatSessionId').val(sessionId);
+
+            this.stompClient.subscribe('/topic/rooms/' + this.state.chatClassDetailId, (msg) => this.handleSocketMessage(msg));
+            this.sendEnterMessage(wsUrl);
+        });
+    }
+
+    sendEnterMessage(wsUrl) {
+        const payload = {
+            'roomId': this.state.chatClassDetailId,
+            'msgType': 'ENTER',
+            'chatType': 'ALL',
+            'chatSessionId': this.state.chatSessionId,
+            'userId': this.state.managerId,
+            'userName': this.state.managerName,
+            'type': $('#type').val(),
+            'enterDate': $('#enterDate').val(),
+            'chatClassManagerRelationId': $('#chatClassManagerRelationId').val(),
+            'wsUrl': wsUrl
+        };
+        this.stompClient.send('/app/chat/enterRoom', {}, JSON.stringify(payload));
+    }
+
+    handleSocketMessage(message) {
+        const jsonMessage = JSON.parse(message.body);
+        switch (jsonMessage.msgType) {
+            case 'ENTER': this.handleSocketEnter(jsonMessage); break;
+            case 'LEAVE': this.handleSocketLeave(jsonMessage); break;
+            case 'CONTROL': /* 필요 시 구현 */ break;
+            case 'STUDY_FINISH':
+                if(jsonMessage.chatType === 'ONE') $('#finishStudy_'+jsonMessage.userId).show();
+                break;
+            case 'DISCONNECT':
+                if(jsonMessage.chatType === 'ONE' && this.state.chatSessionId === jsonMessage.disconnectSessionId) fn_logout();
+                break;
+            default: this.renderChatMessage(jsonMessage); break;
+        }
+    }
+
+    handleSocketEnter(msg) {
+        if (msg.chatType === 'ALL') {
+            this.renderStudentList(msg.classUserRelationList);
+            this.renderClassTalkList(msg.classTalkList, msg.msgType, msg.chatType);
+        } else if (msg.chatType === 'TALK') {
+            this.renderClassTalkList(msg.classTalkList, msg.msgType, msg.chatType);
+        }
+    }
+
+    handleSocketLeave(msg) {
+        if (msg.chatType === 'ALL') {
+            const userId = msg.userId;
+            $(`#videoBox_${userId}`).remove();
+            $(`#classTalk_${userId}`).remove();
+            this.adaptor.stop(userId);
+            this.state.playingStreamIds.delete(userId);
+            const currentCount = $('li[name=videoBox]').length;
+            $('#enterUserCount').text(currentCount);
+
+            if (this.state.oneChatRoomId && this.state.oneChatRoomId.includes(userId)) {
+                this.endChattingOne();
+            }
+        } else if (msg.chatType === 'ONE') {
+            this.controlMic('mute');
+            this.controlVideoVolume('mute', 'localVideo');
+            this.controlVideoVolumeUser('mute');
+            this.controlVideoVolumeUserAll('mute');
+            this.renderClassTalkList(msg.classTalkList, msg.msgType, msg.chatType);
+        } else if (msg.chatType === 'TALK') {
+            this.renderClassTalkList(msg.classTalkList, msg.msgType, msg.chatType);
+        }
+    }
+
+    deleteBroadcastsUserAPI() {
+        this.state.deleteBroadcastsUserAPIFlag = true;
+        const formData = new FormData();
+        formData.append('roomId', this.state.chatClassDetailId);
+        formData.append('userId', this.state.managerId);
+
+        $.ajax({
+            url: encodeURI('/webrtcapiutil/deleteBroadcastsUser.do'),
+            data: formData,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            type: 'POST',
+            success: (data) => {
+                if (data.msgCode === '0') {
+                    setTimeout(() => { this.state.deleteBroadcastsUserAPIFlag = false; }, 10000);
+                }
+            },
+            beforeSend: (xhr) => xhr.setRequestHeader('token', sessionStorage.getItem('token'))
+        });
+    }
+
+    selectListRoomBroadcastsUserAPI() {
+        const formData = new FormData();
+        formData.append('roomId', this.state.chatClassDetailId);
+        formData.append('sbManagerId', this.state.managerId);
+
+        $.ajax({
+            url: encodeURI('/webrtcapiutil/selectListRoomBroadcastsUser.do'),
+            data: formData,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            type: 'POST',
+            success: (data) => {
+                if (data.msgCode === '0') {
+                    if (fn_emptyCheck(data.rows)) {
+                        // 필요 시 스트림 동기화 로직 구현 (현재는 자동 처리됨)
+                    }
+                }
+            },
+            beforeSend: (xhr) => xhr.setRequestHeader('token', sessionStorage.getItem('token'))
+        });
+    }
+
+    selectListClassTalkContent() {
+        this.checkSessionStatus();
+        const sbUserId = $('#sbUserIdOne').val();
+        const formData = new FormData();
+        formData.append('sbUserId', sbUserId);
+        formData.append('start', 0);
+        formData.append('limit', 10);
+        formData.append('type', 'ONE');
+        formData.append('userType', 'M');
+
+        $.ajax({
+            url: encodeURI('/webclasstalkcontent/selectListClassTalkContent.do'),
+            data: formData,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            type: 'POST',
+            success: (data) => {
+                if (data.msgCode === '0' && data.rows.length > 0) {
+                    let listHTML = '';
+                    for (const row of data.rows) {
+                        if (sbUserId === row.sendId) {
+                            listHTML += `<div class="you_box"><p class="student_name">${row.userName}</p><p class="speech_bubble">${row.content}</p></div>`;
+                        } else {
+                            listHTML += `<div class="me_box"><p class="speech_bubble">${row.content}</p></div>`;
+                        }
+                    }
+                    $('#oneChattingList').empty().html(listHTML).trigger('create');
+                    $('#oneChattingList').scrollTop($('#oneChattingList')[0].scrollHeight);
+                } else {
+                    $('#oneChattingList').empty();
+                }
+            },
+            beforeSend: (xhr) => {
+                xhr.setRequestHeader('token', sessionStorage.getItem('token'));
+                $('.loading-image-layer').show();
+            },
+            complete: () => $('.loading-image-layer').hide()
+        });
+    }
+
+    selectListClassUserRelation(endYn) {
+        this.checkSessionStatus();
+        const formData = new FormData();
+        formData.append('chatClassDetailId', this.state.chatClassDetailId);
+        formData.append('endYn', endYn);
+
+        $.ajax({
+            url: encodeURI('/webclassuserrelation/selectListClassUserRelation.do'),
+            data: formData,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            type: 'POST',
+            success: (data) => {
+                if (data.msgCode === '0') {
+                    $('#classUserRelationListModalTotalCount').text(data.totalCount);
+                    let listHTML = '';
+                    if (data.rows.length > 0) {
+                        data.rows.forEach(row => {
+                            listHTML += `<tr><td>${row.userName}</td><td>${row.gradeName}</td><td>${row.startTime}</td><td>${row.endTime}</td></tr>`;
+                        });
+                        $('#classUserRelationListModal1').empty().html(listHTML).trigger('create');
+                    } else {
+                        $('#classUserRelationListModal1').empty();
+                    }
+                    $('#classUserRelationModal').modal({keyboard: false, backdrop: 'static'});
+                }
+            },
+            error: (xhr) => modalEvent.danger('조회 오류', '정상적으로 수행되지 않았습니다.'),
+            beforeSend: (xhr) => {
+                xhr.setRequestHeader('token', sessionStorage.getItem('token'));
+                $('.loading-image-layer').show();
+            },
+            complete: () => $('.loading-image-layer').hide()
+        });
+    }
+
+    bindEvents() {
+        $('button#sendClassTalkBtn').off('click').on('click', () => this.insertClassTalkContentOne());
+        $('input#chattingOneContent').off('keypress').on('keypress', (e) => {
+            if (e.which === 13 || e.keyCode === 13) this.insertClassTalkContentOne();
+        });
+
+        $('button#endClassTalkBtn').off('click').on('click', () => this.endChattingOne());
+
+        $('li#enterUserBtn').off('click').on('click', () => this.selectListClassUserRelationIntro('N'));
+        $('li#leaveUserBtn').off('click').on('click', () => this.selectListClassUserRelationIntro('Y'));
+
+        $(window).focus(() => {
+            if (this.state.isRoomJoined) this.checkSessionStatus();
+        });
+
+        // 새로고침/종료 시 즉시 퇴장 처리
+        window.addEventListener('beforeunload', () => {
+            if (this.state.isWebRTCReady && this.state.isRoomJoined) {
+                this.adaptor.leave(this.state.managerId);
+            }
+        });
+    }
+
+    bindDynamicEvents(userId) {
+        $(`#videoBox_${userId} .chatting-one`).off('click').on('click', (e) => {
+            const uid = $(e.currentTarget).data('userid');
+            const uname = $(e.currentTarget).data('username');
+            const session = $(e.currentTarget).data('chatsessionid');
+            this.chattingOneIntro(uid, uname, session);
+        });
+
+        $(`#videoBox_${userId} #fullScreenBtn`).off('click').on('click', (e) => {
+            const uid = $(e.currentTarget).data('userid');
+            this.fullScreenIntro(uid);
+        });
+    }
+}
+
+export function initWebRTCManager(params) {
+    $(function () {
+        new ManagerClassroom(params);
     });
-
 }

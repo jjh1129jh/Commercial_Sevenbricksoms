@@ -64,7 +64,7 @@ class ManagerClassroom {
 
     initWebRTC() {
         const mediaConstraints = { video: true, audio: true };
-        const sdpConstraints = { OfferToReceiveAudio: false, OfferToReceiveVideo: false };
+        const sdpConstraints = { OfferToReceiveAudio: true, OfferToReceiveVideo: true };
         const websocketURL = 'wss://ams-edge-semhago-01.bbidc-cdn.com/semhago/websocket';
         const iceServers = [
             { 'urls': 'turn:ams-edge-semhago-01.bbidc-cdn.com:3478', 'username': 'antmedia', 'credential': 'antmedia1234' },

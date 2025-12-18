@@ -52,7 +52,7 @@ class UserClassroom {
 
     initWebRTC() {
         const mediaConstraints = { video: true, audio: true };
-        const sdpConstraints = { OfferToReceiveAudio: false, OfferToReceiveVideo: false };
+        const sdpConstraints = { OfferToReceiveAudio: true, OfferToReceiveVideo: true };
         const websocketURL = 'wss://ams-edge-semhago-01.bbidc-cdn.com/semhago/websocket';
         const iceServers = [
             { 'urls': 'turn:ams-edge-semhago-01.bbidc-cdn.com:3478', 'username': 'antmedia', 'credential': 'antmedia1234' },
@@ -475,6 +475,9 @@ class UserClassroom {
         $(".manager, .student").addClass("active");
 
         this.selectListClassTalkContent();
+
+        this.controlVideoVolume('unmute', 'remoteVideo'); // 선생님 소리 켜기
+        this.controlMic('unmute');                        // 내 마이크 켜기
 
         if (this.state.isWebRTCReady) {
             this.adaptor.changeBandwidth(400, this.state.userId);

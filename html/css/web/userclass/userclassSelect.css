@@ -2692,8 +2692,8 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-check .img-checkbox input[type="checkbox"] {display: none;}
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-check .img-checkbox .checkmark {
-    width: 30px;
-    height: 30px;
+    width: 39px;
+    height: 39px;
     display: inline-block;
     transition: 0.2s;
     border-radius: 50%;

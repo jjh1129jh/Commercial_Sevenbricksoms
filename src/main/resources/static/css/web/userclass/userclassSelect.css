@@ -1193,7 +1193,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .project_wrap .content_section .content_right article .tab-content .week .table_box_top .table_box_top_whiteBox .btn_area_right .reset_btn p{
     color: #A4A4A4;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
     line-height: 100%; /* 12px */
     letter-spacing: -0.12px;
@@ -1381,6 +1381,7 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info{
     width:18%;
     max-width: 227px;
+    min-width: 220px;
     display: flex;
     flex-direction: column;
     align-items: center;

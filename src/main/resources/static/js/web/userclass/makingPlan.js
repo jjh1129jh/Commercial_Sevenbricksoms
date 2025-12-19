@@ -56,7 +56,7 @@ $(function() {
         }
     };
 
-    let Templates = {
+    let TEMPLATES = {
         // 드롭다운 아이템 생성
         dropdownItems: (list, type) => {
             if (type === 'time') {
@@ -93,7 +93,7 @@ $(function() {
             </div>
             <div class="todayPlan_container">
                 <div class="cellArea">
-                    ${Templates.inputCells()}
+                    ${TEMPLATES.inputCells()}
                 </div>
                 <section class="todayPlan-list">
                     <div class="todayPlan-list_header">
@@ -118,14 +118,14 @@ $(function() {
                 <p>출처&nbsp;<img src="/image/icon_info.svg" alt="설명"></p>
                 <div class="dropdown input-origin">
                     <button class="dropdown-btn" data-value="PO0001"><span><img class="icon" src="/image/icon_school.svg">학교</span><span class="dropdown-icon"><img src="/image/dropDown.svg"></span></button>
-                    <div class="dropdown-list">${Templates.dropdownItems(STATE.categoryOriginList)}</div>
+                    <div class="dropdown-list">${TEMPLATES.dropdownItems(STATE.categoryOriginList)}</div>
                 </div>
             </div>
             <div class="cell cell2">
                 <p>과목</p>
                 <div class="dropdown input-subject">
                     <button class="dropdown-btn" data-value="PS0001"><span><img class="icon" src="/image/icon_math.svg">수학</span><span class="dropdown-icon"><img src="/image/dropDown.svg"></span></button>
-                    <div class="dropdown-list">${Templates.dropdownItems(STATE.categorySubjectList)}</div>
+                    <div class="dropdown-list">${TEMPLATES.dropdownItems(STATE.categorySubjectList)}</div>
                 </div>
             </div>
             <div class="cell cell3"><p>교재/콘텐츠</p><input type="text" class="input-content" placeholder="예 : 쎈수학 4-1"></div>
@@ -134,7 +134,7 @@ $(function() {
                 <p>예상 시간</p>
                 <div class="dropdown input-time">
                     <button class="dropdown-btn" data-value="10"><span>10분</span><span class="dropdown-icon"><img src="/image/dropDown.svg"></span></button>
-                    <div class="dropdown-list">${Templates.dropdownItems(null, 'time')}</div>
+                    <div class="dropdown-list">${TEMPLATES.dropdownItems(null, 'time')}</div>
                 </div>
             </div>
             <div class="cell cell6"><p>&nbsp;</p><button class="planAdd">추가<img src="/image/icon_plus.svg"></button></div>
@@ -157,7 +157,7 @@ $(function() {
                             <span><img class="icon" src="/image/icon_${row.planOriginRemark}.svg">${row.planOriginName}</span>
                             <span class="dropdown-icon"><img src="/image/dropDown.svg"></span>
                         </button>
-                        <div class="dropdown-list">${Templates.dropdownItems(STATE.categoryOriginList)}</div>
+                        <div class="dropdown-list">${TEMPLATES.dropdownItems(STATE.categoryOriginList)}</div>
                     </div>
                 </div>
                 
@@ -169,7 +169,7 @@ $(function() {
                             <span><img class="icon" src="/image/icon_${row.planSubjectRemark}.svg">${row.planSubjectName}</span>
                             <span class="dropdown-icon"><img src="/image/dropDown.svg"></span>
                         </button>
-                        <div class="dropdown-list">${Templates.dropdownItems(STATE.categorySubjectList)}</div>
+                        <div class="dropdown-list">${TEMPLATES.dropdownItems(STATE.categorySubjectList)}</div>
                     </div>
                 </div>
                 
@@ -192,7 +192,7 @@ $(function() {
                         <button class="dropdown-btn" name="modExpectedTime" data-value="${row.expectedTime}" data-orgvalue="${row.expectedTime}">
                             <span>${row.expectedTime}분</span><span class="dropdown-icon"><img src="/image/dropDown.svg"></span>
                         </button>
-                        <div class="dropdown-list">${Templates.dropdownItems(null, 'time')}</div>
+                        <div class="dropdown-list">${TEMPLATES.dropdownItems(null, 'time')}</div>
                     </div>
                 </div>
                 
@@ -254,7 +254,7 @@ $(function() {
                 week: fn_getDayName(STATE.searchDate)
             };
 
-            STATE.$container.html(Templates.layout(STATE.searchDate, displayDate));
+            STATE.$container.html(TEMPLATES.layout(STATE.searchDate, displayDate));
             STATE.$listContainer = STATE.$container.find('.todayPlan-items');
             this.initSortable();
         },
@@ -272,9 +272,9 @@ $(function() {
             STATE.$listContainer.empty();
 
             if (!rows || rows.length === 0) {
-                STATE.$listContainer.append(Templates.emptyState());
+                STATE.$listContainer.append(TEMPLATES.emptyState());
             } else {
-                let html = rows.map(row => Templates.listItem(row)).join('');
+                let html = rows.map(row => TEMPLATES.listItem(row)).join('');
                 STATE.$listContainer.append(html);
             }
             // Sortable 갱신
@@ -319,7 +319,7 @@ $(function() {
                 let res = await API.request(CONFIG.URL.INSERT, formData);
                 if (res.msgCode === '0') {
                     // 입력폼 초기화 및 리스트 갱신
-                    $root.html(Templates.inputCells());
+                    $root.html(TEMPLATES.inputCells());
                     await this.loadPlanList();
                 }
             }

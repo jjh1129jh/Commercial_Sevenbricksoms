@@ -63,7 +63,7 @@ $(function() {
         }
     };
 
-    let Templates = {
+    let TEMPLATES = {
         categoryItem: (item, type, name, idPrefix) => {
             if (type === 'total') {
                 return `
@@ -209,7 +209,7 @@ $(function() {
                         </div>
                         <p>활동 타입</p>
                         <div class="todo_select center">
-                            ${STATE.categoryActivityList.map(v => Templates.categoryItem(v, 'radio', 'todo_add', 'center')).join('')}
+                            ${STATE.categoryActivityList.map(v => TEMPLATES.categoryItem(v, 'radio', 'todo_add', 'center')).join('')}
                         </div>
                         <p>활동명</p>
                         <input class="activity_input" type="text" maxlength="8" placeholder="예 : 수학학원 등">
@@ -220,7 +220,7 @@ $(function() {
         },
 
         renderTableStructure: function() {
-            let categoriesHtml = STATE.categoryActivityList.map(v => Templates.categoryItem(v, 'total')).join('');
+            let categoriesHtml = STATE.categoryActivityList.map(v => TEMPLATES.categoryItem(v, 'total')).join('');
             let popupHtml = `
                 <div id="selectionPopup" class="selection_popup">
                     <div class="schedule_select">
@@ -230,7 +230,7 @@ $(function() {
                         </div>
                         <p>활동 타입</p>
                         <div class="todo_select each">
-                            ${STATE.categoryActivityList.map(v => Templates.categoryItem(v, 'radio', 'todo_cell', 'each')).join('')}
+                            ${STATE.categoryActivityList.map(v => TEMPLATES.categoryItem(v, 'radio', 'todo_cell', 'each')).join('')}
                         </div>
                         <p>활동명</p>
                         <input class="activity_input" type="text" maxlength="8" placeholder="예 : 수학학원">
@@ -305,7 +305,7 @@ $(function() {
                 let hh = String(h).padStart(2, '0');
                 let mm = String(m).padStart(2, '0');
 
-                htmlBuffer.push(Templates.scheduleRow(`${hh}:${mm}`, `${hh}${mm}`, hourIdx++, scheduleMap));
+                htmlBuffer.push(TEMPLATES.scheduleRow(`${hh}:${mm}`, `${hh}${mm}`, hourIdx++, scheduleMap));
             }
 
             STATE.$scheduleBody.append(htmlBuffer.join(''));
@@ -349,7 +349,7 @@ $(function() {
                     let vM = valTime % 60;
                     let valStr = `${String(vH).padStart(2,'0')}${String(vM).padStart(2,'0')}`;
 
-                    html += Templates.timeOption(valStr, `${hh}:${mm}`);
+                    html += TEMPLATES.timeOption(valStr, `${hh}:${mm}`);
                     time += 30;
                 }
                 return html;

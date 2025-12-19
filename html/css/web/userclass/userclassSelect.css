@@ -1379,6 +1379,7 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info{
     width:18%;
     max-width: 227px;
+    min-width: 220px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -4184,6 +4185,9 @@ body.dragging * {
     .project_wrap .content_section .content_right article .call div > div{left:25%;}
 
     /* WEEK 주간스케줄 */
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info{
+        min-width:210px;
+    }
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .weekly_total{padding: 25px 20px 30px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .weekly_total .todo_box_area .todo_box{padding:12px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_info{padding:20px;}
@@ -4192,6 +4196,7 @@ body.dragging * {
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_heatmap th{font-size: 14px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell{gap: 4px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell > p{font-size: 10px;}
+
     /* WEEK 주간스케줄 */
 
     /* PLAN 만들기 */

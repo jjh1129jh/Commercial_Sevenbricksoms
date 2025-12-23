@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{/web/layout/freeTrialLayout}">
+<th:block layout:fragment="layout_css">
+    <link rel="stylesheet" href="/css/web/userfreetrial/userFreeTrial.css?v1.0">
+</th:block>
+
+<th:block layout:fragment="layout_top_script">
+    <script src="/js/web/bootstrap-datetimepicker/moment-with-locales.min.js"></script>
+    <script src="/js/web/bootstrap-datetimepicker/ko.js"></script>
+    <script src="/js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.min.js"></script>
+</th:block>
+
+<th:block layout:fragment="layout_content">
+    <div class="signup_container">
+
+        <div class="header"></div>
+
+        <div class="form_wrap"></div>
+
+    </div>
+</th:block>
+
+<th:block layout:fragment="layout_content_modal">
+    <!-- 약관 모달 -->
+    <div class="modal" id="termsModal1" data-index="1">
+        <div class="modal_content">
+            <div class="modal_header">
+                <h3 class="modal_title">이용약관 동의</h3>
+                <button class="modal_close">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal_body" th:utext="${policyList.rows[0].content}"></div>
+            <div class="modal_footer">
+                <button>확인</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="termsModal2" data-index="2">
+        <div class="modal_content">
+            <div class="modal_header">
+                <h3 class="modal_title">개인정보 수집 및 이용 동의</h3>
+                <button class="modal_close">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal_body" th:utext="${policyList.rows[1].content}"></div>
+            <div class="modal_footer">
+                <button>확인</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="termsModal3" data-index="3">
+        <div class="modal_content">
+            <div class="modal_header">
+                <h3 class="modal_title">카카오톡 알림톡 수신 동의</h3>
+                <button class="modal_close">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal_body" th:utext="${policyList.rows[2].content}"></div>
+            <div class="modal_footer">
+                <button>확인</button>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+
+<th:block layout:fragment="layout_script">
+    <!------------------ 무료 체험 ------------------>
+    <script type="text/javascript" src="/js/web/freetrial/freeTrial.js"></script>
+</th:block>
+</html>

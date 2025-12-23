@@ -30,7 +30,14 @@
 					  ,MAX(SP2.VERSION) AS VERSION
 				  FROM SB_POLICY AS SP2
 				 WHERE SP2.USE_YN = 'Y'
-			  	   AND SP2.POLICY_TYPE = 'A'
+				   <choose>
+                       <when test="searchType == 'samhago'">
+                           AND SP2.POLICY_TYPE = 'T'
+                       </when>
+                       <otherwise>
+                           AND SP2.POLICY_TYPE = 'A'
+                       </otherwise>
+                   </choose>
 			   ) AS SP2
 			ON SP.POLICY_TYPE = SP2.POLICY_TYPE
 		   AND SP.VERSION = SP2.VERSION
@@ -49,7 +56,14 @@
 					  ,MAX(SP2.VERSION) AS VERSION
 				  FROM SB_POLICY AS SP2
 				 WHERE SP2.USE_YN = 'Y'
-			  	   AND SP2.POLICY_TYPE = 'B'
+                    <choose>
+                        <when test="searchType == 'samhago'">
+                            AND SP2.POLICY_TYPE = 'R'
+                        </when>
+                        <otherwise>
+                            AND SP2.POLICY_TYPE = 'B'
+                        </otherwise>
+                    </choose>
 			   ) AS SP2
 			ON SP.POLICY_TYPE = SP2.POLICY_TYPE
 		   AND SP.VERSION = SP2.VERSION

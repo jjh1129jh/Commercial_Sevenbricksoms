@@ -117,7 +117,7 @@ $(function() {
             <div class="cell cell1">
                 <p>출처&nbsp;<img src="/image/icon_info.svg" alt="설명"></p>
                 <div class="dropdown input-origin">
-                    <button class="dropdown-btn" data-value="PO0001"><span><img class="icon" src="/image/icon_school.svg">학교</span><span class="dropdown-icon"><img src="/image/dropDown.svg"></span></button>
+                    <button class="dropdown-btn" data-value="PO0002"><span><img class="icon" src="/image/icon_academy.svg">학원</span><span class="dropdown-icon"><img src="/image/dropDown.svg"></span></button>
                     <div class="dropdown-list">${TEMPLATES.dropdownItems(STATE.categoryOriginList)}</div>
                 </div>
             </div>

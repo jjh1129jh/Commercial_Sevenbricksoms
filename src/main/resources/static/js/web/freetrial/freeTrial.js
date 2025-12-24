@@ -104,15 +104,7 @@ $(function() {
             }
             return { isValid: true, msg: '' };
         },
-        // 라디오 버튼 선택 검사 (상담 시간 등)
-        radio: (name, title) => {
-            const isChecked = $(`input[name="${name}"]:checked`).length > 0;
-            return {
-                isValid: isChecked,
-                msg: isChecked ? '' : `${title}을(를) 선택해주세요.`
-            };
-        },
-        // 체크박스 최소 선택 검사 (고민 사항 등)
+         // 체크박스 최소 선택 검사 (고민 사항 등)
         checkbox: (selector, title) => {
             const isChecked = $(`${selector}:checked`).length > 0;
             return {
@@ -268,12 +260,14 @@ $(function() {
                 <h2 class="block_title">📞 상담 신청</h2>
                 <p class="subtitle">체험 시작 전 전문 코치와 상담을 진행합니다</p>
                 <div class="form_group">
-                    <label>희망 상담 시간 <span class="required">*</span></label>
-                    <div class="radio_group" data-title="상담 시간">
+                    <label>희망 상담 시간 <span class="required">*</span> (중복 선택 가능)</label>
+                    <div class="checkbox_group" data-title="상담 시간">
                         ${[10, 11, 14, 15, 16, 19].map((t, i) => `
-                            <div class="radio_option">
-                                <input type="radio" name="consultTime" id="time${i+1}" value="${t}">
-                                <label for="time${i+1}" class="radio_label">${t < 12 ? '오전' : (t === 19 ? '저녁' : '오후')} ${t > 12 ? t - 12 : t}시</label>
+                            <div class="checkbox_option">
+                                <input type="checkbox" name="consultTime" id="consultTime${i}" value="${t}">
+                                <label for="consultTime${i}" class="checkbox_label">
+                                    ${t < 12 ? '오전' : '오후'} ${t > 12 ? t - 12 : t}시
+                                </label>
                             </div>`).join('')}
                     </div>
                     <p class="error_message"></p>
@@ -556,9 +550,9 @@ $(function() {
             };
 
             // 상담 시간
-            const timeRes = VALIDATOR.radio('consultTime', '상담 시간');
+            const timeRes = VALIDATOR.checkbox('input[id^="consultTime"]', '상담 시간');
             if (!timeRes.isValid) {
-                return focusToSurveySection($('.radio_group'), timeRes.msg);
+                return focusToSurveySection($('.checkbox_group').eq(0), timeRes.msg);
             }
 
             // 유입 경로
@@ -570,13 +564,13 @@ $(function() {
             // 현재 고민
             const concernRes = VALIDATOR.checkbox('input[id^="concern"]', '현재 고민');
             if (!concernRes.isValid) {
-                return focusToSurveySection($('.checkbox_group').eq(0), concernRes.msg);
+                return focusToSurveySection($('.checkbox_group').eq(1), concernRes.msg);
             }
 
             // 기대하는 것
             const expectationRes = VALIDATOR.checkbox('input[id^="expectation"]', '기대하는 것');
             if (!expectationRes.isValid) {
-                return focusToSurveySection($('.checkbox_group').eq(1), expectationRes.msg);
+                return focusToSurveySection($('.checkbox_group').eq(2), expectationRes.msg);
             }
 
             if ($('.terms_list input[type=checkbox]:checked').length < 3) {
@@ -600,7 +594,7 @@ $(function() {
                     parentName: $('#parentName').val(),
                     parentPhoneNumber: $('#parentPhoneNumber').val().replace(/-/g, ''),
                     authNumber: $('#authNumber').val(),
-                    consultTime: $('input[name="consultTime"]:checked').val(),
+                    consultTime: $('input[id^="consultTime"]:checked').map((_, el) => el.value).get().join(','),
                     knowPathCode: $('#knowPath').val(),
                     mainConcernCode: $('input[id^="concern"]:checked').map((_, el) => el.value).get().join(','),
                     expectPointCode: $('input[id^="expectation"]:checked').map((_, el) => el.value).get().join(','),
@@ -745,7 +739,9 @@ $(function() {
 
             // 설문 조사
             STATE.$form.on('change', 'input[name=consultTime]', function() {
-               UI.showError($(this), '');
+                if ($('input[name=consultTime]:checked').length > 0) {
+                    UI.showError($(this), '');
+                }
             });
 
             STATE.$form.on('change', '#knowPath', function() {

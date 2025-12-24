@@ -1,60 +1,478 @@
-html { height:100%; }
-body { height:100%; background:#f4f4f4; }
-.project_wrap { max-width:1920px; height:100%; margin:0 auto; overflow:auto; }
-.project_wrap .content_wrap { width:1000px; height:calc(100% - 170px); margin:0 auto; display:flex; align-items:center; justify-content:center; }
-.project_wrap .content_wrap .left_Box { width:35%; }
-.project_wrap .content_wrap .left_Box img { width:230px; margin:0 auto; display:block; }
-.project_wrap .content_wrap .left_Box .logo_text { margin-top:30px; font-family:'Gmarket Sans'; font-size:15px; text-align:center; color:#1E869F; }
-.project_wrap .content_wrap .left_Box .form_wrap { margin-top:50px; }
-.project_wrap .content_wrap .left_Box .form_wrap .input_wrap { width:100%; height:50px; padding:0 10px; border:1px solid #AFB4B5; border-radius:5px; display:flex; align-items:center; background:#fff; }
-.project_wrap .content_wrap .left_Box .form_wrap .input_wrap label { width:80px; margin:0; font-size:16px; font-weight:500; color:#AFB4B5; }
-.project_wrap .content_wrap .left_Box .form_wrap .input_wrap input { width:calc(100% - 80px); height:100%; padding:0 10px; font-size:16px; border:0; background:inherit; }
-.project_wrap .content_wrap .left_Box .form_wrap .input_wrap input:focus { outline:none; }
-.project_wrap .content_wrap .left_Box .form_wrap .input_wrap2 { margin-top:10px; }
-.project_wrap .content_wrap .left_Box .button_wrap { margin-top:10px; }
-.project_wrap .content_wrap .left_Box .button_wrap .btn { width:100%; height:50px; font-size:16px; color:#fff; border-radius:5px; background:#1E869F;}
-.project_wrap .content_wrap .left_Box .button_wrap .btn:hover { background:#207b91; }
-.project_wrap .content_wrap .left_Box .button_wrap .btn:focus { outline:none; }
-.project_wrap .content_wrap .left_Box .route_warp { margin-top:30px; display:flex; justify-content:center; }
-.project_wrap .content_wrap .left_Box .route_warp li { font-size:12px; color:#898989; }
-.project_wrap .content_wrap .left_Box .route_warp li+li:before { padding:0 20px; color:#898989; content:"l"; }
-.project_wrap .content_wrap .right_Box { width:65%; }
-.project_wrap .content_wrap .right_Box img { width:100%; }
 
-.footer { width:100%; height:170px; padding:40px 0; text-align:center; background:#E6E6E6;}
-.footer .box { width:1024px; margin:0 auto; position:relative; }
-.footer .box .company { margin-bottom:24px; }
-.footer .box .company p { margin:0; margin-right:5px; padding-right:5px; position:relative; color:#686868; text-align:center; font-size:15px; font-weight:300; display:inline-block; }
-.footer .box .company p::after { content:''; width:2px; height:50%; position:absolute; top:25%; right:-3px; background:#686868; }
-.footer .box .company p:last-child::after { content:none; }
-.footer .box .copyright { margin:0; font-size:15px; font-weight:300; color:#686868; }
-
-@media only screen and (max-width:1024px) {
-	.project_wrap .content_wrap { width:100%; height:100%; margin:50px 0; }
-	.project_wrap .content_wrap .right_Box { display:none; }
-	.project_wrap .content_wrap .left_Box { width:60%; }
-	.project_wrap .content_wrap .left_Box img { width:150px; }
-	.project_wrap .content_wrap .left_Box .logo_text { font-size:14px; }
-	.project_wrap .content_wrap .left_Box .form_wrap { margin-top:30px; }
-	.project_wrap .content_wrap .left_Box .form_wrap .input_wrap label { font-size:14px; }
-	.project_wrap .content_wrap .left_Box .form_wrap .input_wrap label.on { font-size:14px; }
-	.project_wrap .content_wrap .left_Box .form_wrap .input_wrap input { font-size:14px; }
-	.project_wrap .content_wrap .left_Box .button_wrap .btn { font-size:14px; }
-	.project_wrap .content_wrap .left_Box .route_warp li { font-size:12px; }
-	.footer .box { width:90%; }
-    .footer .box .company p { font-size:15px; }
-    .footer .box .copyright { font-size:15px; }
+/* Reset & Base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-@media only screen and (max-width:768px) {
-	.project_wrap .content_wrap .left_Box { width:90%; margin:50px 0; }
-	.project_wrap .content_wrap .left_Box .form_wrap .input_wrap { height:40px; }
-	.project_wrap .content_wrap .left_Box .form_wrap .input_wrap input { line-height:40px; }
-	.project_wrap .content_wrap .left_Box .form_wrap .input_wrap label { line-height:40px; }
-	.project_wrap .content_wrap .left_Box .form_wrap .input_wrap label.on { line-height:40px; }
-	.project_wrap .content_wrap .left_Box .button_wrap .btn { height:42px; }
-	.footer { height:auto; padding:20px 0; }
-	.footer .box p { word-break:keep-all; }
-    .footer .box .company p { font-size:14px; }
-    .footer .box .copyright { font-size:14px; }
+body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    background: #F8F9FA;
+    color: #2C2C2C;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.login_container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login_container .login_wrap {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    border-radius: 16px;
+    padding: 40px 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* ================================
+   Logo
+================================ */
+.login_container .login_wrap .logo {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+
+/* ================================
+   Login Header
+================================ */
+.login_container .login_wrap .login_header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.login_container .login_wrap .login_header .title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1F2937;
+    margin-bottom: 12px;
+    position: relative;
+    display: inline-block;
+}
+
+.login_container .login_wrap .login_header .title::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 3px;
+    background: #F2B819;
+}
+
+.login_container .login_wrap .login_header .description {
+    font-size: 14px;
+    color: #6B7280;
+    line-height: 1.6;
+    margin-top: 16px;
+}
+
+/* ================================
+   Tab Menu
+================================ */
+.login_container .login_wrap .tab_menu {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    background: #F9FAFB;
+    padding: 4px;
+    border-radius: 12px;
+}
+
+.login_container .login_wrap .tab_menu .tab_btn {
+    flex: 1;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 2px solid transparent;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #686868;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.login_container .login_wrap .tab_menu .tab_btn svg {
+    stroke: #9CA3AF;
+    transition: all 0.2s;
+}
+
+.login_container .login_wrap .tab_menu .tab_btn:hover {
+    background: #F3F4F6;
+    color: #374151;
+}
+
+/* 선생님용 탭 active */
+.login_container .login_wrap .tab_menu .tab_btn[data-tab="teacher"].active {
+    background: linear-gradient(246deg, #915B41 55.27%, #D2BAAE 106.01%);
+    color: #ffffff;
+    border-color: transparent;
+}
+
+.login_container .login_wrap .tab_menu .tab_btn[data-tab="teacher"].active svg path {
+    stroke: #ffffff !important;
+}
+
+.login_container .login_wrap .tab_menu .tab_btn[data-tab="teacher"].active svg circle {
+    stroke: #ffffff !important;
+}
+
+/* 학생용 탭 active */
+.login_container .login_wrap .tab_menu .tab_btn[data-tab="student"].active {
+    background: linear-gradient(195deg, #F2B819 29.92%, #F9CF5B 109.75%), #F2B819;
+    color: #ffffff;
+    border-color: transparent;
+}
+
+.login_container .login_wrap .tab_menu .tab_btn[data-tab="student"].active svg path {
+    stroke: #ffffff !important;
+}
+
+/* ================================
+   Tab Content
+================================ */
+.login_container .login_wrap .tab_content {
+    display: none;
+}
+
+.login_container .login_wrap .tab_content.active {
+    display: block;
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ================================
+   Login Form
+================================ */
+.login_container .login_wrap .login_form {
+    margin-bottom: 24px;
+}
+
+.login_container .login_wrap .login_form .input_group {
+    margin-bottom: 12px;
+}
+
+.login_container .login_wrap .login_form .input_group input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    font-size: 15px;
+    border: 2px solid #E5E7EB;
+    border-radius: 8px;
+    background: white;
+    color: #1F2937;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.login_container .login_wrap .login_form .input_group input:focus {
+    outline: none;
+    border-color: #F2B819;
+    box-shadow: 0 0 0 3px rgba(242, 184, 25, 0.1);
+}
+
+.login_container .login_wrap .login_form .input_group input::placeholder {
+    color: #9CA3AF;
+}
+
+.login_container .login_wrap .login_form .input_group .input_help {
+    font-size: 13px;
+    color: #6B7280;
+    margin-top: 6px;
+    margin-bottom: 0;
+}
+
+/* ================================
+   Checkbox
+================================ */
+.login_container .login_wrap .login_form .checkbox_group {
+    margin: 16px 0 24px;
+}
+
+.login_container .login_wrap .login_form .checkbox_group .checkbox_label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.login_container .login_wrap .login_form .checkbox_group .checkbox_label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #F2B819;
+}
+
+.login_container .login_wrap .login_form .checkbox_group .checkbox_label span {
+    font-size: 14px;
+    color: #6B7280;
+}
+
+/* ================================
+   Login Button
+================================ */
+/* 선생님용 로그인 버튼 */
+#teacher_content .login_form .btn_login {
+    width: 100%;
+    height: 52px;
+    background: linear-gradient(246deg, #915B41 55.27%, #D2BAAE 106.01%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+#teacher_content .login_form .btn_login:hover {
+    background: linear-gradient(246deg, #915B41 55.27%, #D2BAAE 106.01%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(145, 91, 65, 0.4);
+}
+
+#teacher_content .login_form .btn_login:active {
+    transform: translateY(0);
+}
+
+/* 학생용 로그인 버튼 */
+#student_content .login_form .btn_login {
+    width: 100%;
+    height: 52px;
+    background: linear-gradient(195deg, #F2B819 29.92%, #F9CF5B 109.75%), #F2B819;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+#student_content .login_form .btn_login:hover {
+    background: linear-gradient(195deg, #F2B819 29.92%, #F9CF5B 109.75%), #F2B819;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(242, 184, 25, 0.4);
+}
+
+#student_content .login_form .btn_login:active {
+    transform: translateY(0);
+}
+
+/* ================================
+   SNS Login
+================================ */
+.login_container .login_wrap .sns_login {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.login_container .login_wrap .sns_login button {
+    flex: 1;
+    height: 52px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+}
+
+/* Kakao Button */
+.login_container .login_wrap .sns_login .btn_kakao {
+    background: #3C1E1E;
+    color: white;
+}
+
+.login_container .login_wrap .sns_login .btn_kakao:hover {
+    background: #2A1414;
+}
+
+.login_container .login_wrap .sns_login .btn_kakao .kakao_icon {
+    font-size: 20px;
+}
+
+/* Naver Button */
+.login_container .login_wrap .sns_login .btn_naver {
+    background: #03C75A;
+    color: white;
+}
+
+.login_container .login_wrap .sns_login .btn_naver:hover {
+    background: #02B350;
+}
+
+.login_container .login_wrap .sns_login .btn_naver .naver_icon {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+/* ================================
+   Bottom Links
+================================ */
+.login_container .login_wrap .bottom_links {
+    border-top: 1px solid #E5E7EB;
+    padding-top: 24px;
+}
+
+.login_container .login_wrap .bottom_links .link_item {
+    padding: 16px 0;
+    border-bottom: 1px solid #F3F4F6;
+}
+
+.login_container .login_wrap .bottom_links .link_item:last-child {
+    border-bottom: none;
+}
+
+.login_container .login_wrap .bottom_links .link_item .link_text {
+    font-size: 13px;
+    color: #686868;
+    margin-bottom: 8px;
+}
+
+.login_container .login_wrap .bottom_links .link_item .link_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 16px;
+    background: #F3F4F6;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #686868;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.login_container .login_wrap .bottom_links .link_item .link_btn:hover {
+    background: #E5E7EB;
+    color: #1F2937;
+}
+
+.login_container .login_wrap .bottom_links .link_item .link_btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+
+.login_container .login_wrap .bottom_links .link_item .find_item p {
+    float:left;
+    margin-right:10px;
+}
+
+
+/* ================================
+   Tablet (768px+)
+================================ */
+@media (min-width: 768px) {
+    .login_container .login_wrap {
+        padding: 48px 40px;
+    }
+
+    .login_container .login_wrap .logo h1 {
+        font-size: 36px;
+    }
+
+    .login_container .login_wrap .login_header .title {
+        font-size: 28px;
+    }
+
+    .login_container .login_wrap .login_header .description {
+        font-size: 15px;
+    }
+
+    .login_container .login_wrap .login_form .input_group input {
+        height: 56px;
+        font-size: 16px;
+    }
+
+    #teacher_content .login_form .btn_login,
+    #student_content .login_form .btn_login {
+        height: 56px;
+        font-size: 17px;
+    }
+
+    .login_container .login_wrap .sns_login button {
+        height: 56px;
+        font-size: 16px;
+    }
+}
+
+/* ================================
+   Desktop (1024px+)
+================================ */
+@media (min-width: 1024px) {
+
+    .login_container .login_wrap {
+        max-width: 480px;
+        padding: 56px 48px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .login_container .login_wrap .logo h1 {
+        font-size: 40px;
+    }
+
+    .login_container .login_wrap .login_header .title {
+        font-size: 30px;
+    }
+}
+
+/* ================================
+   Touch Optimization
+================================ */
+@media (hover: none) and (pointer: coarse) {
+    .login_container .login_wrap .login_form .input_group input,
+    #teacher_content .login_form .btn_login,
+    #student_content .login_form .btn_login,
+    .login_container .login_wrap .sns_login button {
+        font-size: 16px !important;
+    }
+}
+
+/* ================================
+   Accessibility
+================================ */
+*:focus-visible {
+    outline: 2px solid #F2B819;
+    outline-offset: 2px;
 }

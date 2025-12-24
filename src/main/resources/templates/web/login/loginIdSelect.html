@@ -1,168 +1,304 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-	  xmlns:th="http://www.thymeleaf.org"
-	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-	  layout:decorate="~{/web/layout/loginLayout}">
-	<th:block layout:fragment="layout_css">
-		<link rel="stylesheet" href="/css/web/login/loginIdSelect.css?v1.5">
-	</th:block>
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="utf-8" />
 
-<th:block layout:fragment="layout_top_script">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="keyword" content="HTML, meta, tag, element, reference">
+    <meta name="description" content="HTML meta tag page">
+    <meta name="author" content="리얼스터디">
+    <meta name="description" content={props.description} data-react-helmet="true" />
+
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+    <meta http-equiv="Cache-Control" content="No-Cache" />
+    <meta http-equiv="pragma" content="No-cache" />
+    <meta http-equiv="expires" content="0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <!-- sns미리보기 -->
+    <meta property="og:type" content="website">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://samhago.com/">
+    <meta property="og:image" content="">
+    <meta property="og:title" content="쌤하고">
+    <meta property="og:description" content="스스로 공부하는 아아를 만드는 최고의 서비스!">
+
+    <!-- 사이트등록및소유확인 -->
+    <meta name="naver-site-verification" content="" />
+
+    <title>쌤하고</title>
+
+    <!-- 파비콘 -->
+    <link rel="shortcut icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+    <link rel="icon" href="/image/favicon.ico?v1.2" type="image/x-icon">
+
+    <!-- 베이스css -->
+    <link rel="stylesheet" href="/bootstrap/bootstrap-3.4.1-dist/css/bootstrap.min.css">
+
+    <!-- 적용css -->
+    <link rel="stylesheet" href="/css/web/common.css?v1.2">
+    <link rel="stylesheet" href="/css/web/modal.css?v2.0">
+    <link rel="stylesheet" href="/css/web/jquery-ui.css">
+    <link rel="stylesheet" href="/css/web/loadingAnimations2.css">
+    <link rel="stylesheet" href="/css/web/login-find.css?v1.0">
+
+    <!-- 베이스script -->
+    <script src="/js/web/jquery.min.js"></script>
+    <script src="/bootstrap/bootstrap-3.4.1-dist/js/bootstrap.min.js"></script>
+
+    <!-- 적용script -->
+    <script src="/js/web/jquery-ui.js"></script>
+    <script src="/js/web/common.js"></script>
+
+    <th:block th:replace="/web/include/modal :: layout_modal"></th:block>
+    <div class="loading-image-layer" style="z-index:2000;background:#000;opacity:.2;position:fixed;width:100%;height:100%;display:none;">
+        <ul>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+        </ul>
+    </div>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7ZPTZJH7VX"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-ZZBV5V5K1X');
+</script>
+
 <script>
 let couponNumber = "[[${param.couponNumber}]]";
 let recommenderCode = "[[${param.recommenderCode}]]";
+
+let modalArr = new Array();
+let modalBackYn = 'Y';
 </script>
-</th:block>
 
-	<th:block layout:fragment="layout_content">
-		<p class="title">아이디 찾기</p>
-		<div id="selectDiv">
-			<div class="form_wrap">
-				<div class="input_wrap first">
-					<label>학부모 성함</label>
-					<input type="text" placeholder="" id="parentName">
-					<p class="warning" id="parentNameEssential" style="display:none;"></p>
-				</div>
+<div class="find_container">
+    <div class="find_wrap">
 
-				<div class="input_wrap">
-					<label>휴대폰 번호</label>
-					<input type="number" placeholder="" id="parentPhoneNumber">
-					<p class="warning" id="parentPhoneNumberEssential" style="display:none;"></p>
-				</div>
-			</div>
+        <!-- 로고 -->
+        <div class="logo">
+            <h1><img src="/image/top_logo.svg" alt="쌤하고"></h1>
+        </div>
 
-			<div class="button_wrap">
-				<button type="button" class="btn left_btn" onClick="fn_cancel()">취소</button>
-				<button type="button" class="btn right_btn" onClick="fn_selectLoginId()">아이디 찾기</button>
-			</div>
-		</div>
+        <!-- 타이틀 -->
+        <div class="find_header">
+            <h2 class="title">아이디 찾기</h2>
+            <p class="description">
+                가입 시 등록한 학부모 성함과 휴대폰 번호를 입력해주세요.
+            </p>
+        </div>
 
-		<!-- 결과 -->
-		<div id="confirmDiv" style="display: none;">
-			<div id="confirmDiv2" class="search_warp">
-			</div>
+        <!-- 찾기 폼 -->
+        <form class="find_form" id="findIdForm">
 
-			<div class="button_wrap">
-				<button type="button" class="btn right_btn" onClick="fn_ok()" style="margin:0;">확인</button>
-			</div>
-		</div>
-	</th:block>
+            <!-- 학부모 성함 -->
+            <div class="input_group">
+                <label for="parentName">학부모 성함</label>
+                <input type="text"
+                       id="parentName"
+                       onkeydown="fn_enter(event)"
+                       placeholder="예) 홍길동"
+                       autocomplete="name"
+                       required>
+            </div>
 
-<th:block layout:fragment="layout_script">
+            <!-- 휴대폰 번호 -->
+            <div class="input_group">
+                <label for="parentPhoneNumber">휴대폰 번호</label>
+                <input type="tel"
+                       id="parentPhoneNumber"
+                       onkeydown="fn_enter(event)"
+                       placeholder="예) 010-1234-5678"
+                       autocomplete="tel"
+                       maxlength="13"
+                       required>
+            </div>
+
+            <!-- 찾기 버튼 -->
+            <button type="button" class="btn_find" onclick="fn_selectLoginId();">아이디 찾기</button>
+
+        </form>
+
+        <!-- 결과 영역 -->
+        <div class="result_section" id="resultSection">
+            <div class="result_box success">
+                <div class="result_icon">✓</div>
+                <div class="result_content">
+                    <p class="result_message">
+                        회원님의 아이디는 <strong id="foundEmail"></strong> 입니다.
+                    </p>
+                    <p class="result_info">
+                        가입일자는 <span id="joinDate"></span> 입니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 하단 링크 -->
+        <div class="bottom_links">
+            <div class="link_item">
+                <a href="javascript:fn_selectPasswordIntro();" class="link_btn">
+                    비밀번호 찾기
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+                <a href="javascript:fn_cancel();" class="link_btn">
+                    로그인으로 돌아가기
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
 <script>
+    $(function() {
+        // 휴대폰 번호 자동 포맷팅 및 입력 제한
+        $(document).on('input', '#parentPhoneNumber', function() {
+            let value = $(this).val().replace(/[^0-9]/g, '');
+            let formatted = '';
 
-/****************************************************************************
-* 아이디 찾기
-****************************************************************************/
-function fn_selectLoginId(){
+            if (value.length <= 3) {
+                formatted = value;
+            } else if (value.length <= 7) {
+                formatted = value.slice(0, 3) + '-' + value.slice(3);
+            } else {
+                formatted = value.slice(0, 3) + '-' + value.slice(3, 7) + '-' + value.slice(7, 11);
+            }
+            $(this).val(formatted);
+        });
+    });
 
-	let parentName        = $("#parentName").val();
-	let parentPhoneNumber = $("#parentPhoneNumber").val();
-	let reg_tel = /^[0-9]{8,11}$/;
+    /****************************************************************************
+     * 아이디, 패스워드 엔터 이벤트
+     ****************************************************************************/
+    function fn_enter(e) {
+        if (e.which) {
+            // 파이어폭스
+            if (e.which==13) {
+                //로그인 액션 스크립트
+                fn_selectLoginId();
+            }
+        } else {
+            // 윈도우, 사파리, 크롬
+            if (event.keyCode==13) {
+                //로그인 액션 스크립트
+                fn_selectLoginId();
+            }
+        }
+    }
 
-	if(true != fn_emptyCheck(parentName)){
-		$("#parentNameEssential").text("필수 입력 정보입니다.").show();
+    /****************************************************************************
+    * 아이디 찾기
+    ****************************************************************************/
+    function fn_selectLoginId() {
 
-		return;
-	}else{
-		$("#parentNameEssential").text("").hide();
-	}
+        let parentName        = $("#parentName").val();
+        let parentPhoneNumber = $("#parentPhoneNumber").val();
+        let reg_tel = /^010-\d{4}-\d{4}$/;
 
-	if(true != fn_emptyCheck(parentPhoneNumber)){
-		$("#parentPhoneNumberEssential").text("필수 입력 정보입니다.").show();
+        if (true != fn_emptyCheck(parentName)) {
+            modalEvent.danger('', '학부모 성함을 입력해주세요.');
 
-		return;
-	}else{
-		if(reg_tel.test(parentPhoneNumber) != true) {
-			$("#parentPhoneNumberEssential").text("휴대폰 번호는 숫자 8~11자리여야 합니다.").show();
+            return;
+        }
 
-			return;
-		}else{
-			parentPhoneNumber = parentPhoneNumber.replace("-", "");
-			$("#parentPhoneNumberEssential").text("").hide();
-		}
-	}
+        if (true != fn_emptyCheck(parentPhoneNumber)) {
+            modalEvent.danger('', '휴대폰 번호를 입력해주세요.');
 
-	let formData = new FormData();
-	formData.append("parentName", parentName);
-	formData.append("parentPhoneNumber", parentPhoneNumber);
+            return;
+        } else {
+            if (!reg_tel.test(parentPhoneNumber)) {
+                modalEvent.danger('', '휴대폰 번호 형식이 올바르지 않습니다.\n예) 010-1234-5678');
 
-	$.ajax({
-		url: encodeURI('/weblogin/selectLoginId.do'),
-		data: formData,
-		dataType: 'json',
-		processData: false,
-		contentType: false,
-		type: 'POST',
-		async: true,
-		success: function(data){
-			if(data.msgCode=='0'){
+                return;
+            } else {
+                parentPhoneNumber = parentPhoneNumber.replace(/[^0-9]/g, '');
+            }
+        }
 
-				let listHTML = '';
-				if(data.rows.length>0){
-					for(let i=0; i<data.rows.length; i++){
-						if(i==0){
-							listHTML += '<div class="id_search_box first">';
-						}else{
-							listHTML += '<div class="id_search_box">';
-						}
-						listHTML += '	<p class="find_text">';
-						listHTML += '		회원님의 아이디는 <span>'+data.rows[i].loginId+'</span> 입니다.<br>';
-						listHTML += '		가입일자는 <span>'+data.rows[i].joinDate+'</span> 입니다.';
-						listHTML += '	</p>';
-						listHTML += '</div>';
-					}
+        let formData = new FormData();
+        formData.append("parentName", parentName);
+        formData.append("parentPhoneNumber", parentPhoneNumber);
 
-					$("#confirmDiv2").empty().html(listHTML).trigger("create");
+        $.ajax({
+            url: encodeURI('/weblogin/selectLoginId.do'),
+            data: formData,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            type: 'POST',
+            async: true,
+            success: function(data) {
+                if (data.msgCode=='0') {
 
-					$("#selectDiv").hide();
-					$("#confirmDiv").show();
-				}
+                    if (data.rows.length>0) {
+                        $('#foundEmail').html(data.rows[0].loginId);
+                        $('#joinDate').html(data.rows[0].joinDate);
 
-			}else{
-				modalEvent.danger("", data.msgDesc);
-			}
-		},
-		error : function(xhr, status, error) {
-			modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-		},
-		beforeSend:function(xhr){
-			xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-		},
-		complete:function(){
+                        $('#resultSection').addClass('active');
+                        $('#findIdForm').addClass('hidden')
+                    }
 
-		}
-	});
-}
+                } else {
+                    modalEvent.danger("", data.msgDesc);
+                }
+            },
+            error : function(xhr, status, error) {
+                modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+            },
+            beforeSend:function(xhr) {
+                xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+            },
+            complete:function() {
 
-/****************************************************************************
-* 취소
-****************************************************************************/
-function fn_cancel(){
-	let pagingParam = "";
-	if(true == fn_emptyCheck(couponNumber)){
-		pagingParam += "?couponNumber="+couponNumber;
-	}
-	if(true == fn_emptyCheck(recommenderCode)){
-		pagingParam += "?recommenderCode="+recommenderCode;
-	}
-	fn_leftFormAction("/weblogin/loginIntro.do"+pagingParam);
-}
+            }
+        });
+    }
 
-/****************************************************************************
-* 확인
-****************************************************************************/
-function fn_ok(){
-	let pagingParam = "";
-	if(true == fn_emptyCheck(couponNumber)){
-		pagingParam += "?couponNumber="+couponNumber;
-	}
-	if(true == fn_emptyCheck(recommenderCode)){
-		pagingParam += "?recommenderCode="+recommenderCode;
-	}
-	fn_leftFormAction("/weblogin/loginIntro.do"+pagingParam);
-}
+    /****************************************************************************
+    * 취소
+    ****************************************************************************/
+    function fn_cancel() {
+        let pagingParam = "";
+        if (true == fn_emptyCheck(couponNumber)) {
+            pagingParam += "?couponNumber="+couponNumber;
+        }
+        if (true == fn_emptyCheck(recommenderCode)) {
+            pagingParam += "?recommenderCode="+recommenderCode;
+        }
+        fn_leftFormAction("/weblogin/loginIntro.do"+pagingParam);
+    }
+
+    /****************************************************************************
+     * 비밀번호 찾기 이동
+     ****************************************************************************/
+    function fn_selectPasswordIntro() {
+        let pagingParam = "";
+        if (true == fn_emptyCheck(couponNumber)) {
+            pagingParam += "?couponNumber="+couponNumber;
+        }
+        if (true == fn_emptyCheck(recommenderCode)) {
+            pagingParam += "?recommenderCode="+recommenderCode;
+        }
+        fn_leftFormAction("/weblogin/selectPasswordIntro.do"+pagingParam);
+    }
 
 </script>
-</th:block>
+
 </html>

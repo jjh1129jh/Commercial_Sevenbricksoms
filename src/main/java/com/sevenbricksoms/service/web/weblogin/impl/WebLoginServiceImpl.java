@@ -605,7 +605,23 @@ public class WebLoginServiceImpl implements WebLoginService {
 					webUserSqlMapDAO.updateUserTempPassword(updateMap);
 
 					map.put("loginId", loginId);
-					map.put("receiverNumber", receiverNumber);
+
+                    String maskingReceiverNumber = receiverNumber;
+
+                    // 마스킹 처리 로직 추가
+                    if (maskingReceiverNumber != null && !maskingReceiverNumber.isEmpty()) {
+                        // 하이픈 제거 후 숫자만 추출
+                        String cleanNumber = maskingReceiverNumber.replaceAll("-", "");
+
+                        if (cleanNumber.length() == 11) {
+                            // 010-1234-5678 -> 010-****-5678
+                            maskingReceiverNumber = cleanNumber.substring(0, 3) + "-****-" + cleanNumber.substring(7);
+                        } else if (cleanNumber.length() == 10) {
+                            // 010-123-4567 -> 010-***-4567
+                            maskingReceiverNumber = cleanNumber.substring(0, 3) + "-***-" + cleanNumber.substring(6);
+                        }
+                    }
+					map.put("receiverNumber", maskingReceiverNumber);
 
 				}else{
 					check = false;

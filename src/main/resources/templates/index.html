@@ -44,7 +44,7 @@
 	<link rel="stylesheet" href="/css/web/modal.css?v2.0">
 	<link rel="stylesheet" href="/css/web/jquery-ui.css">
 	<link rel="stylesheet" href="/css/web/loadingAnimations2.css">
-	<link rel="stylesheet" href="/css/web/login.css?v1.6">
+	<link rel="stylesheet" href="/css/web/login.css?v1.7">
 	<link rel="stylesheet" href="/css/web/login_style.css?v1.0">
 
 	<!-- 베이스script -->
@@ -70,7 +70,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7ZPTZJH7VX"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  function gtag() {dataLayer.push(arguments);}
   gtag('js', new Date());
 
   gtag('config', 'G-ZZBV5V5K1X');
@@ -80,7 +80,7 @@
 
 // 파라미터로 토큰을 받아올 경우 학샐 로그인으로 바로 이동
 let paramToken = "[[${param.token}]]";
-if(true == fn_emptyCheck(paramToken)){
+if (true == fn_emptyCheck(paramToken)) {
 	location.href = fn_url()+"/weblogin/userLoginIntro.do?token="+paramToken;
 }
 
@@ -95,309 +95,286 @@ window.addEventListener('hashchange', modalCloseEvent, false);
 
 const agent = window.navigator.userAgent.toLowerCase();
 
-if(agent.includes("edg")){
+if (agent.includes("edg")) {
 	// alert("edge => browser update");
-}else if(agent.includes("whale")){
+} else if (agent.includes("whale")) {
 	// alert("whale => browser update");
-}else if(agent.includes("chrome")){
+} else if (agent.includes("chrome")) {
 	// alert("chrome");
-}else if(agent.includes("safari")){
+} else if (agent.includes("safari")) {
 	// alert("safari => browser update");
 }
 
 
 </script>
 
-<div class="project_wrap">
-	<div class="content_wrap">
-		<div class="left_Box">
-			<img src="/image/web/logo2.svg">
-			<p class="logo_text">지금 쌤하고와 함께 공부를 시작해보세요</p>
+<div class="login_container">
+    <div class="login_wrap">
 
-			<div class="form_wrap">
-				<!--input-->
-				<div class="input_wrap input_wrap1">
-					<label>아이디</label>
-					<input type="text" placeholder="아이디를 입력하세요." id="loginId" onkeydown="fn_enter(event)" onfocus="fn_focusBlur(this)" onblur="fn_focusBlur(this)" autofocus>
-				</div>
+        <div class="logo">
+            <h1><img src="/image/top_logo.svg"></h1>
+        </div>
 
-				<div class="input_wrap input_wrap2">
-					<label>비밀번호</label>
-					<input type="password" placeholder="비밀번호를 입력하세요." id="password" onkeydown="fn_enter(event)" onfocus="fn_focusBlur(this)" onblur="fn_focusBlur(this)">
-				</div>
+        <div class="login_header">
+            <p class="description">
+                로그인하여 쌤하고와 자기주도성을 길러보아요.<br>
+                아직 회원이 아니시면 회원가입을 해주세요.
+            </p>
+        </div>
 
-                <div style="margin-top:1.088vh; line-height:26px;">
-                    <label for="chk1" style="margin:0;">학생</label>
-                    <input type="radio" id="chk1" name="typeCheck" value="U" checked>
+        <!-- 탭 메뉴 -->
+        <div class="tab_menu">
 
-                    <label for="chk2" style="margin:0; margin-left:10px;">선생님</label>
-                    <input type="radio" id="chk2" name="typeCheck" value="M">
+            <button type="button" class="tab_btn active" data-tab="student" onclick="switchTab('student')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6 12v5c0 1.5 2 3 6 3s6-1.5 6-3v-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                학생용
+            </button>
+            <button type="button" class="tab_btn" data-tab="teacher" onclick="switchTab('teacher')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                선생님용
+            </button>
+        </div>
+
+        <div class="tab_content active" id="student_content">
+            <form class="login_form">
+                <div class="input_group">
+                    <input type="text"
+                           name="userId"
+                           onkeydown="fn_enter(event)"
+                           placeholder="ID를 입력해 주세요"
+                           autocomplete="username">
                 </div>
-			</div>
+                <div class="input_group">
+                    <input type="password"
+                           name="password"
+                           onkeydown="fn_enter(event)"
+                           placeholder="비밀번호를 입력해 주세요"
+                           autocomplete="current-password">
+                </div>
+                <button type="button" class="btn_login" onclick="fn_tokenLogin();">로그인</button>
+            </form>
+        </div>
 
-			<div class="button_wrap">
-				<button type="button" class="btn" onclick="fn_tokenLogin()">로그인</button>
-				<button type="button" class="btn join" onclick="fn_selectPolicyIntro()">회원가입</button>
-			</div>
+        <div class="tab_content" id="teacher_content">
+            <form class="login_form">
+                <div class="input_group">
+                    <input type="text"
+                           name="userId"
+                           onkeydown="fn_enter(event)"
+                           placeholder="ID를 입력해 주세요"
+                           autocomplete="username">
+                </div>
+                <div class="input_group">
+                    <input type="password"
+                           name="password"
+                           onkeydown="fn_enter(event)"
+                           placeholder="비밀번호를 입력해 주세요"
+                           autocomplete="current-password">
+                </div>
+                <button type="button" class="btn_login" onclick="fn_tokenLogin();">로그인</button>
+            </form>
+        </div>
 
-			<ul class="route_warp">
-				<!--<li><a href="javascript:fn_selectPolicyIntro()">회원가입</a></li>-->
-				<li><a href="javascript:fn_selectLoginIdIntro()">아이디찾기</a></li>
-				<li><a href="javascript:fn_selectPasswordIntro()">비밀번호 찾기</a></li>
-			</ul>
-		</div>
+        <!-- 하단 링크 -->
+        <div class="bottom_links">
+            <div class="link_item">
+                <p class="link_text">아직 저희 사이트 회원이 아니신가요?</p>
+                <a href="javascript:fn_selectPolicyIntro();" class="link_btn">
+                    신규 회원가입
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+            </div>
 
-		<div class="right_Box">
-			<img class="castor" src="/image/web/movables_castor.svg">
-		</div>
-	</div>
-	<footer class="footer loginF">
-		<ul class="box">
-			<li class="company">
-				<p>(주) 리얼스터디</p>
-				<p>대표자 문현경</p>
-				<p>주소 서울시 금천구 가산디지털2로 173, 323호</p>
-				<p>문의 02-6263-0982</p><br/>
-				<p>개인정보관리책임자 문현경</p>
-				<p>사업자 등록번호 636-86-03095</p>
-				<p>통신판매업신고 제 2023-서울금천-2115 호</p>
-			</li>
-			<li class="copyright">Copyright @Real-study All Reserved</li>
-		</ul>
-	</footer>
+            <div class="link_item">
+                <p class="link_text">아이디, 비밀번호를 잊어버리셨나요?</p>
+
+                <div class="find_item">
+                    <p>
+                        <a href="javascript:fn_selectLoginIdIntro();" class="link_btn">
+                            아이디 찾기
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </a>
+                    </p>
+
+                    <p>
+                        <a href="javascript:fn_selectPasswordIntro();" class="link_btn">
+                            비밀번호 찾기
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
 </div>
 
 <script>
 
-$(window).on("load", function(){
-	// 로딩이 다 완료된 후 실행
+    let currentLoginType = 'student';
 
-	// 추천인 코드 기간이 지났을 때 팝업
-	// fn_selectRecommenderCodeCheck();
-});
+    function switchTab(tabType) {
+        currentLoginType = tabType;
 
-/****************************************************************************
-* 포커스 블러 이벤트
-****************************************************************************/
-function fn_focusBlur(param){
+        $('.tab_btn').removeClass('active');
+        $(`.tab_btn[data-tab="${tabType}"]`).addClass('active');
 
-	let id      = param.id;
-	let parent  = $("#"+id).parent();
-	let sibling = $("#"+id).siblings();
+        $('.tab_content').removeClass('active');
+        $(`#${tabType}_content`).addClass('active');
 
-	if(!parent.hasClass("on")){
-		parent.addClass("on");
-	}else{
-		parent.removeClass("on");
-	}
+        $('input[name=userId]').val('');
+        $('input[name=password]').val('');
+    }
 
-	if(!sibling.hasClass("on")){
-		sibling.addClass("on");
-	}else{
-		sibling.removeClass("on");
-	}
-}
+    /****************************************************************************
+    * 로그인 이벤트
+    ****************************************************************************/
+    function fn_tokenLogin() {
+        let $activeTab = $('.tab_content.active');
+        let loginId = $activeTab.find('input[name=userId]').val();
+        let password = $activeTab.find('input[name=password]').val();
+        let type = $('.tab_btn.active').attr('data-tab');
+        let url = "";
 
-/****************************************************************************
-* 로그인 이벤트
-****************************************************************************/
-function fn_tokenLogin(){
-	let loginId  = $("#loginId").val();
-	let password = $("#password").val();
-	let typeCheck = $("[name=typeCheck]:checked").val();
-    let url = "";
+        if (true != fn_emptyCheck(loginId)) {
+            modalEvent.warning("", "아이디를 입력하세요");
+            return;
+        }
 
-	if(true != fn_emptyCheck(loginId)){
-		modalEvent.warning("", "아이디를 입력하세요");
-		return;
-	}
+        if (true != fn_emptyCheck(password)) {
+            modalEvent.warning("", "비밀번호를 입력하세요");
+            return;
+        }
 
-	if(true != fn_emptyCheck(password)){
-		modalEvent.warning("", "비밀번호를 입력하세요");
-		return;
-	}
-
-	if(true != fn_emptyCheck(typeCheck)){
-		modalEvent.warning("", "타입을 선택해주세요");
-		return;
-	}else{
-        if("U" == typeCheck){
+        if (type === 'student') {
             url = "/weblogin/userTokenLogin.do";
-        }else if("M" == typeCheck){
+        } else if (type === 'teacher') {
             url = "/weblogin/managerTokenLogin.do";
+        }
+
+        let cookieValue =  $.cookie("deviceId");
+
+        if (!cookieValue) {
+            cookieValue = "";
+        }
+
+        let formData = new FormData();
+        formData.append("loginId", loginId);
+        formData.append("password", password);
+        formData.append("cookieValue", cookieValue);
+
+        $.ajax({
+            url: encodeURI(url),
+            data: formData,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            type: 'POST',
+            async: true,
+            success: function(data) {
+                if (data.msgCode=='0') {
+                    if (true == fn_emptyCheck(data.token)) {
+
+                        if (data.deviceId) {
+                            $.cookie("deviceId", data.deviceId);
+                        }
+
+                        // 화상 프로그램 로그인
+                        // location.href = "http://oms.7bricks.co.kr/weblogin/userLoginIntro.do?token="+data.token;
+                        if (type === 'student') {
+                            let pagingParam = "?token="+data.token;
+                            pagingParam    += "&couponNumber="+couponNumber;
+
+                            location.href = fn_url()+"/weblogin/userLoginIntro.do"+pagingParam;
+                        } else if (type === 'teacher') {
+                            location.href = fn_url()+"/weblogin/managerLoginIntro.do?token="+data.token;
+                        }
+
+                    } else {
+                        modalEvent.warning("", data.msgDesc);
+                    }
+                } else {
+                    modalEvent.danger("로그인 오류", data.msgDesc);
+                }
+            },
+            error : function(xhr, status, error) {
+                modalEvent.danger("로그인 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
+            },
+            beforeSend: function (xhr) {
+                xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+                $('.loading-image-layer').show();
+            },
+            complete: function () {
+                $('.loading-image-layer').hide();
+            }
+        });
+    }
+
+    /****************************************************************************
+    * 아이디, 패스워드 엔터 이벤트
+    ****************************************************************************/
+    function fn_enter(e) {
+        if (e.which) {
+            // 파이어폭스
+            if (e.which==13) {
+                //로그인 액션 스크립트
+                fn_tokenLogin();
+            }
+        } else {
+            // 윈도우, 사파리, 크롬
+            if (event.keyCode==13) {
+                //로그인 액션 스크립트
+                fn_tokenLogin();
+            }
         }
     }
 
-	let cookieValue =  $.cookie("deviceId");
+    /****************************************************************************
+    * 회원가입 이동
+    ****************************************************************************/
+    function fn_selectPolicyIntro() {
+        fn_leftFormAction("/webfreetrial/selectFreeTrialIntro.do");
+    }
 
-	if(!cookieValue){
-		cookieValue = "";
-	}
-
-	let formData = new FormData();
-	formData.append("loginId", loginId);
-	formData.append("password", password);
-	formData.append("cookieValue", cookieValue);
-
-	$.ajax({
-		url: encodeURI(url),
-		data: formData,
-		dataType: 'json',
-		processData: false,
-		contentType: false,
-		type: 'POST',
-		async: true,
-		success: function(data){
-			if(data.msgCode=='0'){
-                if(true == fn_emptyCheck(data.token)){
-
-					if(data.deviceId){
-						$.cookie("deviceId", data.deviceId);
-					}
-
-					// 화상 프로그램 로그인
-					// location.href = "http://oms.7bricks.co.kr/weblogin/userLoginIntro.do?token="+data.token;
-					if("U" == typeCheck){
-						let pagingParam = "?token="+data.token;
-						pagingParam    += "&couponNumber="+couponNumber;
-
-						location.href = fn_url()+"/weblogin/userLoginIntro.do"+pagingParam;
-					}else if("M" == typeCheck){
-						location.href = fn_url()+"/weblogin/managerLoginIntro.do?token="+data.token;
-					}
-
-                }else{
-                    modalEvent.warning("", data.msgDesc);
-                }
-			}else{
-				modalEvent.danger("로그인 오류", data.msgDesc);
-			}
-		},
-		error : function(xhr, status, error) {
-			modalEvent.danger("로그인 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-		},
-        beforeSend: function (xhr) {
-            xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-            $('.loading-image-layer').show();
-        },
-        complete: function () {
-            $('.loading-image-layer').hide();
+    /****************************************************************************
+    * 아이디 찾기 이동
+    ****************************************************************************/
+    function fn_selectLoginIdIntro() {
+        let pagingParam = "";
+        if (true == fn_emptyCheck(couponNumber)) {
+            pagingParam += "?couponNumber="+couponNumber;
         }
-	});
-}
+        if (true == fn_emptyCheck(recommenderCode)) {
+            pagingParam += "?recommenderCode="+recommenderCode;
+        }
+        fn_leftFormAction("/weblogin/selectLoginIdIntro.do"+pagingParam);
+    }
 
-/****************************************************************************
-* 아이디, 패스워드 엔터 이벤트
-****************************************************************************/
-function fn_enter(e){
-	if(e.which){
-		// 파이어폭스
-		if(e.which==13) {
-			//로그인 액션 스크립트
-			fn_tokenLogin();
-		}
-	}else{
-		// 윈도우, 사파리, 크롬
-		if(event.keyCode==13) {
-			//로그인 액션 스크립트
-			fn_tokenLogin();
-		}
-	}
-}
+    /****************************************************************************
+    * 비밀번호 찾기 이동
+    ****************************************************************************/
+    function fn_selectPasswordIntro() {
+        let pagingParam = "";
+        if (true == fn_emptyCheck(couponNumber)) {
+            pagingParam += "?couponNumber="+couponNumber;
+        }
+        if (true == fn_emptyCheck(recommenderCode)) {
+            pagingParam += "?recommenderCode="+recommenderCode;
+        }
+        fn_leftFormAction("/weblogin/selectPasswordIntro.do"+pagingParam);
+    }
 
-/****************************************************************************
-* 회원가입 이동
-****************************************************************************/
-function fn_selectPolicyIntro(){
-	let pagingParam = "";
-	if(true == fn_emptyCheck(couponNumber)){
-		pagingParam += "?couponNumber="+couponNumber;
-	}
-	if(true == fn_emptyCheck(recommenderCode)){
-		pagingParam += "?recommenderCode="+recommenderCode;
-	}
-	fn_leftFormAction("/webpolicy/selectPolicyIntro.do"+pagingParam);
-}
-
-/****************************************************************************
-* 아이디 찾기 이동
-****************************************************************************/
-function fn_selectLoginIdIntro(){
-	let pagingParam = "";
-	if(true == fn_emptyCheck(couponNumber)){
-		pagingParam += "?couponNumber="+couponNumber;
-	}
-	if(true == fn_emptyCheck(recommenderCode)){
-		pagingParam += "?recommenderCode="+recommenderCode;
-	}
-	fn_leftFormAction("/weblogin/selectLoginIdIntro.do"+pagingParam);
-}
-
-/****************************************************************************
-* 비밀번호 찾기 이동
-****************************************************************************/
-function fn_selectPasswordIntro(){
-	let pagingParam = "";
-	if(true == fn_emptyCheck(couponNumber)){
-		pagingParam += "?couponNumber="+couponNumber;
-	}
-	if(true == fn_emptyCheck(recommenderCode)){
-		pagingParam += "?recommenderCode="+recommenderCode;
-	}
-	fn_leftFormAction("/weblogin/selectPasswordIntro.do"+pagingParam);
-}
-
-/****************************************************************************
-* 추천인 코드 기간 체크
-****************************************************************************/
-function fn_selectRecommenderCodeCheck(){
-
-	if(true == fn_emptyCheck(recommenderCode)){
-
-		let formData = new FormData();
-		formData.append("recommenderCode", recommenderCode);
-
-		$.ajax({
-			url: encodeURI('/webrecommendercode/selectRecommenderCodeCheck.do'),
-			data: formData,
-			dataType: 'json',
-			processData: false,
-			contentType: false,
-			type: 'POST',
-			async: true,
-			success: function(data){
-				if(data.msgCode=='0'){
-
-					if(0<data.rows.length){
-						// 오늘이 추천인 무료 사용일자 이후면(크면) 팝업 호출
-						if("N" == data.rows[0].expiryYn){
-							// modalEvent.warning("", "마감된 이벤트 입니다.\n회원가입을 하셔도 혜택은 적용되지 않습니다.", function(){
-								recommenderCode = "";
-							// });
-						}else if("R" == data.rows[0].expiryYn){
-							// modalEvent.warning("", "진행중이 아닌 이벤트 입니다.\n회원가입을 하셔도 혜택은 적용되지 않습니다.", function(){
-								recommenderCode = "";
-							// });
-						}
-					}else{
-						recommenderCode = "";
-						// modalEvent.warning("", "유효하지 않은 추천인 코드입니다.");
-					}
-				}else{
-					modalEvent.danger("로그인 오류", data.msgDesc);
-				}
-			},
-			error : function(xhr, status, error) {
-				modalEvent.danger("로그인 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-			},
-			beforeSend:function(xhr){
-				xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-			},
-			complete:function(){
-
-			}
-		});
-	}
-}
 </script>
 </html>

@@ -1,0 +1,412 @@
+/* ================================
+   쌤하고 아이디/비밀번호 찾기 페이지
+   로그인 페이지 디자인 동일 적용
+================================ */
+
+/* Reset & Base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    background: #F8F9FA;
+    color: #2C2C2C;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ================================
+   Find Container
+================================ */
+.find_container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.find_container .find_wrap {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    border-radius: 16px;
+    padding: 40px 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* ================================
+   Logo
+================================ */
+.find_container .find_wrap .logo {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.find_container .find_wrap .logo h1 img {
+    height: 40px;
+    width: auto;
+}
+
+/* ================================
+   Find Header
+================================ */
+.find_container .find_wrap .find_header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.find_container .find_wrap .find_header .title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1F2937;
+    margin-bottom: 12px;
+    position: relative;
+    display: inline-block;
+}
+
+.find_container .find_wrap .find_header .title::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 3px;
+    background: #F2B819;
+}
+
+.find_container .find_wrap .find_header .description {
+    font-size: 14px;
+    color: #6B7280;
+    line-height: 1.6;
+    margin-top: 16px;
+}
+
+/* ================================
+   Find Form
+================================ */
+.find_container .find_wrap .find_form {
+    margin-bottom: 24px;
+}
+
+.find_container .find_wrap .find_form .input_group {
+    margin-bottom: 20px;
+}
+
+.find_container .find_wrap .find_form .input_group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+}
+
+.find_container .find_wrap .find_form .input_group input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    font-size: 15px;
+    border: 2px solid #E5E7EB;
+    border-radius: 8px;
+    background: white;
+    color: #1F2937;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.find_container .find_wrap .find_form .input_group input:focus {
+    outline: none;
+    border-color: #F2B819;
+    box-shadow: 0 0 0 3px rgba(242, 184, 25, 0.1);
+}
+
+.find_container .find_wrap .find_form .input_group input::placeholder {
+    color: #9CA3AF;
+}
+
+
+
+/* ================================
+   Find Button
+================================ */
+.find_container .find_wrap .find_form .btn_find {
+    width: 100%;
+    height: 52px;
+    background: linear-gradient(195deg, #F2B819 29.92%, #F9CF5B 109.75%), #F2B819;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    margin-top: 8px;
+}
+
+.find_container .find_wrap .find_form .btn_find:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(242, 184, 25, 0.4);
+}
+
+.find_container .find_wrap .find_form .btn_find:active {
+    transform: translateY(0);
+}
+
+/* ================================
+   Result Section
+================================ */
+.find_container .find_wrap .result_section {
+    display: none;
+    margin-bottom: 24px;
+}
+
+.find_container .find_wrap .result_section.active {
+    display: block;
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.find_container .find_wrap .result_section .result_box {
+    background: #F0FDF4;
+    border: 2px solid #32CD8B;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.find_container .find_wrap .result_section .result_box.error {
+    background: #FEF2F2;
+    border-color: #EF4444;
+}
+
+.find_container .find_wrap .result_section .result_box .result_icon {
+    width: 48px;
+    height: 48px;
+    background: #32CD8B;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 auto 16px;
+}
+
+.find_container .find_wrap .result_section .result_box.error .result_icon {
+    background: #EF4444;
+}
+
+.find_container .find_wrap .result_section .result_box .result_content {
+    text-align: center;
+}
+
+.find_container .find_wrap .result_section .result_box .result_phone {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1F2937;
+    margin-bottom: 12px;
+}
+
+.find_container .find_wrap .result_section .result_box .result_message {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1F2937;
+    margin-bottom: 8px;
+    line-height: 1.6;
+}
+
+.find_container .find_wrap .result_section .result_box .result_message strong {
+    color: #10B981;
+    font-weight: 700;
+}
+
+.find_container .find_wrap .result_section .result_box .result_info {
+    font-size: 14px;
+    color: #6B7280;
+    margin-top: 8px;
+}
+
+/* ================================
+   Result Actions
+================================ */
+.find_container .find_wrap .result_section .result_actions {
+    display: flex;
+    gap: 12px;
+}
+
+.find_container .find_wrap .result_section .result_actions .btn_action {
+    flex: 1;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.find_container .find_wrap .result_section .result_actions .btn_primary {
+    background: linear-gradient(195deg, #F2B819 29.92%, #F9CF5B 109.75%), #F2B819;
+    color: white;
+}
+
+.find_container .find_wrap .result_section .result_actions .btn_primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(242, 184, 25, 0.4);
+}
+
+.find_container .find_wrap .result_section .result_actions .btn_secondary {
+    background: white;
+    color: #374151;
+    border: 2px solid #E5E7EB;
+}
+
+.find_container .find_wrap .result_section .result_actions .btn_secondary:hover {
+    background: #F9FAFB;
+    border-color: #D1D5DB;
+}
+
+/* ================================
+   Bottom Links
+================================ */
+.find_container .find_wrap .bottom_links {
+    border-top: 1px solid #E5E7EB;
+    padding-top: 24px;
+}
+
+.find_container .find_wrap .bottom_links .link_item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.find_container .find_wrap .bottom_links .link_item .link_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 12px 16px;
+    background: #F3F4F6;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.find_container .find_wrap .bottom_links .link_item .link_btn:hover {
+    background: #E5E7EB;
+    color: #1F2937;
+}
+
+.find_container .find_wrap .bottom_links .link_item .link_btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* ================================
+   Tablet (768px+)
+================================ */
+@media (min-width: 768px) {
+    .find_container .find_wrap {
+        padding: 48px 40px;
+    }
+
+    .find_container .find_wrap .logo h1 img {
+        height: 48px;
+    }
+
+    .find_container .find_wrap .find_header .title {
+        font-size: 28px;
+    }
+
+    .find_container .find_wrap .find_header .description {
+        font-size: 15px;
+    }
+
+    .find_container .find_wrap .find_form .input_group input {
+        height: 56px;
+        font-size: 16px;
+    }
+
+    .find_container .find_wrap .find_form .btn_find {
+        height: 56px;
+        font-size: 17px;
+    }
+
+    .find_container .find_wrap .result_section .result_actions .btn_action {
+        height: 52px;
+        font-size: 16px;
+    }
+}
+
+/* ================================
+   Desktop (1024px+)
+================================ */
+@media (min-width: 1024px) {
+    .find_container .find_wrap {
+        max-width: 480px;
+        padding: 56px 48px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .find_container .find_wrap .logo h1 img {
+        height: 52px;
+    }
+
+    .find_container .find_wrap .find_header .title {
+        font-size: 30px;
+    }
+}
+
+/* ================================
+   Touch Optimization
+================================ */
+@media (hover: none) and (pointer: coarse) {
+    .find_container .find_wrap .find_form .input_group input,
+    .find_container .find_wrap .find_form .btn_find,
+    .find_container .find_wrap .result_section .result_actions .btn_action {
+        font-size: 16px !important;
+    }
+}
+
+/* ================================
+   Accessibility
+================================ */
+*:focus-visible {
+    outline: 2px solid #F2B819;
+    outline-offset: 2px;
+}
+
+/* ================================
+   Form Hidden State
+================================ */
+.find_container .find_wrap .find_form.hidden {
+    display: none;
+}

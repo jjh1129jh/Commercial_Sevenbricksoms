@@ -265,8 +265,8 @@ $(function() {
 
         survey: () => `
             <section class="section" style="background: linear-gradient(135deg, #FFF9F0 0%, #FFE8D6 100%);">
-                <h2 class="block_title">📞 무료 상담 신청</h2>
-                <p class="subtitle">5일 무료 체험 시작 전 전문 코치와 상담을 진행합니다</p>
+                <h2 class="block_title">📞 상담 신청</h2>
+                <p class="subtitle">체험 시작 전 전문 코치와 상담을 진행합니다</p>
                 <div class="form_group">
                     <label>희망 상담 시간 <span class="required">*</span></label>
                     <div class="radio_group" data-title="상담 시간">
@@ -611,7 +611,7 @@ $(function() {
                 const res = await API.request(CONFIG.URL.INSERT, API.toFormData(payload));
                 if (res.msgCode === '0') {
                     modalEvent.success('', '무료체험 신청이 정상적으로 접수되었습니다.', function() {
-                        location.href='https://samhago.com/';
+                        fn_leftFormAction('/');
                     });
                 } else {
                     modalEvent.danger(res.message);
@@ -768,11 +768,11 @@ $(function() {
 
             // 버튼 제어
             STATE.$header.on('click', '.back_btn', function() {
-                location.href='https://samhago.com/';
+                fn_leftFormAction('/');
             });
 
             STATE.$form.on('click', '.btn_cancel', function() {
-                location.href='https://samhago.com/';
+                fn_leftFormAction('/');
             });
 
             STATE.$form.on('click', '.btn_submit', function() {

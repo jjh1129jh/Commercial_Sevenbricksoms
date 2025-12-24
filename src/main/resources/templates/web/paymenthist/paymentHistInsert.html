@@ -44,8 +44,8 @@
 	<link rel="stylesheet" href="/css/web/modal.css?v2.0">
 	<link rel="stylesheet" href="/css/web/jquery-ui.css">
 	<link rel="stylesheet" href="/css/web/loadingAnimations2.css">
-	<link rel="stylesheet" href="/css/web/paymenthist/paymentHistInsert.css?v1.4">
-	<link rel="stylesheet" href="/css/web/paymenthist/paymentHistInsert_style.css?v1.1">
+	<link rel="stylesheet" href="/css/web/paymenthist/paymentHistInsert.css?v1.5">
+	<!--<link rel="stylesheet" href="/css/web/paymenthist/paymentHistInsert_style.css?v1.1">-->
 
 	<!-- 베이스script -->
 	<script src="/js/web/jquery.min.js"></script>
@@ -82,46 +82,74 @@ IMP.init("imp82853677");
 let imp_uid = "imp82853677";
 </script>
 <div class="project_wrap">
-	<div class="content_wrap">
-		<p class="title">결제하기</p>
+    <div class="content_wrap">
 
-		<div class="month_box" id="productList">
-		</div>
+        <!-- 로고 -->
+        <div class="logo">
+            <h1><img src="/image/top_logo.svg" alt="쌤하고"></h1>
+        </div>
 
-		<div class="pay_box">
-			<p class="name">결제방법 선택</p>
+        <!-- 타이틀 -->
+        <div class="payment_header">
+            <h2 class="title">결제하기</h2>
+        </div>
 
-			<div class="select left">
-				<input type="radio" id="select5" name="paymentType" value="card" checked><label for="select5">신용카드 결제</label>
-			</div>
+        <!-- 학습개월 선택 -->
+        <div class="section">
+            <h3 class="section_title">학습개월 선택</h3>
+            <div class="month_box" id="productList">
+            </div>
+        </div>
 
-		   <!--<div class="select right">
-				<input type="radio" id="select6" name="paymentType" value="vbank"><label for="select6">가상계좌 입금</label>
-			</div>-->
-		</div>
+        <!-- 결제방법 선택 -->
+        <div class="section">
+            <h3 class="section_title">결제방법 선택</h3>
+            <div class="pay_box">
 
-		<div class="terms_wrap">
-			<div class="check_wrap">
-				<label>
-					<input id="policy" class="checkHide" type="checkbox" name="ch_policy">
-					<div class="checkShow"></div>
-					<span>결제 동의(필수)</span>
-				</label>
-				<input type="hidden" id="policyTitle" value="">
-				<input type="hidden" id="essentialYn" value="">
-				<input type="hidden" id="policyId" value="">
-			</div>
+                <label class="payment_option left" for="select5">
+                    <input type="radio" id="select5" name="paymentType" value="card" checked>
+                    <div class="payment_content">
+                        <span>신용카드 결제</span>
+                    </div>
+                </label>
 
-			<textarea class="gray_box" id="policyContent" readonly>
-			</textarea>
-		</div>
+                <!-- <label class="payment_option right" for="select6">
+                  <input type="radio" id="select6" name="paymentType" value="vbank">
+                  <div class="payment_content">
+                    <span>무통장 입금</span>
+                  </div>
+                </label> -->
 
-		<div class="button_wrap">
-			<button type="button" class="btn left_btn" onClick="fn_back()">취소</button>
-			<button type="button" class="btn right_btn" id="insertPaymentHistBtn" onclick="fn_insertPaymentHist()">결제하기</button>
-		</div>
-		<div id="pgCover" class="page_cover"></div>
-	</div>
+            </div>
+        </div>
+
+        <!-- 결제 동의 -->
+        <div class="section">
+            <div class="terms_wrap">
+                <div class="check_wrap">
+                    <label class="checkbox_label">
+                        <input id="policy" class="checkHide" type="checkbox" name="ch_policy">
+                        <div class="checkShow"></div>
+                        <span>결제 동의 (필수)</span>
+                    </label>
+                    <input type="hidden" id="policyTitle" value="">
+                    <input type="hidden" id="essentialYn" value="">
+                    <input type="hidden" id="policyId" value="">
+                </div>
+
+                <textarea class="gray_box" id="policyContent" readonly></textarea>
+            </div>
+        </div>
+
+        <!-- 버튼 -->
+        <div class="button_wrap">
+            <button type="button" class="btn left_btn" onClick="fn_loginIntro()">취소</button>
+            <button type="button" class="btn right_btn" id="insertPaymentHistBtn" onclick="fn_insertPaymentHist()">결제하기</button>
+        </div>
+
+        <div id="pgCover" class="page_cover"></div>
+
+    </div>
 </div>
 <script>
 $(function(){
@@ -131,14 +159,6 @@ $(function(){
 
 	// 결제 동의 조회
 	fn_selectPolicy2();
-
-	$("[name=product]").change(function(){
-		let id = $("[name=product]:checked").attr("id");
-		let num = id.substring(id.length-1, id.length);
-		let totalAmount = $("#discountPrice"+num).val();
-
-		$("#insertPaymentHistBtn").text(fn_numberFormat(totalAmount)+"원 결제하기");
-	});
 });
 
 
@@ -163,74 +183,28 @@ function fn_selectListProduct(){
 				// 이용권 4개 기준
 				if(data.rows.length>0){
 					let length = data.rows.length;
-
-					let count = 0;
-
 					let listHTML = '';
-					listHTML += '<p class="name">학습개월 선택</p>';
 
 					for(let i=0; i<length; i++){
-						if(0 == count){
-							listHTML += '<div class="choice left">';
-						}else if(1 == count){
-							listHTML += '<div class="choice center1">';
-						}else if(2 == count){
-							listHTML += '<div class="choice center2">';
-						}else if(3 == count){
-							listHTML += '<div class="choice right">';
-						}
-
-						if(0 == count){
-							listHTML += '	<input type="radio" id="product'+i+'" name="product" value="'+data.rows[i].sbProductId+'" checked>';
-						}else{
-							listHTML += '	<input type="radio" id="product'+i+'" name="product" value="'+data.rows[i].sbProductId+'">';
-						}
-						listHTML += '	<label for="product'+i+'">';
-						listHTML += '		<p class="company">'+data.rows[i].title+'</p>';
-						listHTML += '		<p class="ticket">'+data.rows[i].productName+'</p>';
-						listHTML += '		<div class="bottom">';
-						listHTML += '			<p class="price">'+fn_numberFormat(data.rows[i].price)+'원</p>';
-						listHTML += '			<p class="discount">'+fn_numberFormat(data.rows[i].discountPrice)+'원</p>';
-						listHTML += '			<!--<p class="period"></p>-->';
-						listHTML += '		</div>';
-						listHTML += '	</label>';
-						listHTML += '	<input type="hidden" id="discountPrice'+i+'" name="discountPrice" value="'+data.rows[i].discountPrice+'">';
-						listHTML += '</div>';
-
-						count++;
+						listHTML += `
+						    <label class="package_card" for="package${i}">
+                                <input type="radio" id="package${i}" name="package" value="${data.rows[i].sbProductId}">
+                                <div class="package_content">
+                                    <div class="package_header">
+                                        <span class="package_badge">${data.rows[i].title}</span>
+                                        <span class="package_name">${data.rows[i].productName}</strong></span>
+                                    </div>
+                                    <div class="package_price">
+                                        <span class="price_original">${fn_numberFormat(data.rows[i].price)}원</span>
+                                        <span class="price_main">${fn_numberFormat(data.rows[i].discountPrice)}원</span>
+                                    </div>
+                                </div>
+                                <input type="hidden" name="discountPrice" value="${data.rows[i].discountPrice}">
+                            </label>
+						`;
 					}
 
 					$("#productList").empty().html(listHTML).trigger("create");
-
-					let id = $("[name=product]:checked").attr("id");
-					let num = id.substring(id.length-1, id.length);
-					let totalAmount = $("#discountPrice"+num).val();
-
-					$("#insertPaymentHistBtn").text(fn_numberFormat(totalAmount)+"원 결제하기");
-
-					/*// let listHTML = '<p class="name">학습개월 선택</p>';
-					let length = data.rows.length;
-					for(let i=0; i<length; i++){
-						let choiceDiv = $(".choice").eq(i);
-						choiceDiv.find(".ticket").text(data.rows[i].productName);
-						choiceDiv.find(".price").text(fn_numberFormat(data.rows[i].price));
-						if(true == fn_emptyCheck(data.rows[i].priceMonth)){
-							choiceDiv.find(".price").append("<span>(월 "+fn_numberFormat(data.rows[i].priceMonth)+")</span>");
-						}
-						choiceDiv.find(".discount").text(fn_numberFormat(data.rows[i].discountPrice)+"원");
-						/!*if(true == fn_emptyCheck(data.rows[i].discountPriceMonth)){
-							choiceDiv.find(".discount").append("<span>(월 "+fn_numberFormat(data.rows[i].discountPriceMonth)+")</span>");
-						}*!/
-						// choiceDiv.find(".period").text(data.rows[i].period+" 까지");
-						choiceDiv.find("[name=product]").val(data.rows[i].sbProductId);
-						choiceDiv.find("[name=discountPrice]").val(data.rows[i].discountPrice);
-					}
-
-					let id = $("[name=product]:checked").attr("id");
-					let num = id.substring(id.length-1, id.length);
-					let totalAmount = $("#discountPrice"+num).val();
-
-					$("#insertPaymentHistBtn").text(fn_numberFormat(totalAmount)+"원 결제하기");*/
 				}
 
 			}else{
@@ -256,6 +230,7 @@ function fn_selectListProduct(){
 function fn_selectPolicy2(){
 
 	let formData = new FormData();
+    formData.append("searchType", "samhago");
 
 	$.ajax({
 		url: encodeURI('/webpolicy/selectPolicy2.do'),
@@ -296,7 +271,7 @@ function fn_selectPolicy2(){
 ****************************************************************************/
 function fn_insertPaymentHist(){
 
-	let sbProductId = $("[name=product]:checked").val();
+	let sbProductId = $('input[name=package]:checked').val();
 	let paymentType = $("[name=paymentType]:checked").val();
 	let checkedPolicy = new Array();
 	let policyCheck = true;
@@ -512,9 +487,7 @@ function fn_paymentAPI(data) {
 
 				}
 			}).done(function (data) {
-				modalEvent.success("", rsp.error_msg, function(){
-					fn_reload();
-				});
+				modalEvent.success("", rsp.error_msg);
 				$(".page_cover").removeClass("open");
 			});
 		}
@@ -556,6 +529,13 @@ function fn_insertLogHistory2(rsp){
 
 		}
 	});
+}
+
+function fn_loginIntro() {
+    let token = sessionStorage.getItem("token");
+    let pagingParam = "?token="+token;
+
+    location.href = fn_url()+"/weblogin/userLoginIntro.do"+pagingParam;
 }
 
 </script>

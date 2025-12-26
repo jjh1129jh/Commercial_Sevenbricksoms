@@ -11,6 +11,7 @@
               ,IFNULL(SP.PRICE_MONTH, '')           AS "priceMonth"
               ,IFNULL(SP.DISCOUNT_PRICE, '')        AS "discountPrice"
               ,IFNULL(SP.DISCOUNT_PRICE_MONTH, '')  AS "discountPriceMonth"
+              ,IFNULL(SP.DISCOUNT_PERCENT, '')      AS "discountPercent"
               ,IFNULL(SP.MONTH_COUNT, '')           AS "monthCount"
               ,SP.AMOUNT                            AS "amount"
               ,SP.MONTH_COUNT                       AS "monthCount"
@@ -21,6 +22,7 @@
 		   AND (SP.COUPON_NUMBER IS NULL OR SP.COUPON_NUMBER = '')
 		   AND SP.EXPIRY_START_DATE &lt;= DATE_FORMAT(NOW(), '%Y-%m-%d')
 		   AND SP.EXPIRY_END_DATE &gt;= DATE_FORMAT(NOW(), '%Y-%m-%d')
+         ORDER BY SP.MONTH_COUNT
 		 LIMIT 0, 4
 	</select>
 

@@ -44,7 +44,7 @@
 	<link rel="stylesheet" href="/css/web/modal.css?v2.0">
 	<link rel="stylesheet" href="/css/web/jquery-ui.css">
 	<link rel="stylesheet" href="/css/web/loadingAnimations2.css">
-	<link rel="stylesheet" href="/css/web/paymenthist/paymentHistInsert.css?v1.5">
+	<link rel="stylesheet" href="/css/web/paymenthist/paymentHistInsert.css?v1.6">
 	<!--<link rel="stylesheet" href="/css/web/paymenthist/paymentHistInsert_style.css?v1.1">-->
 
 	<!-- 베이스script -->
@@ -186,16 +186,22 @@ function fn_selectListProduct(){
 					let listHTML = '';
 
 					for(let i=0; i<length; i++){
+                        let idDiscount = false;
+                        if (fn_emptyCheck(data.rows[i].discountPercent) && data.rows[i].discountPercent > 0) {
+                            idDiscount = true;
+                        }
+
 						listHTML += `
 						    <label class="package_card" for="package${i}">
                                 <input type="radio" id="package${i}" name="package" value="${data.rows[i].sbProductId}">
+                                ${idDiscount ? `<div class="package_badge_discount">${data.rows[i].discountPercent}%<br>OFF</div>` : ''}
                                 <div class="package_content">
                                     <div class="package_header">
                                         <span class="package_badge">${data.rows[i].title}</span>
                                         <span class="package_name">${data.rows[i].productName}</strong></span>
                                     </div>
                                     <div class="package_price">
-                                        <span class="price_original">${fn_numberFormat(data.rows[i].price)}원</span>
+                                        ${idDiscount ? `<span class="price_original">${fn_numberFormat(data.rows[i].price)}원</span>` : ''}
                                         <span class="price_main">${fn_numberFormat(data.rows[i].discountPrice)}원</span>
                                     </div>
                                 </div>
@@ -277,13 +283,13 @@ function fn_insertPaymentHist(){
 	let policyCheck = true;
 
 	if(true != fn_emptyCheck(sbProductId)){
-		modalEvent.warning("", "학습개월 정보가 없습니다.");
+		modalEvent.warning("", "학습개월을 선택해주세요.");
 
 		return;
 	}
 
 	if(true != fn_emptyCheck(paymentType)){
-		modalEvent.warning("", "결제방법 정보가 없습니다.");
+		modalEvent.warning("", "결제방법을 선택해주세요.");
 
 		return;
 	}

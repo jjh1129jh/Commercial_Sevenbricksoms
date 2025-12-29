@@ -2790,17 +2790,24 @@ body.dragging * {
 }
 
 .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box.active{
-    display: flex;
-    flex-direction: column;
-    justify-content: center;  
+    display: block;
 }
 
-.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box img{
+.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box > div{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box > div img{
     width:46px;
     aspect-ratio: 1/1;
 }
 
-.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box h2{
+.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box > div h2{
     margin-top:24px;
     color: #8A8A8A;
     text-align: center;
@@ -2810,7 +2817,7 @@ body.dragging * {
     letter-spacing: -0.2px;
 }
 
-.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box p{
+.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box > div p{
     margin-top:10px;
     color: #B5B5B5;
     text-align: center;
@@ -2818,6 +2825,30 @@ body.dragging * {
     font-weight: 500;
     line-height: 100%; /* 16px */
     letter-spacing: -0.16px;
+}
+
+.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box > div > .go_btn{
+    margin-top:24px;
+    padding:21px 32px;
+    color: #FFF;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 100%; /* 18px */
+    letter-spacing: -0.18px;
+    border-radius: 999px;
+    box-shadow: 0 2px 7.6px 0 rgba(0, 0, 0, 0.05);
+}
+
+.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box > div > .go_today_plan{background: linear-gradient(195deg, #F2B819 29.92%, #F6E4B3 109.75%), #8A8A8A;}
+.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box > div > .go_check_action{background: linear-gradient(260deg, #915B41 51.64%, #FFDECE 161.28%);}
+.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box > div > .go_today_plan:hover{background: linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%),  linear-gradient(195deg, #F2B819 29.92%, #F6E4B3 109.75%), #8A8A8A;}
+.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box > div > .go_check_action:hover{background: linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%),  linear-gradient(260deg, #915B41 51.64%, #FFDECE 161.28%);}
+
+
+
+.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_empty_box > .next_box p{
+    margin-top:15.5px;
+    line-height: 160%;
 }
 
 .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box{

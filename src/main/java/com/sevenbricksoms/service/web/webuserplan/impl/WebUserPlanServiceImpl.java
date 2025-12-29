@@ -42,8 +42,8 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
         try {
             boolean check = true;
 
-            String sbUserId = String.valueOf(paramMap.get("sbUserId"));
-            String searchDate = String.valueOf(paramMap.get("searchDate"));
+            String sbUserId = (String) paramMap.get("sbUserId");
+            String searchDate = (String) paramMap.get("searchDate");
 
             if (StringUtils.isEmpty(sbUserId)) {
                 check = false;
@@ -95,10 +95,10 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
         try {
             boolean check = true;
 
-            String sbUserId = String.valueOf(paramMap.get("sbUserId"));
-            String planOriginCode = String.valueOf(paramMap.get("planOriginCode"));
-            String planSubjectCode = String.valueOf(paramMap.get("planSubjectCode"));
-            String expectedTime = String.valueOf(paramMap.get("expectedTime"));
+            String sbUserId = (String) paramMap.get("sbUserId");
+            String planOriginCode = (String) paramMap.get("planOriginCode");
+            String planSubjectCode = (String) paramMap.get("planSubjectCode");
+            String expectedTime = (String) paramMap.get("expectedTime");
 
             if (StringUtils.isEmpty(sbUserId)) {
                 check = false;
@@ -176,14 +176,13 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
         log.debug("studyRange       : "+paramMap.get("studyRange"));
         log.debug("expectedTime     : "+paramMap.get("expectedTime"));
         log.debug("completeYn       : "+paramMap.get("completeYn"));
+        log.debug("completedTime    : "+paramMap.get("completedTime"));
 
         try {
             boolean check = true;
 
-            String sbUserId = String.valueOf(paramMap.get("sbUserId"));
-            String chatPlanId = String.valueOf(paramMap.get("chatPlanId"));
-            String planOriginCode = String.valueOf(paramMap.get("planOriginCode"));
-            String planSubjectCode = String.valueOf(paramMap.get("planSubjectCode"));
+            String sbUserId = (String) paramMap.get("sbUserId");
+            String chatPlanId = (String) paramMap.get("chatPlanId");
 
             if (StringUtils.isEmpty(sbUserId)) {
                 check = false;
@@ -196,19 +195,6 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
                 map.put("msgCode", Constants.FAIL);
                 map.put("msgDesc","플랜 식별자 정보가 없습니다.");
             }
-
-            if (StringUtils.isEmpty(planOriginCode)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc","출처 정보가 없습니다.");
-            }
-
-            if (StringUtils.isEmpty(planSubjectCode)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc","과목 정보가 없습니다.");
-            }
-
 
             if (check) {
                 webUserPlanSqlMapDAO.updatePlan(paramMap);
@@ -246,7 +232,7 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
         try {
             boolean check = true;
 
-            String sbUserId = String.valueOf(paramMap.get("sbUserId"));
+            String sbUserId = (String) paramMap.get("sbUserId");
             Object chatPlanIdObj = paramMap.get("chatPlanIdArr");
             String[] chatPlanIdArr = null;
 

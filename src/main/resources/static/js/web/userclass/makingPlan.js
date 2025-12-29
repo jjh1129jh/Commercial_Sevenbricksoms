@@ -331,6 +331,8 @@ $(function() {
             let data = { chatPlanId: id };
 
             if (isCheckUpdate) {
+                let minutes = $item.find('.col-time .confirmed').attr('data-value');
+                data.completedTime = $item.find('input[name="completeYn"]').prop('checked') ? (parseInt(minutes) * 60) : 0;
                 data.completeYn = $item.find('input[name="completeYn"]').prop('checked') ? 'Y' : 'N';
             } else {
                 data.planOriginCode = $item.find('button[name=modPlanOriginCode]').attr('data-value');

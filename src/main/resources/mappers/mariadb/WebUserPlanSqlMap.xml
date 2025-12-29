@@ -49,6 +49,7 @@
                         , STUDY_RANGE
                         , EXPECTED_TIME
                         , COMPLETE_YN
+                        , COMPLETED_TIME
                         , CUD_FLAG
                         , USE_YN
                         , REG_ID
@@ -68,6 +69,7 @@
                         , #{studyRange}
                         , #{expectedTime}
                         , 'N'
+                        , 0
                         , 'C'
                         , 'Y'
                         , #{regId}
@@ -101,6 +103,9 @@
         </if>
         <if test="completeYn != null and completeYn != ''">
             , COMPLETE_YN = #{completeYn}
+        </if>
+        <if test="completedTime != null and completedTime != ''">
+            , COMPLETED_TIME = #{completedTime}
         </if>
         <if test="useYn != null and useYn != ''">
             , USE_YN = #{useYn}

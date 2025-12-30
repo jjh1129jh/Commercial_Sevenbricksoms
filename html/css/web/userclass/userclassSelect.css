@@ -511,9 +511,9 @@ h1, h2, h3, h4, h5, h6 {
 .project_wrap .content_section .content_right article .tab_panel #snackBar.fadein {display: inline-flex;}
 .project_wrap .content_section .content_right article .tab_panel #snackBar.fadeout {animation: upFade 1s ease;}
 .project_wrap .content_section .content_right article .tab_panel #snackBar.active1 {display: none !important;}
-.project_wrap .content_section .content_right article .tab_panel #snackBar.active2 {background : #FFFAEB;}
-.project_wrap .content_section .content_right article .tab_panel #snackBar.active3 {background : #DDF5FF;}
-.project_wrap .content_section .content_right article .tab_panel #snackBar.active4 {background : #FFECE3;}
+.project_wrap .content_section .content_right article .tab_panel #snackBar.active2 {background : #FFFAEB; border: 1px solid #F2B819;}
+.project_wrap .content_section .content_right article .tab_panel #snackBar.active3 {background : #DDF5FF; border: 1px solid #19B5F6;}
+.project_wrap .content_section .content_right article .tab_panel #snackBar.active4 {background : #FFECE3; border: 1px solid #915B41;}
 .project_wrap .content_section .content_right article .tab_panel #snackBar.active2 > span.snack_A {display : flex; background : linear-gradient(195deg, #F2B819 29.92%, #F6E4B3 109.75%);border-radius: 50%;}
 .project_wrap .content_section .content_right article .tab_panel #snackBar.active3 > span.snack_B {display : flex; background : linear-gradient(247deg, #19B4F5 58.27%, #B5E9FF 105.91%);border-radius: 50%;}
 .project_wrap .content_section .content_right article .tab_panel #snackBar.active4 > span.snack_C {display : flex; }

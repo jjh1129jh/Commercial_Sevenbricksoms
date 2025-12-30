@@ -268,12 +268,14 @@
         $(`.heatmap${key}`).addClass('active');
     }
     function timecontrol() {
-        if($(".play-btn").css("display") == "flex"){
-            $(".play-btn").css("display","none")
-            $(".pause-btn").css("display","flex")
+        if($(".start").css("display") == "block"){
+            $(".start").css("display","none")
+            $(".pause").css("display","block")
+            $(".circle-progress").css("display","block")
         }else{
-            $(".play-btn").css("display","flex")
-            $(".pause-btn").css("display","none")
+            $(".start").css("display","block")
+            $(".pause").css("display","none")
+            $(".circle-progress").css("display","none")
         }
     }
 
@@ -2283,20 +2285,20 @@
                                                     <button class="plan_complete snack_btn" onclick="snackbarToggle(this)">완료했습니다!</button>
                                                 </div>
                                                 <div class="main_right">
-                                                    <div class="timer-wrapper" style="--progress: 75%"> <!-- 퍼블 현재 구조는 두개의 %가 동일하게 바뀌어야 파란색 원이 %를 따라 바뀜-->
+                                                    <div class="timer_option">
+                                                        <p>쌤하고 타이머</p>
+                                                        <div class="time">99:99</div>
+                                                        <button class="reset" onclick=""><img src="../image/icon_timer_restart.svg" alt="타이머 재시작">다시 시작</button>
+                                                    </div>
+                                                    <div class="timer-wrapper" style="--progress: 75%" onclick="timecontrol()"> <!-- 퍼블 현재 구조는 두개의 %가 동일하게 바뀌어야 파란색 원이 %를 따라 바뀜-->
                                                         <div class="circle-bg"></div>
                                                         <div class="circle-progress" style="--progress: 75%"></div> <!-- 퍼블 현재 구조는 두개의 %가 동일하게 바뀌어야 파란색 원이 %를 따라 바뀜-->
-
+                                                        
                                                         <div class="inner-circle">
-                                                            <div class="time">18:59</div>
-                                                                <div class="controls">
-                                                                    <button class="stop-btn" onclick=""><img src="../image/icon_timer_stop.svg" alt="타이머 정지"></button>
-                                                                    <button class="play-btn" onclick="timecontrol()"><img src="../image/icon_timer_start.svg" alt="타이머 진행"></button>
-                                                                    <button class="pause-btn" onclick="timecontrol()"><img src="../image/icon_timer_pause.svg" alt="타이머 일시정지"></button>
-                                                                    <button class="reset-btn" onclick=""><img src="../image/icon_timer_restart.svg" alt="타이머 재시작"></button>
-                                                                </div>
-                                                            </div>
+                                                            <img class="start" style="display: none;" src="../image/icon_timer_start.svg" alt="시작">
+                                                            <img class="pause" src="../image/icon_timer_pause.svg" alt="일시정지">
                                                         </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <ul class="do_study_plan_bottom">

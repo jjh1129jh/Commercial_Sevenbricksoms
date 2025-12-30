@@ -30,4 +30,11 @@ public class WebUserFreeTrialSqlMapDAO extends SqlSessionDaoSupport {
         getSqlSession().insert(sqlId, paramMap);
     }
 
+    public boolean promotionCheck(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserFreeTrialSqlMapDAO promotionCheck START");
+        String sqlId = "WebFreeTrial.promotionCheck";
+        log.debug("WebUserFreeTrialSqlMapDAO promotionCheck END");
+        return getSqlSession().selectOne(sqlId, paramMap);
+    }
 }

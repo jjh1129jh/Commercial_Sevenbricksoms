@@ -43,4 +43,14 @@
         )
     </insert>
 
+    <select id="promotionCheck" parameterType="hashmap" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+            FROM CHAT_FREE_TRIAL_SURVEY
+            WHERE SB_USER_ID = #{sbUserId}
+            AND KNOW_PATH_CODE = 'SKP013'
+            AND USE_YN = 'Y'
+        )
+    </select>
+
 </mapper>

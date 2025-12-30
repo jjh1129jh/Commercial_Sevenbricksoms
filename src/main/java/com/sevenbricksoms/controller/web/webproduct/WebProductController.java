@@ -4,6 +4,7 @@ import com.sevenbricksoms.constants.Constants;
 import com.sevenbricksoms.init.ManagerDraftAction;
 import com.sevenbricksoms.service.common.loghistory.LogHistoryService;
 import com.sevenbricksoms.service.web.webproduct.WebProductService;
+import com.sevenbricksoms.service.web.webuserfreetrial.WebUserFreeTrialService;
 import com.sevenbricksoms.util.HttpUtil;
 import com.sevenbricksoms.util.RequestLogUtil;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,6 +26,9 @@ public class WebProductController extends ManagerDraftAction{
 	@Autowired 
 	private WebProductService webProductService;
 
+    @Autowired
+    private WebUserFreeTrialService webUserFreeTrialService;
+
 	@Autowired
 	private LogHistoryService logHistoryService;
 
@@ -39,13 +43,28 @@ public class WebProductController extends ManagerDraftAction{
 	public ModelAndView selectListProduct(HttpSession session,HttpServletRequest request, HttpServletResponse response) {
 			
 		log.debug("WebProductController selectListProduct START");
-		
+
+        HashMap<String, Object> userMap = new HashMap<String, Object>();
 		HashMap<String, Object> paramMap = HttpUtil.getParameterMap(request);
 		HashMap<String, Object> map = new HashMap<String, Object>();
 
 		StringBuffer errorMsg = new StringBuffer();
 
 		try{
+            // TODO : 인스타그램 공구용
+            String promotionYn = "N";
+            userMap = webCheckTokenLogin(session, request, "U");
+
+            if (userMap != null && userMap.get("sbUserId") != null) {
+                paramMap.put("sbUserId", userMap.get("sbUserId"));
+
+                if (webUserFreeTrialService.promotionCheck(paramMap)) {
+                    promotionYn = "Y";
+                }
+            }
+
+            paramMap.put("promotionYn", promotionYn);
+
 			map = webProductService.selectListProduct(paramMap);
 		}catch (Exception e) {
 			e.printStackTrace();

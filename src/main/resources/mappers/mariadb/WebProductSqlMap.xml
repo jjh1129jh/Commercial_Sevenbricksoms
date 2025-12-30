@@ -19,6 +19,14 @@
 		  FROM SB_PRODUCT AS SP
 		 WHERE SP.USE_YN = 'Y'
 		   AND SP.SERVICE_TYPE = 'B'
+		   <choose>
+               <when test="promotionYn != null and promotionYn != ''">
+                   AND SP.PROMOTION_YN = #{promotionYn}
+               </when>
+               <otherwise>
+                   AND SP.PROMOTION_YN = 'N'
+               </otherwise>
+           </choose>
 		   AND (SP.COUPON_NUMBER IS NULL OR SP.COUPON_NUMBER = '')
 		   AND SP.EXPIRY_START_DATE &lt;= DATE_FORMAT(NOW(), '%Y-%m-%d')
 		   AND SP.EXPIRY_END_DATE &gt;= DATE_FORMAT(NOW(), '%Y-%m-%d')

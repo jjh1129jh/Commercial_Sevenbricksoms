@@ -545,4 +545,35 @@ public class WebUserFreeTrialServiceImpl implements WebUserFreeTrialService {
         log.debug("WebUserServiceImpl insertFreeTrial END");
         return map;
     }
+
+    @Override
+    @Transactional(rollbackFor={Exception.class}, propagation = Propagation.REQUIRES_NEW)
+    public boolean promotionCheck(
+            HashMap<String, Object> paramMap) throws Exception {
+        log.debug("WebUserServiceImpl promotionCheck START");
+
+        boolean result = false;
+        log.debug("sbUserId  : " + paramMap.get("sbUserId"));
+
+        try {
+            boolean check = true;
+
+            String sbUserId = (String) paramMap.get("sbUserId");
+
+            if (!ValidationCheckUtil.emptyCheck(sbUserId)) {
+                check = false;
+            }
+
+            if (check) {
+                result = webUserFreeTrialSqlMapDAO.promotionCheck(paramMap);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
+        }
+
+        log.debug("DailyKorApiServiceImpl insertTokenHist END");
+        return result;
+    }
 }

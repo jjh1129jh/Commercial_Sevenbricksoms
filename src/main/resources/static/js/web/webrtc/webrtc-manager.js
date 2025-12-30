@@ -33,6 +33,11 @@ class ManagerClassroom {
         this.adaptor = null;
         this.stompClient = null;
 
+        this.sounds = {
+            enter: new Audio('/audio/enter.mp3'),   // 학생 입장음
+            request: new Audio('/audio/request.mp3') // 상담 요청 알림음
+        };
+
         this.init();
     }
 
@@ -249,33 +254,8 @@ class ManagerClassroom {
         } else {
             if (obj.currentIncomingBitrate) {
                 $('#enterTime_' + obj.streamId).text(obj.currentIncomingBitrate);
-                this.calcClassTalkEnterTime(obj.streamId);
             }
         }
-    }
-
-    calcClassTalkEnterTime(userId) {
-        let text = '';
-        const enterDateVal = $(`#classTalkEnterDate_${userId}`).val() || $(`#enterDate_${userId}`).val();
-
-        if (enterDateVal) {
-            const now = new Date();
-            const userEnterDate = new Date(enterDateVal);
-            const diff = now - userEnterDate;
-            const time = Math.floor(diff / 1000 / 60);
-
-            if (time > 10) {
-                text = enterDateVal.slice(-5);
-            } else if (time > 0) {
-                text = time + '분 전';
-            } else {
-                text = '방금 전';
-            }
-        } else {
-            text = '-';
-        }
-        $(`#classTalkEnterTime_${userId}`).text(text);
-        $(`#enterTime_${userId}`).text(text);
     }
 
     playVideo(obj) {
@@ -689,8 +669,6 @@ class ManagerClassroom {
                 this.chattingOneIntro(userId, userName, chatSessionId);
             });
 
-            rows.forEach(row => this.calcClassTalkEnterTime(row.userId));
-
         } else {
             $('#classTalkList').empty();
         }
@@ -799,6 +777,12 @@ class ManagerClassroom {
 
     handleSocketMessage(message) {
         const jsonMessage = JSON.parse(message.body);
+
+        // 상담 대기열에 학생이 추가되었을 때 (상담 요청 시점)
+        if (jsonMessage.chatType === 'TALK' && jsonMessage.msgType === 'ENTER') {
+            this.playSound('request');
+        }
+
         switch (jsonMessage.msgType) {
             case 'ENTER': this.handleSocketEnter(jsonMessage); break;
             case 'LEAVE': this.handleSocketLeave(jsonMessage); break;
@@ -815,6 +799,10 @@ class ManagerClassroom {
 
     handleSocketEnter(msg) {
         if (msg.chatType === 'ALL') {
+            // 본인이 아닌 학생이 들어왔을 때만 재생
+            if (msg.userId !== this.state.managerId) {
+                this.playSound('enter');
+            }
             this.renderStudentList(msg.classUserRelationList);
             this.renderClassTalkList(msg.classTalkList, msg.msgType, msg.chatType);
         } else if (msg.chatType === 'TALK') {
@@ -1004,6 +992,14 @@ class ManagerClassroom {
             const uid = $(e.currentTarget).data('userid');
             this.fullScreenIntro(uid);
         });
+    }
+
+    playSound(type) {
+        const audio = this.sounds[type];
+        if (audio) {
+            audio.currentTime = 0; // 재생 위치 초기화
+            audio.play().catch(e => console.log("Sound play blocked:", e));
+        }
     }
 }
 

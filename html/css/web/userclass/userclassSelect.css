@@ -332,7 +332,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* -------------------------------------------------------content_right------------------------------------------------------- */
 .project_wrap .content_section .content_right {flex: 1;height: calc(100% - 80px);float: right;margin-left:320px;margin-top:80px;}
-.project_wrap .content_section .content_right article {height: 100%;padding: 45px 10.65%;position: relative;}
+.project_wrap .content_section .content_right article {height: 100%;padding: 10.65% 45px 14%;position: relative;}
 /* .project_wrap .content_section .content_right article {height: 100%;padding: 45px 165px;position: relative;} */
 .project_wrap .content_section .content_right article .tab-content {margin-top: 20px;}
 /* -------------------------------------------------------content_right------------------------------------------------------- */
@@ -1532,6 +1532,7 @@ body.dragging * {
     width: 11px;
     height: 11px;
     aspect-ratio: 1/1;
+    margin-right:4px;
 }
 
 .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_quickly p{
@@ -2422,8 +2423,7 @@ body.dragging * {
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .drag-handle {
     cursor: grab;
-    opacity: 0.4;
-    font-size: 20px;
+    width:32px;
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-drag > span{
@@ -3223,8 +3223,7 @@ body.dragging * {
 
 .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .drag-handle {
     cursor: grab;
-    opacity: 0.4;
-    font-size: 20px;
+    width:32px;
 }
 
 .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_drag > span{
@@ -4241,7 +4240,7 @@ body.dragging * {
 /* qhd 보다 높은 해상도 */
 @media only screen and (min-width:2561px){
     .project_wrap .content_section .content_right article {
-        padding: 45px 6.65%;
+        padding:45px 6.65%;
     }
 }
 
@@ -4249,7 +4248,7 @@ body.dragging * {
 @media only screen and (max-width:1480px) {
     .project_wrap .content_section .content_left{min-width: 310px;}
     .project_wrap .content_section .content_right{margin-left:310px;}
-    .project_wrap .content_section .content_right article{padding:45px 4%;}
+    .project_wrap .content_section .content_right article {padding:4% 45px 14%;}
     .project_wrap .content_section .content_right article .call div > div{left:25%;}
 
     /* WEEK 주간스케줄 */

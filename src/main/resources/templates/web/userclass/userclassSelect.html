@@ -4,7 +4,7 @@
 	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{/web/layout/userLayout}">
 <th:block layout:fragment="layout_css">
-<link rel="stylesheet" href="/css/web/userclass/userclassSelect.css?v2.0">
+<link rel="stylesheet" href="/css/web/userclass/userclassSelect.css?v2.1">
 <link rel="stylesheet" href="/css/web/userclass/userclassSelectModal.css?v1.1">
 <link rel="stylesheet" href="/css/web/userclass/userclassSelectModal_style.css?v1.1">
 <link rel="stylesheet" href="/css/web/userHeader.css?v1.4">
@@ -90,11 +90,11 @@
                                     <a class="plannerTab2" href="javascript:makingPlanInit();" data-index="2"><span></span><p>PLAN 만들기</p></a>
                                 </li>
 
-                                <!--<li role="presentation" class="presentation3">
-                                    <a class="plannerTab3" href="javascript:void(0);" data-index="3"><span></span><p>DO 공부하기</p></a>
+                                <li role="presentation" class="presentation3">
+                                    <a class="plannerTab3" href="javascript:doStudyInit();" data-index="3"><span></span><p>DO 공부하기</p></a>
                                 </li>
 
-                                <li role="presentation" class="presentation4">
+                                <!--<li role="presentation" class="presentation4">
                                     <a class="plannerTab4" href="javascript:void(0);" data-index="4"><span></span><p>Check & Action</p></a>
                                 </li>-->
                             </ul>
@@ -211,9 +211,7 @@
     </section>
 </th:block>
 
-<th:block layout:fragment="layout_content_modal">
-
-</th:block>
+<th:block layout:fragment="layout_content_modal"></th:block>
 
 
 <th:block layout:fragment="layout_script">
@@ -236,6 +234,67 @@
     </script>
 
     <script>
+        // 전역 타이머 - DO 공부하기
+        window.DO_STUDY_TIMER = {
+            interval: null,
+            currentSeconds: 0,
+            totalSeconds: 0,
+            isRunning: false,
+            currentPlanId: null,
+            isNotified: false, // 알림 중복 방지
+            alertAudio: new Audio('/audio/do_timer_alert.mp3'),
+
+            start: function(planId, targetMinutes) {
+                if (this.interval) {
+                    clearInterval(this.interval);
+                }
+
+                if (this.currentPlanId !== planId) {
+                    this.currentSeconds = 0;
+                    this.totalSeconds = parseInt(targetMinutes) * 60;
+                    this.currentPlanId = planId;
+                    this.isNotified = false;
+                }
+
+                this.isRunning = true;
+                this.interval = setInterval(() => {
+                    this.currentSeconds++;
+
+                    if (window.DoStudy) {
+                        window.DoStudy.updateTimerUI();
+                    }
+
+                    // 목표 시간에 도달 알림
+                    if (!this.isNotified && this.currentSeconds >= this.totalSeconds) {
+                        this.isNotified = true;
+                        this.onComplete();
+                    }
+                }, 1000);
+            },
+
+            pause: function() {
+                clearInterval(this.interval);
+                this.isRunning = false;
+                this.alertAudio.pause();
+            },
+
+            reset: function() {
+                clearInterval(this.interval);
+                this.isRunning = false;
+                this.currentSeconds = 0;
+                this.isNotified = false;
+                this.alertAudio.pause();
+                this.alertAudio.currentTime = 0;
+                if (window.DoStudy) {
+                    window.DoStudy.updateTimerUI();
+                }
+            },
+
+            onComplete: function() {
+                this.alertAudio.play().catch(e => console.log("Audio play failed:", e));
+            }
+        };
+
         let chatClassDetailId = "[[${param.chatClassDetailId}]]";
         let classTitle = '[[${param.classTitle}]]';
         let dailyKorToken = '[[${dailyKorToken}]]'; // 매일국어 토큰
@@ -376,7 +435,10 @@
     <script type="text/javascript" src="/js/web/userclass/weeklySchedule.js?v0.1"></script>
 
     <!------------------ PLAN 만들기 ------------------>
-    <script type="text/javascript" src="/js/web/userclass/makingPlan.js?v0.1"></script>
+    <script type="text/javascript" src="/js/web/userclass/makingPlan.js?v0.2"></script>
+
+    <!------------------ DO 공부하기 ------------------>
+    <script type="text/javascript" src="/js/web/userclass/doStudy.js?v0.1"></script>
 
     <!------------------ webRTC ------------------>
     <script type="module" src="/js/web/webrtc/adapter-latest.js"></script>

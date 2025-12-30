@@ -330,6 +330,9 @@ $(function() {
             let id = $item.data('id');
             let data = { chatPlanId: id };
 
+            // 현재 수정하려는 아이템이 리스트의 0번째인지 확인
+            let isFirstRow = $item.is(':first-child');
+
             if (isCheckUpdate) {
                 let minutes = $item.find('.col-time .confirmed').attr('data-value');
                 data.completedTime = $item.find('input[name="completeYn"]').prop('checked') ? (parseInt(minutes) * 60) : 0;
@@ -347,6 +350,13 @@ $(function() {
             if (this.validationCheck(formData)) {
                 let res = await API.request(CONFIG.URL.UPDATE, formData);
                 if (res.msgCode === '0') {
+                    // 0번째라면 타이머 초기화
+                    if (isFirstRow) {
+                        DO_STUDY_TIMER.pause();
+                        DO_STUDY_TIMER.currentSeconds = 0;
+                        DO_STUDY_TIMER.currentPlanId = null;
+                    }
+
                     await this.loadPlanList();
                     if (isCheckUpdate && data.completeYn === 'Y') {
                         this.showSnackbar();
@@ -408,14 +418,39 @@ $(function() {
         },
 
         initSortable: function() {
+            let beforeFirstId = null; // 드래그 시작 전 0번째 ID를 담을 변수
+
             STATE.$listContainer.sortable({
                 items: "> li.todayPlan-item:not([disabled])",
                 handle: ".drag-handle",
                 axis: "y",
                 cursor: "grabbing",
+
+                // 드래그 시작 시 0번째 ID 저장
+                start: function(e, ui) {
+                    beforeFirstId = $(this).sortable('toArray', { attribute: 'data-id' })[0];
+                },
+
                 update: function() {
                     let ids = $(this).sortable('toArray', { attribute: 'data-id' });
-                    API.request(CONFIG.URL.SORT, API.toFormData({ chatPlanIdArr: ids }));
+                    let afterFirstId = ids[0]; // 정렬 후의 0번째 ID
+
+                    API.request(CONFIG.URL.SORT, API.toFormData({ chatPlanIdArr: ids.join(',') }))
+                        .done(function(res) {
+                            if (res && res.msgCode === '0') {
+                                // 0번째 ID가 변경되었는지 비교 && 오늘일자
+                                if (beforeFirstId !== afterFirstId && STATE.searchDate === fn_getToDate()) {
+                                    DO_STUDY_TIMER.pause();
+                                    DO_STUDY_TIMER.currentSeconds = 0;
+                                    DO_STUDY_TIMER.currentPlanId = null;
+                                }
+                            } else {
+                                API.handleError();
+                            }
+                        })
+                        .fail(function () {
+                            API.handleError();
+                        });
                 }
             });
         },

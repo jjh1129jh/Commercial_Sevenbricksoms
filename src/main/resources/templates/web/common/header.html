@@ -95,6 +95,13 @@ function fn_userLogoutAccept() {
     // interval 종료
     clearInterval(studyTimeInterval);
 
+    // DO 공부하기 타이머
+    if (window.DO_STUDY_TIMER) {
+        // 타이머 정지 및 초기화
+        DO_STUDY_TIMER.pause();
+        DO_STUDY_TIMER.currentSeconds = 0;
+    }
+
     if(true != fn_emptyCheck(chatClassDetailId)){
         modalEvent.warning("", "수업 교실 상세 정보가 없습니다.");
 

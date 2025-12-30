@@ -93,6 +93,29 @@ function fn_setInfoModal(targetId){
 	$("#modalBox").append(infoModalHTML);
 }
 
+<!-- DO 공부하기 전체 완료 Modal 셋팅 -->
+function fn_setTodoComplete(targetId){
+    var infoModalHTML = '';
+    infoModalHTML += '<div class="modal fade todo_completion in" id="'+targetId+'" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">'
+    infoModalHTML += '    <div class="modal-dialog">'
+    infoModalHTML += '        <div class="modal-content">'
+    infoModalHTML += '            <div class="modal-body">'
+    infoModalHTML += '                <img src="/image/icon_today_Complete.svg" alt="PLAN 100% 달성">'
+    infoModalHTML += '                    <h3 class="title">대단해요!<br>오늘의 PLAN 100% 달성했어요.</h3>'
+    infoModalHTML += '                    <p class="notice"><span class="user_name"></span> (이)가 오늘 계획한  PALN을 모두 끝냈어요!<br>정말 멋져요! 이제 오늘 공부가 어땠는지 돌아볼 시간이에요.<br><b>Check & Action</b> 탭으로 가서 <br>나의 집중력에 점수를 주고, 엄마/아빠에게 자랑하러 갈까요?</p>'
+    infoModalHTML += '            </div>'
+    infoModalHTML += '            <div class="modal-footer">'
+    infoModalHTML += '                <div class="button_box">'
+    infoModalHTML += '                    <button class="yes_btn">나의 PLAN 리뷰하러 가기!</button>'
+    infoModalHTML += '                </div>'
+    infoModalHTML += '            </div>'
+    infoModalHTML += '        </div>'
+    infoModalHTML += '    </div>'
+    infoModalHTML += '</div>'
+
+    $("#modalBox").append(infoModalHTML);
+}
+
 <!-- 팝업 -->
 var modalEvent = {
 	open : function(target, tit, msg){
@@ -295,7 +318,48 @@ var modalEvent = {
 				}
 			} 
 		});
-	}
+	},
+    todoComplete : function(name, callback){
+
+        if($("#modalBox > .popupColored").length > 0){
+            modalEvent.close();
+        }
+
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_success"+nowMilli;
+
+        // 모달 셋팅
+        fn_setTodoComplete(targetId);
+
+        // 현재 모달 설정
+        var target = $("#"+targetId);
+
+        target.find('.user_name').html(name);
+
+        // 모달 열기
+        if (target.length < 1) {
+            throw new Error("there is no target element !");
+        }
+
+        target.modal({keyboard:false, backdrop:'static'});
+
+        // 모달 이벤트
+        $("#"+targetId+" .yes_btn").click(function(e){
+
+            modalEvent.close();
+
+            if(typeof callback != 'undefined' && callback){
+                if(typeof callback == 'function'){
+                    callback();
+                } else {
+                    if( callback ) {
+                        eval( callback );
+                    }
+                }
+            }
+        });
+    },
 }
 
 

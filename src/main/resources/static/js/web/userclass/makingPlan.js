@@ -147,7 +147,7 @@ $(function() {
 
             return `
             <li class="todayPlan-item" data-id="${row.chatPlanId}" ${disabled}>
-                <div class="col col-drag"><span class="drag-handle">⋮⋮</span></div>
+                <div class="col col-drag"><span class="drag-handle"><img src="/image/icon_move_dot.svg" alt="이동"></span></div>
                 
                 <div class="col col-source">
                     <span class="source confirmed ${row.planOriginRemark}"></span><p class="confirmed ${row.planOriginRemark}">${row.planOriginName}</p>

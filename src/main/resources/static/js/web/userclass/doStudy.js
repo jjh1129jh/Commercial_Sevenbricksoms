@@ -124,7 +124,7 @@ $(function() {
 
         listItem: (row, isActive) => `
             <li class="do_study_item ${isActive ? 'active' : ''}" data-id="${row.chatPlanId}">
-                <div class="col col_drag"><span class="drag-handle">⋮⋮</span></div>
+                <div class="col col_drag"><span class="drag-handle"><img src="/image/icon_move_dot.svg" alt="이동"></span></div>
                 <div class="col col_source"><span class="source ${row.planOriginRemark}"></span><p>${row.planOriginName}</p></div>
                 <div class="col col_subject"><span class="subject ${row.planSubjectRemark}"></span><p>${row.planSubjectName}</p></div>
                 <div class="col col_content"><div><p>${row.contentName}</p><span>${row.studyRange}</span></div></div>

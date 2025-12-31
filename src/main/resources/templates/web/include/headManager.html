@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<th:block th:fragment="layout_head">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="keyword" content="HTML, meta, tag, element, reference">
+    <meta name="author" content="리얼스터디">
+    <meta name="description" content="{props.description}" data-react-helmet="true">
+
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+    <meta http-equiv="Cache-Control" content="No-Cache">
+    <meta http-equiv="pragma" content="No-cache">
+    <meta http-equiv="expires" content="0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <!-- sns미리보기 -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://samhago.com/">
+    <meta property="og:image" content="">
+    <meta property="og:title" content="쌤하고">
+    <meta property="og:description" content="스스로 공부하는 아아를 만드는 최고의 서비스!">
+
+    <!-- 사이트등록및소유확인 -->
+    <meta name="naver-site-verification" content="">
+    <title>쌤하고</title>
+
+    <!-- 파비콘 -->
+    <link rel="shortcut icon" href="/image/favicon.ico?v1.3" type="image/x-icon">
+    <link rel="icon" href="/image/favicon.ico?v1.3" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/image/favicon.ico?v1.3">
+
+    <!-- 베이스css -->
+    <link rel="stylesheet" href="/bootstrap/bootstrap-3.4.1-dist/css/bootstrap.min.css">
+
+    <!-- 적용css -->
+    <link rel="stylesheet" href="/css/web/commonManager.css?v1.0">
+    <link rel="stylesheet" href="/css/web/jquery-ui.css">
+    <link rel="stylesheet" href="/css/web/font.css?v1.0">
+    <link rel="stylesheet" href="/css/web/modal.css?v2.1">
+    <link rel="stylesheet" href="/css/web/loadingAnimations2.css">
+    <th:block layout:fragment="layout_css"></th:block>
+
+    <!-- 베이스script -->
+    <script src="/js/web/jquery.min.js"></script>
+    <script src="/bootstrap/bootstrap-3.4.1-dist/js/bootstrap.min.js"></script>
+
+    <!-- 적용script -->
+    <script src="/js/web/jquery-ui.js"></script>
+    <script src="/js/web/data.js"></script>
+    <script src="/js/web/bootstrap-datetimepicker/moment-with-locales.min.js"></script>
+    <script src="/js/web/bootstrap-datetimepicker/ko.js"></script>
+    <script src="/js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.min.js"></script>
+    <script src="/js/web/common.js?v1.1"></script>
+
+    <th:block th:replace="/web/include/modal :: layout_modal"></th:block>
+    <div class="loading-image-layer" style="z-index:2000;background:#000;opacity:.2;position:fixed;width:100%;height:100%;display:none;">
+        <ul>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+        </ul>
+    </div>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-7ZPTZJH7VX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-ZZBV5V5K1X');
+    </script>
+    <script>
+
+        let isSessionConfirm = false;
+        let modalArr = new Array();
+        let modalBackYn = 'Y';
+
+        window.addEventListener('hashchange', modalCloseEvent, false);
+
+    </script>
+
+</th:block>
+</html>

@@ -116,6 +116,25 @@ function fn_setTodoComplete(targetId){
     $("#modalBox").append(infoModalHTML);
 }
 
+// image Modal 셋팅
+function fn_setImageModal(targetId){
+    var successModalHTML = '';
+    successModalHTML += '<div class="modal fade case3" id="'+targetId+'" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">';
+    successModalHTML += '    <div class="modal-dialog">';
+    successModalHTML += '        <div class="modal-content">';
+    successModalHTML += '            <div class="modal-body">';
+    successModalHTML += '                <div class="modal-imgbox">'
+    successModalHTML += '                   <button type="button" class="close-btn"></button>'
+    successModalHTML += '                   <button type="button" class="hide-btn">다시 보지 않기</button>'
+    successModalHTML += '                </div>'
+    successModalHTML += '            </div>';
+    successModalHTML += '        </div>';
+    successModalHTML += '    </div>';
+    successModalHTML += '</div>';
+
+    $("#modalBox").append(successModalHTML);
+}
+
 <!-- 팝업 -->
 var modalEvent = {
 	open : function(target, tit, msg){
@@ -348,6 +367,52 @@ var modalEvent = {
         $("#"+targetId+" .yes_btn").click(function(e){
 
             modalEvent.close();
+
+            if(typeof callback != 'undefined' && callback){
+                if(typeof callback == 'function'){
+                    callback();
+                } else {
+                    if( callback ) {
+                        eval( callback );
+                    }
+                }
+            }
+        });
+    },
+    image : function(tit, src, callback){
+
+        if($("#modalBox > .popupColored").length > 0){
+            modalEvent.close(target);
+        }
+
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_image"+nowMilli;
+
+        // 모달 셋팅
+        fn_setImageModal(targetId);
+
+        // 현재 모달 설정
+        var target = $("#"+targetId);
+
+        // 모달 열기
+        if (target.length < 1) {
+            throw new Error("there is no target element !");
+        }
+
+        target.find('.modal-imgbox').css('background-image', `url("${src}")`);
+
+        target.modal({keyboard:false, backdrop:'static'});
+
+        // 모달 이벤트
+        $("#"+targetId+" .close-btn").click(function(e){
+
+            modalEvent.close(target);
+        });
+
+        $("#"+targetId+" .hide-btn").click(function(e){
+
+            modalEvent.close(target);
 
             if(typeof callback != 'undefined' && callback){
                 if(typeof callback == 'function'){

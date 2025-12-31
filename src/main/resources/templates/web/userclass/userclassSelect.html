@@ -319,8 +319,24 @@
 
             // 서비스 이용 가능 체크
             fn_selectUserServiceCheck();
+
+            // 2026 새해 이미지 팝업
+            fn_imagePopupShow();
         });
 
+        function fn_imagePopupShow() {
+            const now = new Date();
+            const startDate = new Date('2025-01-01T00:00:00');
+            const endDate = new Date('2026-01-14T23:59:59');
+            const isCookieActive = getCookie('newYearPopup2026');
+
+            // 기간 내에 있고, 쿠키가 없을 때만 표시
+            if (now >= startDate && now <= endDate && !isCookieActive) {
+                modalEvent.image('', '/image/popup_2026.png', function() {
+                    setCookie('newYearPopup2026', 'done', 1); // 1일 동안 유지되는 쿠키 설정
+                });
+            }
+        }
 
         function fn_init(){
 

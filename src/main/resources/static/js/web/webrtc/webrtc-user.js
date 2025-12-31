@@ -502,7 +502,7 @@ class UserClassroom {
     closeOneToOneChatUI() {
         this.controlVideoVolume('mute', 'remoteVideo');
         this.controlMic('mute');
-        $('.chat_box').removeClass('chat_start');
+        $('.chat_box').removeClass('chat_start').hide();
         $('#classTalkBtn').removeClass('active').show();
         $(".manager, .student").removeClass("active");
         if (this.state.isWebRTCReady) this.adaptor.changeBandwidth(300, this.state.userId);
@@ -658,7 +658,7 @@ class UserClassroom {
             'type': $('#type').val()
         };
         this.stompClient.send('/app/chat/leaveRoom', {}, JSON.stringify(payload));
-        $('.chat_box').removeClass('chat_start');
+        $('.chat_box').removeClass('chat_start').hide();
         $('#classTalkBtn').show();
     }
 

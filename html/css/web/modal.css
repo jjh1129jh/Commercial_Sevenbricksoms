@@ -88,8 +88,8 @@ info = ㅇㅇ 하겠습니까?
 .case3 .modal-dialog .modal-content {display: flex;align-items: center;justify-content: center;width: 100%;height: 100%;border: none;background-color: unset;box-shadow: unset;}
 .case3 .modal-dialog .modal-content .modal-body {width: max-content;height: max-content;padding: unset;position: relative;display: contents; /* 추가 */}
 .case3 .modal-dialog .modal-content .modal-body .modal-imgbox{
-	max-width: 60%;
-	max-height: 60%;
+	max-width: 40%;
+	max-height: 40%;
 	height:100%;
 	aspect-ratio: 1/1;
 	background-image: url("../../image/popup_2026_1.png"); /*또는 popup_2026_2.png*/
@@ -97,9 +97,9 @@ info = ㅇㅇ 하겠습니까?
 	background-repeat: no-repeat;
 	position: relative;
 }
-.case3 .modal-dialog .modal-content .modal-body .modal-imgbox .close-btn{position: absolute;top:8px;right:8px;width:40px;height:40px;background: unset;background-image: url("../../image/close.svg");background-repeat: no-repeat;background-size: 40px;opacity: 0.6;}
+.case3 .modal-dialog .modal-content .modal-body .modal-imgbox .close-btn{position: absolute;top:8px;right:8px;width:32px;height:32px;background: unset;background-image: url("../../image/close.svg");background-repeat: no-repeat;background-size: 32px;opacity: 0.6;}
 .case3 .modal-dialog .modal-content .modal-body .modal-imgbox .close-btn:hover{opacity: 1;}
-.case3 .modal-dialog .modal-content .modal-body .modal-imgbox .hide-btn{background: unset;position: absolute;bottom:8px;right:8px;border-radius: 8px;background: linear-gradient(195deg, #F2F2F2 29.92%, #F2F2F2 109.75%), linear-gradient(195deg, #D9D9D9 29.92%, #E2E2E2 109.75%);color: #00000095;font-size: 15px;font-weight: 600;line-height: 100%; /* 18px */padding:6px 10px;}
+.case3 .modal-dialog .modal-content .modal-body .modal-imgbox .hide-btn{background: unset;position: absolute;bottom:8px;right:8px;border-radius: 8px;background: linear-gradient(195deg, #F2F2F2 29.92%, #F2F2F2 109.75%), linear-gradient(195deg, #D9D9D9 29.92%, #E2E2E2 109.75%);color: #00000095;font-size: 14px;font-weight: 600;line-height: 100%; /* 18px */padding:6px 10px;}
 .case3 .modal-dialog .modal-content .modal-body .modal-imgbox .hide-btn:hover{filter:brightness(110%)}
 
 /* 대단해요! 오늘의 PLAN 100% 달성했어요. */

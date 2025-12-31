@@ -269,7 +269,8 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
 		HashMap<String, Object> map = new HashMap<String, Object>();
 
 		log.debug("sbUserId      : "+paramMap.get("sbUserId"));
-		
+		log.debug("parentName      : "+paramMap.get("parentName"));
+
 		log.debug("chatClassId         : "+paramMap.get("chatClassId"));
 		log.debug("chatClassDetailId   : "+paramMap.get("chatClassDetailId"));
 
@@ -390,6 +391,7 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
 				if(15 <= hour){
 					List<Map<String, Object>> listMap = webClassUserRelationSqlMapDAO.selectClassUserRelation(paramMap);
 					String sbUserId = String.valueOf(String.valueOf(listMap.get(0).get("sbUserId")));
+					String parentName = String.valueOf(paramMap.get("parentName"));
 					String userName = String.valueOf(String.valueOf(listMap.get(0).get("userName")));
 					String startDate = String.valueOf(String.valueOf(listMap.get(0).get("startDate")));
 					String notificationTalkYn = String.valueOf(String.valueOf(listMap.get(0).get("notificationTalkYn")));
@@ -404,7 +406,7 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
 
 					if(0==checkMessageListMapSize && ("Y").equals(notificationTalkYn)){
 						// 템플릿 조회
-						String templateCode = "024090000586";
+						String templateCode = "025120000601";
 						paramMap.put("templateCode", templateCode);
 						List<Map<String, Object>> templateListMap = webKakaoTemplateSqlMapDAO.selectKakaoTemplate(paramMap);
 						String kakaoContent = String.valueOf(templateListMap.get(0).get("content"));
@@ -437,6 +439,7 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
 
 						// 알림톡 내용
 						String content = kakaoContent;
+						content = content.replace("#{학부모명}", parentName);
 						content = content.replace("#{학생명}", userName);
 						content = content.replace("#{입장시간}", startDate);
 						kakaoInsertParamMap.put("content",content);

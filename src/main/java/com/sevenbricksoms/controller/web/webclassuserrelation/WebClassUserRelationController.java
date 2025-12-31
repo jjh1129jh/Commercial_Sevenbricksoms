@@ -453,6 +453,7 @@ public class WebClassUserRelationController extends ManagerDraftAction{
 				return null;
 			}else{
 				paramMap.put("sbUserId", String.valueOf(userMap.get("sbUserId")));
+				paramMap.put("parentName", String.valueOf(userMap.get("parentName")));
 				paramMap.put("regId", String.valueOf(userMap.get("sbUserId")));
 				paramMap.put("modId", String.valueOf(userMap.get("sbUserId")));
 				map = webClassUserRelationService.insertClassUserRelation(paramMap);

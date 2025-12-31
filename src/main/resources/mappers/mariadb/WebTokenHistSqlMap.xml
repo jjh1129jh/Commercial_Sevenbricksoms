@@ -34,6 +34,7 @@
               ,STH.SB_USER_ID      AS "sbUserId"
               ,SU.SB_COMPANY_ID    AS "sbCompanyId"
               ,SU.NAME             AS "userName"
+              ,SU.PARENT_NAME      AS "parentName"
               ,IFNULL((SELECT CCLSR.SB_LINK_SERVICE_ID
                          FROM CHAT_USER_LINK_SERVICE_RELATION AS CCLSR
                         WHERE CCLSR.USE_YN = 'Y'

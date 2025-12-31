@@ -106,6 +106,7 @@ public class WebTokenHistServiceImpl implements WebTokenHistService {
 							map.put("sbCompanyId", listMap.get(0).get("sbCompanyId"));
 							map.put("sbUserId", listMap.get(0).get("sbUserId"));
 							map.put("userName", listMap.get(0).get("userName"));
+							map.put("parentName", listMap.get(0).get("parentName"));
 							map.put("sbManagerId", listMap.get(0).get("sbManagerId"));
 							map.put("managerName", listMap.get(0).get("managerName"));
 							map.put("userType", listMap.get(0).get("userType"));

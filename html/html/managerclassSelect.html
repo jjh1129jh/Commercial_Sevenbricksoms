@@ -47,8 +47,6 @@
     <link rel="stylesheet" href="../css/web/managerclass/managerclassSelectModal.css?v1.1">
     <link rel="stylesheet" href="../css/web/managerclass/managerclassSelectModal_style.css?v1.0">
     <link rel="stylesheet" href="../js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.css">
-
-
 </head>
 
 <body class="" style="">
@@ -93,6 +91,10 @@
                 <div class="screen_box">
                     <div class="screen"><video id="localVideo" autoplay="" muted="" style="width:100%; height:100%;"></video></div>
                     <p class="user" id="averageOutgoingBitrate_manager">-</p>
+                </div>
+                <div class="button_box">
+                    <button class="cam_btn cam_off active">자리 비우기</button>
+                    <button class="cam_btn cam_on">활성화 하기</button>
                 </div>
             </article>
 
@@ -164,6 +166,7 @@
                                 <button onclick="fn_selectListTodoUserIntro('U175575658578400000028061')">학습내역</button>
                                 <button class="chatting-one" data-userid="U175575658578400000028061" data-username="홍길동" data-chatsessionid="wq0s30du">상담하기</button>
                                 <button onclick="fn_updateMemoIntro('U175575658578400000028061')">메모장</button>
+                                <button class="check_schedule" onclick="window.open('userScheduleViewer.html', '_blank');">주간스케줄 확인하기</button>
                             </div>
                         </li>
                     </ul>

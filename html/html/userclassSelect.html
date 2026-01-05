@@ -920,10 +920,29 @@
                         
                     </div>
                     <div class="screen_box manager"> <!--퍼블 acitve 클래스 CSS있음 after 갈색 테두리-->
-                        <div class="screen"> 
-                            <video id="localVideo" autoplay="" muted="" style="width:100%; height:100%;"></video>
+                        <!-- 선생님 연결중 -->
+                        <div class="connection_success active">
+                            <div class="screen"> 
+                                <video id="localVideo" autoplay="" muted="" style="width:100%; height:100%;"></video>
+                            </div>
+                            <p class="user managerName">사용자이름</p>
                         </div>
-                        <p class="user managerName">사용자이름</p>
+                        <!-- 선생님 로그아웃 -->
+                        <div class="connection_logout info">
+                            <img src="../image/icon_connection_logout.svg" alt="로그아웃상태">
+                            <p>선생님이 아직<br>로그인하지 않았어요.</p>
+                        </div>
+                        <!-- 선생님 연결안됨 -->
+                        <div class="connection_fail info">
+                            <img src="../image/icon_connection_fail.svg" alt="연결안됨">
+                            <p>선생님과 연결 중입니다<br>[새로고침] 또는 네트워크 상태를<br>확인해 주세요.</p>
+                        </div>
+                        <!-- 선생님 연결대기 -->
+                        <div class="connection_waiting info">
+                            <img src="../image/icon_connection_waiting.svg" alt="대기상태">
+                            <p>선생님이 잠시 자리를 비웠어요<br>곧 돌아오실 거예요.</p>
+                        </div>
+
                     </div>
                     <div class="screen_box student"> <!--퍼블 acitve 클래스 CSS있음 after 노란 테두리-->
                         <div class="screen">
@@ -2960,7 +2979,7 @@
                                                         <div class="con_bottom">
                                                             <span>학습범위는 어디까지 정해야하는 것인가 학습범위는 어디까지</span>
                                                             <p class="manual_done done"><img src="../image/icon_done.svg" alt="완료">완료까지 <span class="done_time">20분</span> 걸렸어요!</p> <!--퍼블 PLAN 만들기탭 완료여부 체크 시-->
-                                                            <!-- <p class="auto_done done"><img src="../image/icon_autoTime.svg" alt="완료">완료까지 <span class="done_time">20분 30초</span> 걸렸어요!</p> --> <!--퍼블 DO 공부하기탭 완료 시-->
+                                                            <p class="auto_done done"><img src="../image/icon_autoTime.svg" alt="완료">완료까지 <span class="done_time">20분 30초</span> 걸렸어요!</p> <!--퍼블 DO 공부하기탭 완료 시-->
                                                         </div>
                                                     </div>
                                                     <div class="check_reason">

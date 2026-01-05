@@ -1,3 +1,17 @@
+/* 퇴근하기 */
+.leave_work.fade .modal-dialog { width:300px; margin:0; display:table; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); transition: all 0.2s ease-in-out 0s; z-index:1; background:none; }
+.leave_work .modal-dialog .modal-content { width:100%; padding:20px; border:none; border-radius:20px; float:left; }
+.leave_work .modal-dialog .modal-content .modal-body { padding:40px 15px 30px 15px; }
+.leave_work .modal-dialog .modal-content .modal-body .notice { font-size:16px; text-align:center; }
+.leave_work .modal-dialog .modal-content .modal-body .notice .red { display:inline-block; margin-top:10px; color:red; }
+.leave_work .modal-dialog .modal-content .modal-footer { border:0; }
+.leave_work .modal-dialog .modal-content .modal-footer .button_box { width:100%; display:table; }
+.leave_work .modal-dialog .modal-content .modal-footer .button_box button { width:calc((100% - 10px) / 2); border-radius:20px; float:left; }
+.leave_work .modal-dialog .modal-content .modal-footer .button_box button.yes_btn { color:#fff; background:#1E869F; }
+.leave_work .modal-dialog .modal-content .modal-footer .button_box button.no_btn { margin-left:10px; color:#1E869F; border:1px solid #1E869F; background:none; }
+.leave_work .modal-dialog .modal-content .modal-footer .button_box.processing { text-align:center; }
+.leave_work .modal-dialog .modal-content .modal-footer .button_box.processing button.yes_btn { float:none; }
+
 /* 상담진행 */
 .advice.fade .modal-dialog { width:300px; margin:0; display:table; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); transition: all 0.2s ease-in-out 0s; z-index:1; background:none; }
 .advice .modal-dialog .modal-content { width:100%; padding:20px; border:none; border-radius:20px; float:left; }
@@ -45,6 +59,7 @@
 .connect_student .modal-dialog .modal-content .modal-header .button_box .close_btn { padding:0; background:none; }
 .connect_student .modal-dialog .modal-content .modal-body { padding:15px; }
 .connect_student .modal-dialog .modal-content .modal-body p { color:#1E869F; }
+.connect_student .modal-dialog .modal-content .modal-body p span {color:#1E869F;}
 .connect_student .modal-dialog .modal-content .modal-body .table_box { height:450px; margin-top:15px; overflow-y:auto; }
 .connect_student .modal-dialog .modal-content .modal-body .table_box table { width:100%; }
 .connect_student .modal-dialog .modal-content .modal-body .table_box table thead tr th { padding:0 10px; text-align:center; line-height:40px; position:sticky; top:0; background:#F9F9F9; }
@@ -62,6 +77,7 @@
 .out_student .modal-dialog .modal-content .modal-header .button_box .close_btn { padding:0; background:none; }
 .out_student .modal-dialog .modal-content .modal-body { padding:15px; }
 .out_student .modal-dialog .modal-content .modal-body p { color:#e72e2e; }
+.out_student .modal-dialog .modal-content .modal-body p span {color:#e72e2e;}
 .out_student .modal-dialog .modal-content .modal-body .table_box { height:450px; margin-top:15px; overflow-y:auto; }
 .out_student .modal-dialog .modal-content .modal-body .table_box table { width:100%; }
 .out_student .modal-dialog .modal-content .modal-body .table_box table thead tr th { padding:0 10px; text-align:center; line-height:40px; position:sticky; top:0; background:#F9F9F9; }
@@ -81,6 +97,7 @@
 .project_wrap .advice_screen .advice_screen_content .student_info .student_info_top .button_box { float:right; }
 .project_wrap .advice_screen .advice_screen_content .student_info .student_info_top .button_box .end_btn { padding:0 10px; border-radius:20px; color:#fff; line-height:25px; background:#1E869F; }
 .project_wrap .advice_screen .advice_screen_content .student_info .student_info_top .button_box .end_btn:hover { background:#207b91; }
+.project_wrap .advice_screen .advice_screen_content .student_info .student_info_top .button_box .control_btn { padding:0 10px; border:1px solid #1E869F; border-radius:20px; color:#1E869F; font-weight:700; line-height:25px; background:none; }
 .project_wrap .advice_screen .advice_screen_content .student_info .student_bottom { padding:10px 0; }
 .project_wrap .advice_screen .advice_screen_content .student_info .student_bottom p:last-child { margin-top:5px; }
 .project_wrap .advice_screen .advice_screen_content .student_info .student_bottom p span { padding-left:10px; margin-left:10px; position:relative; }
@@ -101,7 +118,6 @@
 .project_wrap .advice_screen .advice_screen_content .chat_box .chat_content .me_box .speech_bubble { max-width:80%; padding:3px 8px; border-radius: 10px 10px 0 10px; text-align:left; display:inline-block; background:#CEEAD3; }
 .project_wrap .advice_screen .advice_screen_content .chat_box .chat_content .you_box .student_name { margin-bottom:2px; font-size:12px; }
 .project_wrap .advice_screen .advice_screen_content .chat_box .chat_content .you_box .speech_bubble { max-width:80%; padding:3px 8px; border-radius: 10px 10px 10px 0; display:inline-block; background:#E9EAEF; }
-
 
 /* 메모장 */
 .memo { transition: all 0.2s ease-in-out 0s; }

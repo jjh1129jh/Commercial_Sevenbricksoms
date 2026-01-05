@@ -1,7 +1,1 @@
-/* bradley 추가 시작 */
-.project_wrap .advice_screen .advice_screen_content .student_info .student_info_top .button_box .control_btn { padding:0 10px; border:1px solid #1E869F; border-radius:20px; color:#1E869F; font-weight:700; line-height:25px; background:none; }
-
-.connect_student .modal-dialog .modal-content .modal-body p span {color:#1E869F;}
-
-.out_student .modal-dialog .modal-content .modal-body p span {color:#e72e2e;}
-/* bradley 추가 종료 */
+/* 해당 CSS 내용 managerclassSelectModal.css에 통합 */

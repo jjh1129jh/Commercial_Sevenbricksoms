@@ -1,6 +1,17 @@
 * {
     font-family: 'Wanted Sans', sans-serif;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box; text-shadow:none; color:#404040;
 }
+
+html {overflow: visible;}
+body {font-family:"Noto Sans KR", sans-serif;}
+a {cursor:pointer !important;}
+a:hover, a:focus {text-decoration:none;}
+ul {padding:0; margin:0; list-style:none;}
+p {margin:0;}
+button {border:none;}
 
 .h2, h2 {
     font-size: unset;
@@ -21,7 +32,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /********** content_left ************/
 .project_wrap .content_section .content_left {
-    min-width: 320px;
+    min-width: 368px;
     height: calc(100vh - 80px);
     float: left;
     padding: 30px 20px 20px;
@@ -150,18 +161,16 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .project_wrap .content_section .content_left .left_top_article .screen_box.manager .screen{
+    background-image: url("../../../image/Rectangle1.png");
     background-repeat: no-repeat;
     background-size: contain;
     border-radius: 16px 16px 0 0;
-    background-color: #222222;
-    overflow: hidden;
 }
 
 .project_wrap .content_section .content_left .left_top_article .screen_box.student .screen{
+    background-image: url("../../../image/Rectangle2.png");
     background-repeat: no-repeat;
     background-size: contain;
-    background-color: #3D3D3D;
-    overflow: hidden;
 }
 
 .project_wrap .content_section .content_left .left_top_article .screen_box .user {
@@ -177,6 +186,59 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.60);
 }
+
+/* 선생님 전용 */
+.project_wrap .content_section .content_left .left_top_article .screen_box.manager .connection_success {display: none;}
+.project_wrap .content_section .content_left .left_top_article .screen_box.manager .connection_logout {display: none;}
+.project_wrap .content_section .content_left .left_top_article .screen_box.manager .connection_fail {display: none;}
+.project_wrap .content_section .content_left .left_top_article .screen_box.manager .connection_waiting {display: none;}
+.project_wrap .content_section .content_left .left_top_article .screen_box.manager .connection_success.active {display: block;}
+
+.project_wrap .content_section .content_left .left_top_article .screen_box.manager .connection_logout.active {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-direction: column;
+    gap: 13px;
+}
+.project_wrap .content_section .content_left .left_top_article .screen_box.manager .connection_fail.active {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-direction: column;
+    gap: 13px;
+}
+.project_wrap .content_section .content_left .left_top_article .screen_box.manager .connection_waiting.active {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-direction: column;
+    gap: 13px;
+}
+.project_wrap .content_section .content_left .left_top_article .screen_box.manager .info {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding:0 40px;
+    border-radius: 16px 16px 0 0;
+    background: #F4F4F4;
+    background-image: url("../../../image/manager_bg.png");
+    background-size: 72%;
+    background-repeat: no-repeat;
+    background-position-x: right;
+}
+.project_wrap .content_section .content_left .left_top_article .screen_box.manager .info img{
+    width:38px;
+}
+.project_wrap .content_section .content_left .left_top_article .screen_box.manager .info p{
+    color: #A1A1A1;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 160%; /* 22.4px */
+}
+/* 선생님 전용 */
 
 .project_wrap .content_section .content_left .left_top_article .shareBtn{
     width:100%;
@@ -1193,7 +1255,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .project_wrap .content_section .content_right article .tab-content .week .table_box_top .table_box_top_whiteBox .btn_area_right .reset_btn p{
     color: #A4A4A4;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 500;
     line-height: 100%; /* 12px */
     letter-spacing: -0.12px;
@@ -1343,14 +1405,14 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.etc {background : #FFF4EE;}
 .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.sleep {background : #D5E3FD;}
 
-.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.school > span{background-image : url("../../../image/planner_icon_school.svg"); background-repeat: no-repeat; background-size: contain;}
-.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.academy > span{background-image : url("../../../image/planner_icon_academy.svg"); background-repeat: no-repeat; background-size: contain;}
-.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.samhago > span{background-image : url("../../../image/planner_icon_samhago.svg"); background-repeat: no-repeat; background-size: contain;}
-.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.homework > span{background-image : url("../../../image/planner_icon_homework.svg"); background-repeat: no-repeat; background-size: contain;}
-.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.workout > span{background-image : url("../../../image/planner_icon_workout.svg"); background-repeat: no-repeat; background-size: contain;}
-.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.free > span{background-image : url("../../../image/planner_icon_free.svg"); background-repeat: no-repeat; background-size: contain;}
-.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.etc > span{background-image : url("../../../image/planner_icon_etc.svg"); background-repeat: no-repeat; background-size: contain;}
-.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.sleep > span{background-image : url("../../../image/planner_icon_sleep.svg"); background-repeat: no-repeat; background-size: contain;}
+.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.school > span{background-image : url("../../../image/planner_icon_1.svg"); background-repeat: no-repeat; background-size: contain;}
+.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.academy > span{background-image : url("../../../image/planner_icon_2.svg"); background-repeat: no-repeat; background-size: contain;}
+.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.samhago > span{background-image : url("../../../image/planner_icon_3.svg"); background-repeat: no-repeat; background-size: contain;}
+.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.homework > span{background-image : url("../../../image/planner_icon_4.svg"); background-repeat: no-repeat; background-size: contain;}
+.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.workout > span{background-image : url("../../../image/planner_icon_5.svg"); background-repeat: no-repeat; background-size: contain;}
+.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.free > span{background-image : url("../../../image/planner_icon_6.svg"); background-repeat: no-repeat; background-size: contain;}
+.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.etc > span{background-image : url("../../../image/planner_icon_7.svg"); background-repeat: no-repeat; background-size: contain;}
+.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.sleep > span{background-image : url("../../../image/planner_icon_8.svg"); background-repeat: no-repeat; background-size: contain;}
 
 .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.school > p {color : #009D5B;}
 .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell.academy > p {color : #D82047;}
@@ -2226,6 +2288,7 @@ body.dragging * {
     filter: brightness(98%);
 }
 
+
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container{margin-top:28px;}
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea{
@@ -2798,6 +2861,7 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item[disabled] .saveBtn,
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item[disabled] .review_closeBtn,
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item[disabled] .closeBtn{opacity: 0;pointer-events: none;}
+
 /* 수정 버튼 활성화 이전 수정요소들 안보이게 */
 .modify{display: none;}
 /* 공통 적용 */
@@ -2919,7 +2983,7 @@ body.dragging * {
 }
 
 .scroll_box::-webkit-scrollbar {
-    width: 4px;
+    width: 4px;  
 }
 
 .scroll_box::-webkit-scrollbar-thumb {
@@ -3034,7 +3098,7 @@ body.dragging * {
     font-weight: 600;
     font-size: 16px;
     line-height: 100%;
-    letter-spacing: -0.16px;
+    letter-spacing: -0.16px; 
     display: flex;
     align-items: center;
 }
@@ -3077,7 +3141,7 @@ body.dragging * {
     font-weight: 400;
     font-size: 16px;
     line-height: 100%;
-    letter-spacing: -0.16px;
+    letter-spacing: -0.16px; 
     display: flex;
     align-items: center;
 }
@@ -3096,14 +3160,14 @@ body.dragging * {
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_register .scroll_box .period_select {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom:14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom:14px;
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_register .scroll_box .period_select input {
-    display: none;
+  display: none;
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_register .scroll_box .period_select label {
@@ -3126,8 +3190,8 @@ body.dragging * {
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_register .scroll_box .period_select input:checked + label p {
-    color:#3A3A3A;
-    font-weight: 600;
+  color:#3A3A3A;
+  font-weight: 600;
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_register .scroll_box .period_select input:checked + label.week_1,
@@ -3151,7 +3215,7 @@ body.dragging * {
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_register .scroll_box .direct_area_left{
-    width:calc(50% - 7px);
+    width:calc(50% - 7px);  
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -3190,7 +3254,7 @@ body.dragging * {
     line-height: 100%; /* 16px */
 }
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_register .scroll_box .direct_area_right{
-    width:calc(50% - 7px);
+    width:calc(50% - 7px);  
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -3320,7 +3384,7 @@ body.dragging * {
     font-weight: 400;
     font-size: 16px;
     line-height: 100%;
-    letter-spacing: -0.16px;
+    letter-spacing: -0.16px; 
     display: flex;
     align-items: center;
 }
@@ -3363,7 +3427,7 @@ body.dragging * {
     font-weight: 400;
     font-size: 16px;
     line-height: 100%;
-    letter-spacing: -0.16px;
+    letter-spacing: -0.16px; 
     display: flex;
     align-items: center;
 }
@@ -3444,7 +3508,7 @@ body.dragging * {
     padding-right:12px;
 }
 .todayPlan-ul::-webkit-scrollbar {
-    width: 4px;
+    width: 4px;  
 }
 
 .todayPlan-ul::-webkit-scrollbar-thumb {
@@ -3667,42 +3731,42 @@ body.dragging * {
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_modify .li_setting .radio-group .radio-item input {
-    position: absolute;
-    opacity: 0;
-    cursor: pointer;
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_modify .li_setting .radio-group .custom-radio {
-    height: 16px;
-    width: 16px;
-    background-color: transparent;
-    border: 1px solid #11BEBE;
-    border-radius: 50%;
-    margin-right: 9px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    transition: border-color 0.2s;
-    box-sizing: border-box;
+  height: 16px;
+  width: 16px;
+  background-color: transparent;
+  border: 1px solid #11BEBE;
+  border-radius: 50%;
+  margin-right: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_modify .li_setting .radio-group .radio-item input:checked ~ .custom-radio {
-    border-color: #00bcd4;
+  border-color: #00bcd4;
 }
 
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_modify .li_setting .radio-group .custom-radio:after {
-    content: "";
-    display: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #11BEBE;
+  content: "";
+  display: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #11BEBE;
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_modify .li_setting .radio-group .radio-item input:checked ~ .custom-radio:after {
-    display: block;
+  display: block;
 }
 
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_modify .li_setting .radio-group .label-text {
@@ -3810,7 +3874,7 @@ body.dragging * {
     font-weight: 600;
     font-size: 16px;
     line-height: 100%;
-    letter-spacing: -0.16px;
+    letter-spacing: -0.16px; 
     display: flex;
     align-items: center;
 }
@@ -3853,7 +3917,7 @@ body.dragging * {
     font-weight: 400;
     font-size: 16px;
     line-height: 100%;
-    letter-spacing: -0.16px;
+    letter-spacing: -0.16px; 
     display: flex;
     align-items: center;
 }
@@ -3880,7 +3944,7 @@ body.dragging * {
 }
 
 .tab_modify .li_setting .period_select input {
-    display: none;
+  display: none;
 }
 
 .tab_modify .li_setting .period_select label {
@@ -3903,8 +3967,8 @@ body.dragging * {
 }
 
 .tab_modify .li_setting .period_select input:checked + label p {
-    color:#3A3A3A;
-    font-weight: 600;
+  color:#3A3A3A;
+  font-weight: 600;
 }
 
 .tab_modify .li_setting .period_select input:checked + label.week_1,
@@ -3928,7 +3992,7 @@ body.dragging * {
 }
 
 .tab_modify .li_setting .direct_area_left{
-    width:calc(50% - 7px);
+    width:calc(50% - 7px);  
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -3954,7 +4018,7 @@ body.dragging * {
     padding:0 16px;
 }
 .tab_modify .li_setting .direct_area_right{
-    width:calc(50% - 7px);
+    width:calc(50% - 7px);  
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -4071,7 +4135,7 @@ body.dragging * {
     font-weight: 400;
     font-size: 16px;
     line-height: 100%;
-    letter-spacing: -0.16px;
+    letter-spacing: -0.16px; 
     display: flex;
     align-items: center;
 }
@@ -4114,7 +4178,7 @@ body.dragging * {
     font-weight: 400;
     font-size: 16px;
     line-height: 100%;
-    letter-spacing: -0.16px;
+    letter-spacing: -0.16px; 
     display: flex;
     align-items: center;
 }
@@ -4579,6 +4643,7 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_right .inner-circle > .start{
     left:52%
 }
+
 
 .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom{
     display: flex;
@@ -5133,7 +5198,7 @@ body.dragging * {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    gap:57px;
+    gap:36px;
 }
 .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_reason .reason_done > div > p,
 .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_reason .reason_undone > div > p{
@@ -5646,13 +5711,15 @@ body.dragging * {
 /* qhd 보다 높은 해상도 */
 @media only screen and (min-width:2561px){
     .project_wrap .content_section .content_right article {
-        padding: 45px 6.65%;
+        padding:45px 6.65%;
     }
 }
 
 /* 고해상도 태블릿 */
 @media only screen and (max-width:1480px) {
     .project_wrap .content_section .content_left{min-width: 310px;}
+    .project_wrap .content_section .content_left .left_top_article .screen_box.manager .info{padding:0 30px;}
+    .project_wrap .content_section .content_left .left_top_article .screen_box.manager .info p{font-size: 13px;}
     .project_wrap .content_section .content_right{margin-left:310px;}
     .project_wrap .content_section .content_right article {padding:4% 45px 14%;}
     .project_wrap .content_section .content_right article .call div > div{left:25%;}
@@ -5669,6 +5736,7 @@ body.dragging * {
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_heatmap th{font-size: 14px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell{gap: 4px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell > p{font-size: 10px;}
+
     /* WEEK 주간스케줄 */
 
     /* PLAN 만들기 */
@@ -5699,7 +5767,6 @@ body.dragging * {
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-list .dropdown-item{
         font-size: 14px;
     }
-
     .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_modify .todayPlan-ul{
         max-height: 460px;
     }

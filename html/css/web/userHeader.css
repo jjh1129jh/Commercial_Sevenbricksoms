@@ -60,10 +60,10 @@
     background-color: unset !important
 }
 
-.project_wrap .header_section .header_content .header_left .BtnArticle1 img{width:6.875vw;}
-.project_wrap .header_section .header_content .header_left .BtnArticle2 img{width:6.77vw;}
-.project_wrap .header_section .header_content .header_left .BtnArticle3 img{width:4.7395vw;}
-.project_wrap .header_section .header_content .header_left .BtnArticle4 img{width:3.8vw;}
+.project_wrap .header_section .header_content .header_left .BtnArticle1 img{width:6.875vw;max-width: 132px;}
+.project_wrap .header_section .header_content .header_left .BtnArticle2 img{width:6.77vw;max-width: 130px;}
+.project_wrap .header_section .header_content .header_left .BtnArticle3 img{width:4.7395vw;max-width: 91px;}
+.project_wrap .header_section .header_content .header_left .BtnArticle4 img{width:3.8vw;max-width: 73px;}
 /*header_center*/
 .project_wrap .header_section .header_content .header_center {
     position:absolute;

@@ -282,6 +282,10 @@
                 clearInterval(this.interval);
                 this.isRunning = false;
                 this.alertAudio.pause();
+
+                if (window.DoStudy) {
+                    window.DoStudy.updateTimerUI();
+                }
             },
 
             reset: function() {

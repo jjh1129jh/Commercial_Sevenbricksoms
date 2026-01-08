@@ -290,19 +290,15 @@ $(function() {
                 $completeBtn.hide();
             }
 
-            if (DO_STUDY_TIMER.isRunning) {
-                $('.start').hide(); $('.pause').show();
-            } else {
-                $('.start').show(); $('.pause').hide();
-            }
-
-            // 모래시계
+            // 시작,정지 버튼 & 모래시계
             if (DO_STUDY_TIMER.isRunning) {
                 $hourglass.addClass('active');
-                $('.start').hide(); $('.pause').show();
+                $('.start').hide();
+                $('.pause').show();
             } else {
                 $hourglass.removeClass('active');
-                $('.start').show(); $('.pause').hide();
+                $('.start').show();
+                $('.pause').hide();
             }
 
             let min = Math.floor(DO_STUDY_TIMER.currentSeconds / 60);

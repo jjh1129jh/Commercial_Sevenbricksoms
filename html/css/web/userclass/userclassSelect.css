@@ -4561,7 +4561,7 @@ body.dragging * {
 }
 
 .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .field .field_source ,
-.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .field .field_subject {display: inline-flex;padding: 6px;align-items: center;gap: 5px;border-radius: 999px;background: #F4F4F4;}
+.project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .field .field_subject {display: inline-flex;padding: 6px 10px;align-items: center;gap: 5px;border-radius: 999px;background: #F4F4F4;}
 
 .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .field .field_source > span,
 .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .field .field_subject > span{

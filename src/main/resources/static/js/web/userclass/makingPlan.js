@@ -144,8 +144,8 @@ $(function() {
                     <div class="dropdown-list">${TEMPLATES.dropdownItems(STATE.categorySubjectList)}</div>
                 </div>
             </div>
-            <div class="cell cell3"><p>교재/콘텐츠</p><input type="text" class="input-content" placeholder="예 : 쎈수학 4-1"></div>
-            <div class="cell cell4"><p>학습 범위</p><input type="text" class="input-range" placeholder="예 : 10 ~ 15 페이지"></div>
+            <div class="cell cell3"><p>교재/콘텐츠</p><input type="text" class="input-content" placeholder="예 : 쎈수학 4-1" maxlength="30"></div>
+            <div class="cell cell4"><p>학습 범위</p><input type="text" class="input-range" placeholder="예 : 10 ~ 15 페이지" maxlength="30"></div>
             <div class="cell cell5">
                 <p>예상 시간</p>
                 <div class="dropdown input-time">
@@ -194,11 +194,11 @@ $(function() {
                     <div class="confirmed">
                         <p class="confirmed-content">${row.contentName}</p><span class="confirmed-range">${row.studyRange}</span>
                     </div>
-                    <input class="modify" name="modContentName" type="text" value="${row.contentName}" placeholder="교재/콘텐츠 수정"/>
+                    <input class="modify" name="modContentName" type="text" value="${row.contentName}" placeholder="교재/콘텐츠 수정" maxlength="30"/>
                 </div>
                 
                 <div class="col col-range">
-                    <input class="modify" name="modStudyRange" value="${row.studyRange}" type="text" placeholder="학습 범위 수정"/>
+                    <input class="modify" name="modStudyRange" value="${row.studyRange}" type="text" placeholder="학습 범위 수정" maxlength="30"/>
                 </div>
                 
                 <div class="col col-review">
@@ -516,11 +516,19 @@ $(function() {
                         modalEvent.warning('', '교재/콘텐츠를 입력해주세요.');
                         return false;
                     }
+                    if (value.length > 30) {
+                        modalEvent.warning('', '교재/콘텐츠는 30자 이하로 등록이 가능합니다.');
+                        return false;
+                    }
                 }
 
                 if (key === 'studyRange') {
                     if (!fn_emptyCheck(value.trim())) {
                         modalEvent.warning('', '학습범위를 입력해주세요.');
+                        return false;
+                    }
+                    if (value.length > 30) {
+                        modalEvent.warning('', '학습범위는 30자 이하로 등록이 가능합니다.');
                         return false;
                     }
                 }

@@ -167,7 +167,7 @@ $(function() {
                                 `<p class="${row.completedType === 'P' ? 'manual_done' : 'auto_done'} done">
                                     ${row.completedType === 'P' ? '<img src="/image/icon_done.svg">' : '<img src="/image/icon_autoTime.svg">'}
                                     ${row.completedType === 'P' ? '계획대로 ' : '완료까지'}
-                                    <span class="done_time">${displayTime.trim()}</span>
+                                    <span class="done_time" style="margin: 0 2px;">${displayTime.trim()}</span>
                                     ${row.completedType === 'P' ? '동안 잘 해냈어요! ' : ' 걸렸어요!'}
                                 </p>`
                             :

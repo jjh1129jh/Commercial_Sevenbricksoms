@@ -102,7 +102,8 @@ $(function() {
                     <p class="text_range">${row.studyRange}</p>
                     <p class="text_time"><span class="time_limit">${row.expectedTime}분</span> 동안 집중해서 완료해봐요! 화이팅!<img src="/image/icon_redFire.svg"></p>
                 </div>
-                <button class="plan_complete snack_btn" data-id="${row.chatPlanId}">완료했습니다!</button>
+                <button class="plan_complete" style="display: none;" data-id="${row.chatPlanId}">완료했습니다!</button>
+                <button class="plan_start" data-id="${row.chatPlanId}">공부 시작하기!</button>
             </div>
             <div class="main_right">
                 <div class="timer_option">
@@ -153,7 +154,7 @@ $(function() {
                         <img src="/image/icon_congratulations.svg" alt="오늘의 플랜 모두 달성">
                         <h2>오늘의 PLAN을 모두 달성했어요!</h2>
                         <p>오늘 정말 훌륭했어요! <br>내가 해낸 것들을 자랑스럽게 확인해봐요.</p>
-                        <!--<button class="go_btn go_check_action">CHECK & ACTION 확인하기</button>-->
+                        <button class="go_btn go_check_action">CHECK & ACTION 확인하기</button>
                     </div> 
                 </div>
             </section>
@@ -164,6 +165,11 @@ $(function() {
     window.DoStudy = {
 
         init: async function() {
+            // 플래너 탭 제어
+            $('#navTabs li').removeClass('active');
+            $('#navTabs li.presentation3').addClass('active');
+            $('#navTabs').attr('class', `nav nav-tabs active3`);
+            $("#snackBar").attr("class",`active3`)
 
             console.log("doStudy init");
 
@@ -211,15 +217,21 @@ $(function() {
                 return;
             }
 
-            // 수행할 플랜이 남은 경우
-            let displayComplete = completed.length + 1; // 현재 진행 중인 것 포함
-            let progress = Math.min(Math.round((displayComplete / STATE.allPlans.length) * 100), 100);
+            // 진행률 계산 로직
+            let completedCount = completed.length; // 실제 완료된 개수
+            let totalCount = STATE.allPlans.length;
+
+            // 현재 진행 중인 플랜의 가중치 계산: 타이머가 0초보다 크면
+            let currentWeight = (DO_STUDY_TIMER.currentSeconds > 0) ? 0.5 : 0;
+
+            // 전체 진행률 = (완료 개수 + 현재 플랜의 진행 가중치) / 전체 개수
+            let progress = Math.floor(((completedCount + currentWeight) / totalCount) * 100);
 
             let stats = {
-                complete: displayComplete,
-                total: STATE.allPlans.length,
+                complete: completedCount, // 표시용은 실제 완료 개수만
+                total: totalCount,
                 progress: progress,
-                isRunning: true
+                isRunning: DO_STUDY_TIMER.isRunning
             };
 
             let currentPlanHtml = TEMPLATES.currentPlan(remaining[0]);
@@ -250,39 +262,61 @@ $(function() {
 
         updateTimerUI: function() {
             let $timeText = $('.timer_option .time');
-            let $progressBar = $('.circle-progress');
-            if ($timeText.length === 0) {
-                return;
-            }
+            let $circleProgress = $('.circle-progress');
 
-            // 재생 & 일시정지 버튼 노출
-            if (DO_STUDY_TIMER.isRunning) {
-                $('.start').hide();
-                $('.pause').show();
+            if ($timeText.length === 0) return;
+
+            const $startBtn = $('.plan_start');
+            const $completeBtn = $('.plan_complete');
+
+            if (DO_STUDY_TIMER.currentSeconds > 0) {
+                $startBtn.hide();
+                $completeBtn.show(); // '완료했습니다!' 노출
             } else {
-                $('.start').show();
-                $('.pause').hide();
+                $startBtn.show();    // '공부 시작하기!' 노출
+                $completeBtn.hide();
             }
 
-            // 00:00부터 증가
+            if (DO_STUDY_TIMER.isRunning) {
+                $('.start').hide(); $('.pause').show();
+            } else {
+                $('.start').show(); $('.pause').hide();
+            }
+
             let min = Math.floor(DO_STUDY_TIMER.currentSeconds / 60);
             let sec = DO_STUDY_TIMER.currentSeconds % 60;
             $timeText.text(`${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`);
 
-            // 원형 프로그래스바 (현재 초 / 전체 초) * 100
-            let progressPercent = (DO_STUDY_TIMER.currentSeconds / DO_STUDY_TIMER.totalSeconds) * 100;
-            if (progressPercent > 100) {
-                progressPercent = 100;
+            let circlePercent = (DO_STUDY_TIMER.currentSeconds / DO_STUDY_TIMER.totalSeconds) * 100;
+            $circleProgress.css('--progress', `${Math.min(circlePercent, 100)}%`);
+
+            // 1초 되는 순간 상단 바 업데이트
+            if (DO_STUDY_TIMER.currentSeconds === 1) {
+                this.refreshTopProgressBar();
             }
 
-            $progressBar.css('--progress', `${progressPercent}%`);
-
-            // 목표 시간 초과 시 폰트 컬러 변경
+            // 목표 시간 초과 시 색상 변경
             if (DO_STUDY_TIMER.totalSeconds > 0 && DO_STUDY_TIMER.currentSeconds >= DO_STUDY_TIMER.totalSeconds) {
                 $timeText.css('color', '#F46969');
             } else {
                 $timeText.css('color', '');
             }
+        },
+
+        // 상단 바 업데이트 로직
+        refreshTopProgressBar: function() {
+            let $mainProgressBar = $('.progress_bar');
+            let $mainProgressText = $('.progress_area p');
+
+            let completedCount = STATE.allPlans.filter(p => p.completeYn === 'Y').length;
+            let totalCount = STATE.allPlans.length;
+
+            // 타이머가 진행 중(1초 이상)이면
+            let currentWeight = (DO_STUDY_TIMER.currentSeconds > 0) ? 0.5 : 0;
+            let totalProgress = Math.floor(((completedCount + currentWeight) / totalCount) * 100);
+
+            $mainProgressBar.css('width', `${totalProgress}%`);
+            $mainProgressText.text(`${totalProgress}%`);
         },
 
         initSortable: function(remainingPlans) {
@@ -350,7 +384,8 @@ $(function() {
             let formData = API.toFormData({
                 chatPlanId: id,
                 completeYn: 'Y',
-                completedTime: completedTime
+                completedTime: completedTime,
+                completedType: 'D'
             });
 
             let res = await API.request(CONFIG.URL.UPDATE, formData);
@@ -368,7 +403,9 @@ $(function() {
                 let remainingPlans = STATE.allPlans.filter(p => p.completeYn !== 'Y');
                 if (remainingPlans.length === 0) {
                     let userName = $('#userName').val();
-                    modalEvent.todoComplete(userName);
+                    modalEvent.todoComplete(userName, function() {
+                        checkAndActionInit();
+                    });
                 }
             }
         },
@@ -384,9 +421,20 @@ $(function() {
 
         event: function() {
             let self = this;
-            $(document).off('.doStudy');
+            STATE.$container.off('.schedule .todayPlan .doStudy .checkAndAction');
 
-            $(document).on('click.doStudy', '.timer-wrapper', function() {
+            // 공부 시작하기 버튼 클릭 시 타이머 시작
+            STATE.$container.on('click.doStudy', '.plan_start', function() {
+                let planId = $(this).data('id');
+                let targetMin = parseInt($('.time_limit').text()) || 0;
+
+                $('.start').hide();
+                $('.pause').show();
+
+                DO_STUDY_TIMER.start(planId, targetMin);
+            });
+
+            STATE.$container.on('click.doStudy', '.timer-wrapper', function() {
                 // 타이머가 작동 중이면 pause 아니면 start
                 if (DO_STUDY_TIMER.isRunning) {
                     $('.start').show();
@@ -405,26 +453,27 @@ $(function() {
             });
 
             // [타이머] 초기화 버튼
-            $(document).on('click.doStudy', '.reset', function(e) {
+            STATE.$container.on('click.doStudy', '.reset', function(e) {
                 e.stopPropagation();
                 $('.start').show();
                 $('.pause').hide();
                 DO_STUDY_TIMER.reset();
+                self.refreshTopProgressBar();
             });
 
             // 완료 버튼
-            $(document).on('click.doStudy', '.plan_complete', function() {
+            STATE.$container.on('click.doStudy', '.plan_complete', function() {
                 self.completePlan($(this).data('id'));
             });
 
             // PLAN 만들기 탭 이동
-            $(document).on('click.doStudy', '.go_today_plan', function() {
-                $('#navTabs li').eq(1).find('a')[0].click();
+            STATE.$container.on('click.doStudy', '.go_today_plan', function() {
+                makingPlanInit();
             });
 
             // Check & Action 탭 이동
-            $(document).on('click.doStudy', '.go_check_action', function() {
-                $('#navTabs li').eq(3).find('a')[0].click();
+            STATE.$container.on('click.doStudy', '.go_check_action', function() {
+                checkAndActionInit();
             });
         }
 

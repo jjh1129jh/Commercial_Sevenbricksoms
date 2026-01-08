@@ -116,6 +116,30 @@ function fn_setTodoComplete(targetId){
     $("#modalBox").append(infoModalHTML);
 }
 
+<!-- C&A 오늘 공부를 자랑해 볼까? Modal 셋팅 -->
+function fn_setShowOff(targetId){
+    var infoModalHTML = '';
+    infoModalHTML += '<div class="modal fade show_off in" id="'+targetId+'" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">'
+    infoModalHTML += '    <div class="modal-dialog">'
+    infoModalHTML += '        <div class="modal-content">'
+    infoModalHTML += '            <div class="modal-body">'
+    infoModalHTML += '                <img src="/image/icon_modal_smile.svg" alt="PLAN 100% 달성">'
+    infoModalHTML += '                    <h3 class="title">오늘 공부를 자랑해 볼까?</h3>'
+    infoModalHTML += '                    <p class="notice"><span class="user_name"></span> (이)가 오늘 <span class="user_total_time"></span> 동안 열심히 공부했어요!<br>계획했던 PLAN을 <span class="user_cur_rate"></span> 만큼 멋지게 해냈어요.<br>이 자랑스러운 결과를 자랑해볼까요?</p>'
+    infoModalHTML += '            </div>'
+    infoModalHTML += '            <div class="modal-footer">'
+    infoModalHTML += '                <div class="button_box">'
+    infoModalHTML += '                    <button class="no_btn">다음에 자랑할게요</button>'
+    infoModalHTML += '                    <button class="yes_btn">지금 바로 자랑하기!</button>'
+    infoModalHTML += '                </div>'
+    infoModalHTML += '            </div>'
+    infoModalHTML += '        </div>'
+    infoModalHTML += '    </div>'
+    infoModalHTML += '</div>'
+
+    $("#modalBox").append(infoModalHTML);
+}
+
 // image Modal 셋팅
 function fn_setImageModal(targetId){
     var successModalHTML = '';
@@ -141,22 +165,27 @@ var modalEvent = {
 		if(target.length < 1){
 			throw new Error("there is no target element !");
 		}
-		
-		// target.find(".modal-header>.modal-name>.title").html(tit);
-        let text = '';
-        if(tit){
-            text = '<span class="title">'+tit+'</span><br>';
+
+        const $modalBody = target.find(".modal-body");
+        const $notice = $modalBody.find(".notice");
+
+        // 기존에 추가된 title이 있다면 중복 방지를 위해 삭제
+        $modalBody.find(".title").remove();
+
+        // 타이틀 처리
+        if (tit) {
+            // .notice 요소 바로 앞에 <h3> 태그를 삽입
+            $notice.before('<h3 class="title">' + tit + '</h3>');
         }
 
-		//엔터 처리
-		var enterMsg = msg.replace(/\r?\n/g, '<br>'); //msg;
-        text += enterMsg;
-		target.find(".modal-body>.notice").html(text);
+        // 메시지(내용) 처리
+        var enterMsg = msg.replace(/\r?\n/g, '<br>');
+        $notice.html(enterMsg);
 
         modalArr.push("commonModal");
         location.hash = 'commonModal';
-	
-		target.modal({keyboard:false, backdrop:'static'});
+
+        target.modal({keyboard:false, backdrop:'static'});
 	},
 	close : function(target){
 		//팝업 지우기
@@ -174,7 +203,7 @@ var modalEvent = {
         });
         $("#modalBox .modal").modal("hide");
 	},
-	success : function(tit, msg, callback){
+	success : function(tit, msg, callback, btnText){
 		//alert 팝업
 		//$(".modal_success .yes_btn").unbind("click");
 		
@@ -191,6 +220,11 @@ var modalEvent = {
 		
 		// 현재 모달 설정
 		var target = $("#"+targetId);
+
+        // 버튼 텍스트
+        if (btnText) {
+            target.find(".yes_btn").html(btnText);
+        }
 		
 		// 모달 열기
 		modalEvent.open(target, tit, msg);
@@ -377,6 +411,54 @@ var modalEvent = {
                     }
                 }
             }
+        });
+    },
+    showOff : function(name, time, rate, callback){
+
+        if($("#modalBox > .popupColored").length > 0){
+            modalEvent.close();
+        }
+
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_showOff"+nowMilli;
+
+        // 모달 셋팅
+        fn_setShowOff(targetId);
+
+        // 현재 모달 설정
+        var target = $("#"+targetId);
+
+        target.find('.user_name').html(`${name}`);
+        target.find('.user_total_time').html(`${time}`);
+        target.find('.user_cur_rate').html(`${rate}%`);
+
+        // 모달 열기
+        if (target.length < 1) {
+            throw new Error("there is no target element !");
+        }
+
+        target.modal({keyboard:false, backdrop:'static'});
+
+        // 모달 이벤트
+        $("#"+targetId+" .yes_btn").click(function(e){
+
+            modalEvent.close();
+
+            if(typeof callback != 'undefined' && callback){
+                if(typeof callback == 'function'){
+                    callback();
+                } else {
+                    if( callback ) {
+                        eval( callback );
+                    }
+                }
+            }
+        });
+
+        // 모달 취소 이벤트
+        $("#"+targetId+" .no_btn").click(function(e){
+            modalEvent.close(target);
         });
     },
     image : function(tit, src, callback){

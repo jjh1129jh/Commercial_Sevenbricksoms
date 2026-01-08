@@ -90,6 +90,10 @@ class UserClassroom {
                 this.handleNewStream(obj);
                 break;
 
+            case 'updated_stats':
+                this.handleNetworkStats(obj);
+                break;
+
             case 'publish_started':
                 this.adaptor.enableStats(obj.streamId, 10000);
                 break;
@@ -117,7 +121,15 @@ class UserClassroom {
 
             case 'screen_share_stopped':
                 this.state.isScreenSharing = false;
-                $('#screenShareBtn').removeClass('active');
+                const $btn = $('#screenShareBtn');
+
+                // 공유 모드 클래스는 무조건 제거
+                $btn.removeClass('share_mod');
+
+                // 상담 중(oneChatRoomId가 없을 때)이 아니라면 active도 제거
+                if (!this.state.oneChatRoomId) {
+                    $btn.removeClass('active');
+                }
                 break;
 
             case 'leavedFromRoom':
@@ -132,7 +144,15 @@ class UserClassroom {
     handleWebRTCError(error, message) {
         if (error.indexOf('already_playing') !== -1) return; // 무시
 
-        console.error(`[WebRTC Error] ${error}`, message);
+        const errorMap = {
+            'WebSocketNotConnected': 'Server connection lost.',
+            'ScreenSharePermissionDenied': 'Screen sharing permission was denied by the user.',
+            'already_playing': 'Stream is already playing.',
+            'no_stream_exist': 'The requested stream does not exist.'
+        };
+
+        const friendlyMessage = errorMap[error] || 'An unknown error occurred.';
+        console.error(`[WebRTC Error Detail] Code : ${error}, Message : ${friendlyMessage}`, message);
 
         if (error.indexOf('no_stream_exist') !== -1) {
             const failedStreamId = message ? message.streamId : '';
@@ -162,6 +182,21 @@ class UserClassroom {
 
     handleIceConnectionStateChange(obj) {
         const { state, streamId } = obj;
+
+        switch (state) {
+            case 'checking':
+                console.log("[WebRTC State] Attempting to connect...");
+                break;
+            case 'connected':
+                console.log("[WebRTC State] Connection established successfully");
+                break;
+            case 'disconnected':
+                console.error("[WebRTC State] Connection lost temporarily");
+                break;
+            case 'failed':
+                console.error("[WebRTC State] Connection failed.");
+                break;
+        }
 
         // 선생님 연결이 끊긴 경우
         if (streamId === this.state.managerId) {
@@ -245,6 +280,25 @@ class UserClassroom {
         }
     }
 
+    handleNetworkStats(obj) {
+        const { videoBitrate, fractionLost, currentRoundTripTime, streamId } = obj;
+
+        // 패킷 손실이 5% 이상일 때 (인터넷 불안정)
+        if (fractionLost > 0.05) {
+            console.warn(`[Network Warning] ${streamId}: High packet loss detected (${(fractionLost * 100).toFixed(2)}%)`);
+        }
+
+        // 지연 시간(Ping)이 300ms 이상일 때 (느린 연결)
+        if (currentRoundTripTime > 0.3) {
+            console.warn(`[Network Warning] ${streamId}: High latency(Ping) detected (${Math.round(currentRoundTripTime * 1000)}ms)`);
+        }
+
+        // 비트레이트가 너무 낮을 때 (화질 저하 원인)
+        if (videoBitrate < 100) {
+            console.warn(`[Network Warning] ${streamId}: Low bitrate (${videoBitrate}kbps)`);
+        }
+    }
+
     playStream(streamId) {
         if (!this.state.playingStreamIds.has(streamId)) {
             // console.log(`Requesting play for ${streamId}`);
@@ -271,14 +325,25 @@ class UserClassroom {
 
     toggleScreenShare(isEnable) {
         const streamId = this.state.userId;
+        const $btn = $('#screenShareBtn');
+
         if (isEnable) {
             this.adaptor.switchDesktopCaptureWithCamera(streamId);
             this.state.isScreenSharing = true;
-            $('#screenShareBtn').addClass('active');
+
+            // 공유 시작: active와 share_mod 둘 다 추가
+            $btn.addClass('active share_mod');
         } else {
             this.adaptor.switchVideoCameraCapture(streamId);
             this.state.isScreenSharing = false;
-            $('#screenShareBtn').removeClass('active');
+
+            // 공유 중지: share_mod는 무조건 제거
+            $btn.removeClass('share_mod');
+
+            // 상담 중(oneChatRoomId가 있을 때)이 아니라면 active도 제거
+            if (!this.state.oneChatRoomId) {
+                $btn.removeClass('active');
+            }
         }
     }
 
@@ -416,6 +481,7 @@ class UserClassroom {
         } else if (msg.chatType === 'ALL' && msg.classUserRelationList) {
             const rows = msg.classUserRelationList;
             for (const row of rows) {
+                console.log(row)
                 if (row.userId.startsWith('M') && row.roomId === this.state.chatClassDetailId) {
                     this.state.managerId = row.userId;
                     $('#sbManagerId').val(row.userId);
@@ -473,6 +539,7 @@ class UserClassroom {
         $('.chat_box').addClass('chat_start').show();
         $('#classTalkBtn').hide();
         $(".manager, .student").addClass("active");
+        $("#screenShareBtn").addClass("active");
 
         this.selectListClassTalkContent();
 
@@ -505,6 +572,12 @@ class UserClassroom {
         $('.chat_box').removeClass('chat_start').hide();
         $('#classTalkBtn').removeClass('active').show();
         $(".manager, .student").removeClass("active");
+
+        // 화면 공유 중이 아닐 때만 버튼의 active 제거
+        if (!this.state.isScreenSharing) {
+            $('#screenShareBtn').removeClass('active');
+        }
+
         if (this.state.isWebRTCReady) this.adaptor.changeBandwidth(300, this.state.userId);
         this.state.oneChatRoomId = '';
     }
@@ -596,9 +669,12 @@ class UserClassroom {
 
     bindEvents() {
         $('button#screenShareBtn').on('click', (e) => {
-            const $btn = $(e.currentTarget);
-            if ($btn.hasClass('active')) this.toggleScreenShare(false);
-            else this.toggleScreenShare(true);
+            // 클래스 유무가 아니라 실제 공유 상태(state)로 판단
+            if (this.state.isScreenSharing) {
+                this.toggleScreenShare(false);
+            } else {
+                this.toggleScreenShare(true);
+            }
         });
 
         $('button#classTalkBtn').on('click', (e) => {

@@ -22,7 +22,7 @@ $(function() {
         dragEnd: { hour: null, day: null },
         selectedCells: [], // 드래그로 선택된 셀 데이터
 
-        $tabPanel: null,
+        $container: $('#article1 .tab-pane.active'),
         $scheduleBody: null,
         $popup: null
     };
@@ -121,9 +121,13 @@ $(function() {
     let WeeklySchedule = {
 
         init: async function() {
-            console.log("weeklySchedule init");
+            // 플래너 탭 제어
+            $('#navTabs li').removeClass('active');
+            $('#navTabs li.presentation1').addClass('active');
+            $('#navTabs').attr('class', `nav nav-tabs active1`);
+            $("#snackBar").attr("class",`active1`)
 
-            STATE.$tabPanel = $('#article1 .tab-pane.active');
+            console.log("weeklySchedule init");
 
             // 카테고리 로드
             await this.loadCategories();
@@ -163,7 +167,7 @@ $(function() {
         },
 
         renderHeader: function() {
-            STATE.$tabPanel.empty().attr('class', 'tab-pane active week').append(`
+            STATE.$container.empty().attr('class', 'tab-pane active week').append(`
                 <div class="table_box_top">
                     <div class="table_box_top_info">
                         <div class="infoTitle"><img style="width:32px;" src="/image/calendar_green.svg" alt="주간 생활 스케줄"><h2>주간 생활 스케줄</h2></div>
@@ -239,7 +243,7 @@ $(function() {
                     </div>
                 </div>`;
 
-            STATE.$tabPanel.append(`
+            STATE.$container.append(`
                 <div class="table_box">
                     <div class="schedule_wrapper">
                         <table class="schedule_heatmap active">
@@ -269,7 +273,7 @@ $(function() {
                 </div>
             `);
 
-            STATE.$scheduleBody = STATE.$tabPanel.find('.schedule_body');
+            STATE.$scheduleBody = STATE.$container.find('.schedule_body');
             STATE.$popup = $('#selectionPopup');
         },
 
@@ -362,9 +366,9 @@ $(function() {
         event: function() {
             let self = this;
 
-            $(document).off('.schedule');
+            STATE.$container.off('.schedule .todayPlan .doStudy .checkAndAction');
 
-            $(document).on('mousedown.schedule', '.schedule_cell', function(e) {
+            STATE.$container.on('mousedown.schedule', '.schedule_cell', function(e) {
                 if (e.button !== 0) {
                     return;
                 }
@@ -372,15 +376,15 @@ $(function() {
                 self.handleDragStart($(this));
             });
 
-            $(document).on('mouseenter.schedule', '.schedule_cell', function() {
+            STATE.$container.on('mouseenter.schedule', '.schedule_cell', function() {
                 self.handleDragOver($(this));
             });
 
-            $(document).on('mouseup.schedule', function() {
+            STATE.$container.on('mouseup.schedule', function() {
                 self.handleDragEnd();
             });
 
-            $(document).on('mousedown.schedule', function(e) {
+            STATE.$container.on('mousedown.schedule', function(e) {
                 if (!STATE.$popup.is(':visible')) {
                     return;
                 }
@@ -396,7 +400,7 @@ $(function() {
                 }
             });
 
-            $(document).on('click.schedule', '.input_quickly', function() {
+            STATE.$container.on('click.schedule', '.input_quickly', function() {
                 self.saveSchoolTime();
             });
 

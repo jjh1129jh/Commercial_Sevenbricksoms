@@ -59,11 +59,16 @@ class ManagerClassroom {
         try {
             const devices = await navigator.mediaDevices.enumerateDevices();
             const hasVideoInput = devices.some(device => device.kind === 'videoinput');
+            const hasAudioInput = devices.some(device => device.kind === 'audioinput');
+
             if (!hasVideoInput) {
-                modalEvent.warning('', '카메라를 인식하지 못했습니다. 카메라 연결 후 다시 시도해 주세요.');
+                console.error("[Device Error] No camera detected.");
+            }
+            if (!hasAudioInput) {
+                console.warn("[Device Warning] No microphone detected.");
             }
         } catch (err) {
-            console.error("Camera check error:", err);
+            console.error("[Device Error] Failed to access media devices:", err);
         }
     }
 
@@ -145,7 +150,16 @@ class ManagerClassroom {
     handleWebRTCError(error, message) {
         if (error.indexOf('already_playing') !== -1) return; // 무시
 
-        console.error(`[WebRTC Error] ${error}`, message);
+        const errorLogMap = {
+            'publishTimeoutError': 'Failed to start broadcasting (Publish Timeout). Check your firewall.',
+            'WebSocketNotConnected': 'Lost connection to the Media Server (WebSocket).',
+            'streamIdInUse': 'The Stream ID is already in use. Attempting to clear session...',
+            'no_stream_exist': 'Requested student stream does not exist on the server.',
+            'data_store_not_available': 'Media Server storage is unavailable.'
+        };
+
+        const description = errorLogMap[error] || 'An unexpected WebRTC error occurred.';
+        console.error(`[WebRTC Error] ${error}: ${description}`, message);
 
         if (error.indexOf('publishTimeoutError') !== -1) {
             setTimeout(() => {
@@ -172,21 +186,24 @@ class ManagerClassroom {
 
     handleIceConnectionStateChange(obj) {
         const { state, streamId } = obj;
+        const isMe = (streamId === this.state.managerId);
+        const role = isMe ? "Teacher" : `Student (${streamId})`;
 
-        // 학생 연결이 끊긴 경우
-        if (streamId !== this.state.managerId) {
-            if (state === 'disconnected' || state === 'failed' || state === 'closed') {
-                console.warn(`Student(${streamId}) connection lost. Cleaning up...`);
-                this.state.playingStreamIds.delete(streamId);
-                this.adaptor.stop(streamId); // 중지, 재접속 시 다시 play됨
-            }
-        } else {
-            // 선생님 연결 끊김
-            if (state === 'failed' || state === 'disconnected') {
-                console.warn("My connection lost. Trying to republish...");
+        console.log(`[ICE State] ${role} connection state changed to: ${state}`);
+
+        if (state === 'failed' || state === 'disconnected') {
+            if (isMe) {
+                console.error(`[Critical] My connection failed. Attempting to restart publishing...`);
+                // 재시도 로직
                 setTimeout(() => {
-                    if(this.state.isRoomJoined) this.adaptor.publish(this.state.managerId);
+                    if(this.state.isRoomJoined) {
+                        this.adaptor.publish(this.state.managerId);
+                    }
                 }, 2000);
+            } else {
+                console.warn(`[Info] Connection with student ${streamId} lost. Cleaning up stream.`);
+                this.state.playingStreamIds.delete(streamId);
+                this.adaptor.stop(streamId);
             }
         }
     }
@@ -248,12 +265,29 @@ class ManagerClassroom {
     }
 
     handleUpdatedStats(obj) {
-        if (obj.streamId === this.state.managerId) {
+        const { streamId, videoBitrate, fractionLost, currentRoundTripTime } = obj;
+
+        // 선생님 송출 상태 체크
+        if (streamId === this.state.managerId) {
             if (obj.currentOutgoingBitrate) $('#currentOutgoingBitrate_manager').text(obj.currentOutgoingBitrate);
-            if (obj.averageOutgoingBitrate) $('#averageOutgoingBitrate_manager').text(obj.averageOutgoingBitrate);
-        } else {
+
+            // 선생님 업로드 네트워크 불안정 감지
+            if (fractionLost > 0.05) {
+                console.warn(`[Network Warning] (Teacher) upload is unstable. Packet Loss: ${(fractionLost * 100).toFixed(2)}%`);
+            }
+            if (currentRoundTripTime > 0.3) {
+                console.warn(`[Network Warning] (Teacher) latency is high: ${Math.round(currentRoundTripTime * 1000)}ms`);
+            }
+        }
+        // 학생으로부터의 수신 상태 체크
+        else {
             if (obj.currentIncomingBitrate) {
-                $('#enterTime_' + obj.streamId).text(obj.currentIncomingBitrate);
+                $(`#enterTime_${streamId}`).text(obj.currentIncomingBitrate);
+            }
+
+            // 특정 학생의 연결이 느릴 때
+            if (fractionLost > 0.1) {
+                console.warn(`[Network Warning] Student (${streamId}) connection is very unstable. Loss: ${(fractionLost * 100).toFixed(2)}%`);
             }
         }
     }

@@ -10,6 +10,7 @@ import com.sevenbricksoms.dao.web.webclassuserrelation.WebClassUserRelationSqlMa
 import com.sevenbricksoms.dao.web.webkakao.WebKakaoSqlMapDAO;
 import com.sevenbricksoms.dao.web.webkakaotemplate.WebKakaoTemplateSqlMapDAO;
 import com.sevenbricksoms.dao.web.webuser.WebUserSqlMapDAO;
+import com.sevenbricksoms.dao.web.webuserplan.WebUserPlanSqlMapDAO;
 import com.sevenbricksoms.service.web.webclassuserrelation.WebClassUserRelationService;
 import com.sevenbricksoms.util.ValidationCheckUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -28,11 +29,10 @@ import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 
 @Slf4j
@@ -44,6 +44,9 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
 
 	@Autowired
 	private WebUserSqlMapDAO webUserSqlMapDAO;
+
+    @Autowired
+    private WebUserPlanSqlMapDAO webUserPlanSqlMapDAO;
 
     @Autowired
     private SimpMessagingTemplate template;
@@ -557,6 +560,162 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
 			if(true == check){
 				webClassUserRelationSqlMapDAO.updateClassUserRelation(paramMap);
 				map.put("chatClassUserRelationId", paramMap.get("chatClassUserRelationId"));
+
+                // 학습 종료 알림톡
+                LocalDate now = LocalDate.now();
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+                String formatedNow = now.format(formatter);
+
+                paramMap.put("searchDate", formatedNow); // 리포트, 플랜 조회 시 사용
+
+                Map<String, Object> reportMap = webUserPlanSqlMapDAO.selectDailyReport(paramMap);
+                if (reportMap != null && "N".equals(reportMap.get("proudSendYn"))) { // 부모님께 자랑 안했을 때만 종료 알림
+
+                    HashMap<String, Object> selectKakaoMap = new HashMap<String, Object>();
+                    selectKakaoMap.put("sbUserId", paramMap.get("sbUserId"));
+                    selectKakaoMap.put("kakaoType", "END");
+
+                    List<Map<String, Object>> checkMessageListMap = webKakaoSqlMapDAO.selectKakaoSendCheck(selectKakaoMap);
+                    if (checkMessageListMap == null || checkMessageListMap.isEmpty()) { // 오늘 기준 학습 종료 알림 중복 방지
+
+                        List<Map<String, Object>> userListMap = webUserSqlMapDAO.selectUser(paramMap);
+                        String notificationTalkYn = String.valueOf(String.valueOf(userListMap.get(0).get("notificationTalkYn")));
+                        String receiverNumber = String.valueOf(userListMap.get(0).get("parentPhoneNumber"));
+                        String userName = String.valueOf(userListMap.get(0).get("userName"));
+
+                        if ("Y".equals(notificationTalkYn)) {
+                            String tId = String.valueOf(System.currentTimeMillis());
+                            SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                            String tDate = simpleDateFormat.format(Long.parseLong(tId));
+
+                            // 템플릿 조회
+                            String templateCode = "025120000923";
+                            paramMap.put("templateCode", templateCode);
+                            List<Map<String, Object>> templateListMap = webKakaoTemplateSqlMapDAO.selectKakaoTemplate(paramMap);
+                            String kakaoContent = String.valueOf(templateListMap.get(0).get("content"));
+
+                            log.debug("corpNum              :"+corpNum);
+                            log.debug("userId               :"+userId);
+                            log.debug("senderName           :"+senderName);
+                            log.debug("senderPhoneNumber    :"+senderPhoneNumber);
+                            log.debug("receiverNumber       :"+receiverNumber);
+
+                            // 알림톡 등록
+                            HashMap<String, Object> kakaoInsertParamMap = new HashMap<String, Object>();
+                            kakaoInsertParamMap.put("regId",sbUserId);
+                            kakaoInsertParamMap.put("modId",sbUserId);
+                            kakaoInsertParamMap.put("sbUserId",sbUserId);
+                            kakaoInsertParamMap.put("userName",userName);
+                            kakaoInsertParamMap.put("receiver",receiverNumber);
+                            kakaoInsertParamMap.put("templateCode", paramMap.get("templateCode"));
+                            kakaoInsertParamMap.put("state","R");
+                            kakaoInsertParamMap.put("tId", tId);
+                            kakaoInsertParamMap.put("tDate", tDate);
+                            kakaoInsertParamMap.put("sender",senderPhoneNumber);
+                            kakaoInsertParamMap.put("popbillState", 0);
+                            kakaoInsertParamMap.put("kakaoType", "END");
+                            kakaoInsertParamMap.put("chatKakaoId", ("K").concat(String.valueOf(System.currentTimeMillis())));
+
+                            Map<String, Object> planMap = webUserPlanSqlMapDAO.selectPlanStats(paramMap);
+
+                            // 달성률
+                            int totalCount = Integer.parseInt(String.valueOf(planMap.get("totalCount")));
+                            int doneCount = Integer.parseInt(String.valueOf(planMap.get("doneCount")));
+                            int curRate = (totalCount > 0) ? (doneCount * 100 / totalCount) : 0;
+
+                            // 시간 포맷
+                            long totalSeconds = Long.parseLong(String.valueOf(planMap.get("totalSeconds")));
+
+                            long h = totalSeconds / 3600;
+                            long m = (totalSeconds % 3600) / 60;
+                            long s = totalSeconds % 60;
+
+                            List<String> timeParts = new ArrayList<>();
+
+                            if (h > 0) {
+                                timeParts.add(h + "시간");
+                            }
+                            if (m > 0) {
+                                timeParts.add(m + "분");
+                            }
+                            if (s > 0 || timeParts.isEmpty()) {
+                                timeParts.add(s + "초");
+                            }
+
+                            String totalStudyTime = String.join(" ", timeParts);
+
+                            // 완료 목록
+                            String doneList = (planMap.get("doneListStr") != null) ? (String) planMap.get("doneListStr") : "완료된 항목이 없습니다.";
+
+                            // 알림톡 내용
+                            String content = kakaoContent;
+                            content = content.replace("#{학생명}", userName);
+                            content = content.replace("#{총학습시간}", totalStudyTime);
+                            content = content.replace("#{전체개수}", String.valueOf(totalCount));
+                            content = content.replace("#{완료개수}", String.valueOf(doneCount));
+                            content = content.replace("#{달성률}", String.valueOf(curRate));
+                            content = content.replace("#{완료목록}", doneList);
+                            kakaoInsertParamMap.put("content",content);
+                            webKakaoSqlMapDAO.insertKakao(kakaoInsertParamMap);
+
+
+                            // kakao 상태 수정
+                            HashMap<String, Object> kakaoUpdateParamMap = new HashMap<String, Object>();
+                            kakaoUpdateParamMap.put("oldState", "R");
+                            kakaoUpdateParamMap.put("chgState", "G");
+                            kakaoUpdateParamMap.put("modId", sbUserId);
+                            kakaoUpdateParamMap.put("chatKakaoId", kakaoInsertParamMap.get("id"));
+                            kakaoUpdateParamMap.put("sendDateYn", "N");
+                            webKakaoSqlMapDAO.updateKakaoState(kakaoUpdateParamMap);
+                            KakaoReceiver[] receivers = new KakaoReceiver[1];
+
+                            KakaoReceiver msg = new KakaoReceiver();
+                            msg.setReceiverNum(receiverNumber); // 수신번호
+                            msg.setReceiverName(userName);      // 수신자명
+                            msg.setMessage(content);            // 알림톡 템플릿 내용
+
+                            receivers[0] = msg;
+
+                            String receiptNum = "미전송";
+
+                            // 예약전송일시, 형태(yyyyMMddHHmmss)
+                            String sndDT = "";
+
+                            // 전송요청번호
+                            // 파트너가 전송 건에 대해 관리번호를 구성하여 관리하는 경우 사용.
+                            // 1~36자리로 구성. 영문, 숫자, 하이픈(-), 언더바(_)를 조합하여 팝빌 회원별로 중복되지 않도록 할당.
+                            String requestNum = "";
+
+                            // 알림톡 버튼정보를 템플릿 신청시 기재한 버튼정보와 동일하게 전송하는 경우 null 처리.
+                            KakaoButton[] btns = null;
+
+                            // 대체문자 전송유형, 공백-미전송, C-알림톡 내용전송, A-대체문자 내용 전송
+                            String altSendType = "C";
+
+                            try {
+                                receiptNum = kakaoService.sendATS(corpNum, templateCode, senderPhoneNumber, altSendType, receivers, sndDT, userId, requestNum, btns);
+
+                            } catch (PopbillException e){
+                                log.debug("오류 코드   :" + e.getCode());
+                                log.debug("오류 메시지 :" + e.getMessage());
+                            }
+
+                            // kakao 상태 수정
+                            kakaoUpdateParamMap = new HashMap<String, Object>();
+                            kakaoUpdateParamMap.put("oldState", "G");
+                            kakaoUpdateParamMap.put("chgState", "Y");
+                            kakaoUpdateParamMap.put("modId", sbUserId);
+                            kakaoUpdateParamMap.put("chatKakaoId", kakaoInsertParamMap.get("id"));
+                            kakaoUpdateParamMap.put("receiptNum", receiptNum);
+                            kakaoUpdateParamMap.put("sendDateYn", "Y");
+                            webKakaoSqlMapDAO.updateKakaoState(kakaoUpdateParamMap);
+
+                            map.put("msgDesc", "발송 되었습니다.");
+                        }
+
+                    }
+
+                }
 
 				map.put("msgCode", Constants.OK);
 				map.put("msgDesc", "수정되었습니다.");

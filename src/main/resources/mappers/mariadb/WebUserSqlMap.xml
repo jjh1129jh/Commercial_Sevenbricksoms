@@ -20,6 +20,7 @@
 		      ,SU.LOGIN_ID                                           AS "loginId"
 		      ,SU.NAME                                               AS "userName"
 		      ,SU.PARENT_PHONE_NUMBER                                AS "parentPhoneNumber"
+		      ,SU.NOTIFICATION_TALK_YN                               AS "notificationTalkYn"
 		  FROM SB_USER AS SU
 		 WHERE SU.USE_YN = 'Y'
 		   AND SU.SB_USER_ID = #{sbUserId}

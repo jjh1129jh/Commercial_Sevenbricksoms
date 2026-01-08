@@ -23,9 +23,10 @@
         SELECT CHAT_WEEKLY_SCHEDULE_ID
         FROM CHAT_WEEKLY_SCHEDULE
         WHERE SB_USER_ID = #{sbUserId}
-          AND SEASON_TYPE = #{seasonType}
-          AND DAY_OF_WEEK = #{dayOfWeek}
-          AND START_TIME = #{startTime}
+          <if test="seasonType != null and seasonType != ''">AND SEASON_TYPE = #{seasonType}</if>
+          <if test="dayOfWeek != null and dayOfWeek != ''">AND DAY_OF_WEEK = #{dayOfWeek}</if>
+          <if test="startTime != null and startTime != ''">AND START_TIME = #{startTime}</if>
+          <if test="useYn != null and useYn != ''">AND USE_YN = #{useYn}</if>
           LIMIT 1
     </select>
 

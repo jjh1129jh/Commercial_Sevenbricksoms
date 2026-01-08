@@ -12,6 +12,7 @@ $(function() {
     };
 
     let STATE = {
+        today: fn_getToDate(),
         searchDate: fn_getToDate(),
         categoryOriginList: [],
         categorySubjectList: [],
@@ -72,45 +73,60 @@ $(function() {
         },
 
         // 상단 날짜 및 입력 폼 컨테이너
-        layout: (dateStr, displayDate) => `
-            <div class="todayPlan_top">
-                <div class="todayPlan_top_date">
-                    <div>
-                        <button class="date_prevBtn" data-action="prev"></button>
-                        <div class="date_centerArea">
-                            <div class="date">
-                                <span class="month">${displayDate.month}</span>월
-                                <span class="day">${displayDate.day}</span>일
-                                (<span class="dayWeek">${displayDate.week}요일</span>)
+        layout: (dateStr, displayDate) => {
+            let isToday = (STATE.searchDate === STATE.today); // 오늘인지 확인
+
+            return `
+                <div class="todayPlan_top">
+                    <div class="todayPlan_top_date">
+                        <div>
+                            <button class="date_prevBtn" data-action="prev"></button>
+                            <div class="date_centerArea">
+                                <div class="check_date">
+                                    <p class="today_tag ${isToday ? 'active' : ''}">오늘</p>
+                                    <button type="button" class="today_jump ${!isToday ? 'active' : ''}" data-action="today">오늘로 이동하기</button>
+                                </div>
+                                <div class="date">
+                                    <span class="month">${displayDate.month}</span>월
+                                    <span class="day">${displayDate.day}</span>일
+                                    (<span class="dayWeek">${displayDate.week}요일</span>)
+                                </div>
                             </div>
+                            <button class="date_nextBtn" data-action="next"></button>
                         </div>
-                        <button class="date_nextBtn" data-action="next"></button>
+                    </div>
+                    <div class="todayPlan_top_info">
+                        <div class="infoTitle"><img style="width:30px;" src="/image/icon_plan.svg" alt="오늘 plan 만들기"><h2>오늘 PLAN 만들기</h2></div>
                     </div>
                 </div>
-                <div class="todayPlan_top_info">
-                    <div class="infoTitle"><img style="width:30px;" src="/image/icon_plan.svg" alt="오늘 plan 만들기"><h2>오늘 PLAN 만들기</h2></div>
-                </div>
-            </div>
-            <div class="todayPlan_container">
-                <div class="cellArea">
-                    ${TEMPLATES.inputCells()}
-                </div>
-                <section class="todayPlan-list">
-                    <div class="todayPlan-list_header">
-                        <div class="col col-drag"></div>
-                        <div class="col col-source">출처</div>
-                        <div class="col col-subject">과목</div>
-                        <div class="col col-content">교재/콘텐츠 및 학습 범위</div>
-                        <div class="col col-range"></div>
-                        <div class="col col-review"></div>
-                        <div class="col col-time">목표 시간</div>
-                        <div class="col col-modify"></div>
-                        <div class="col col-check">완료여부</div>
+                <div class="todayPlan_container">
+                    <div class="cellArea">
+                        ${TEMPLATES.inputCells()}
                     </div>
-                    <ul class="todayPlan-items"></ul>
-                </section>
-            </div>
-        `,
+                    <section class="todayPlan-list">
+                        <div class="todayPlan-list_header">
+                            <div class="col col-drag"></div>
+                            <div class="col col-source">출처</div>
+                            <div class="col col-subject">과목</div>
+                            <div class="col col-content">교재/콘텐츠 및 학습 범위</div>
+                            <div class="col col-range"></div>
+                            <div class="col col-review"></div>
+                            <div class="col col-time">목표 시간</div>
+                            <div class="col col-modify"></div>
+                            <div class="col col-check">완료여부</div>
+                        </div>
+                        <ul class="todayPlan-items"></ul>
+                    </section>
+                </div>
+                <div class="floating_banner">
+                    <div>
+                        <span>DO 시작하기</span>
+                        <p>계획을 모두 세웠나요? 이제 실천할 시간이에요!</p>
+                    </div>
+                    <button class="do_study_move">공부하러가기<img src="/image/floating_banner_arrow.svg" alt="공부하러가기"></button>
+                </div>
+            `;
+        },
 
         // 입력 폼 (상단)
         inputCells: () => `
@@ -143,10 +159,11 @@ $(function() {
         // 리스트 아이템
         listItem: (row) => {
             let isDone = row.completeYn === 'Y';
+            let isReview = fn_emptyCheck(row.reviewChatPlanId);
             let disabled = isDone ? 'disabled' : ''; // 완료된 항목 드래그 불가 처리
 
             return `
-            <li class="todayPlan-item" data-id="${row.chatPlanId}" ${disabled}>
+            <li class="todayPlan-item ${isReview ? 'review_item' : ''}" data-id="${row.chatPlanId}" ${disabled}>
                 <div class="col col-drag"><span class="drag-handle"><img src="/image/icon_move_dot.svg" alt="이동"></span></div>
                 
                 <div class="col col-source">
@@ -184,7 +201,14 @@ $(function() {
                     <input class="modify" name="modStudyRange" value="${row.studyRange}" type="text" placeholder="학습 범위 수정"/>
                 </div>
                 
-                <div class="col col-review"></div>
+                <div class="col col-review">
+                    ${isReview && row.parentPlanDate ? `
+                        <span class="review">
+                            <span class="month">${row.parentPlanDate.split('-')[1]}</span>월
+                            <span class="day">${row.parentPlanDate.split('-')[2]}</span>일 복습
+                        </span>
+                    ` : ''}
+                </div>
                 
                 <div class="col col-time">
                     <p class="confirmed" data-value="${row.expectedTime}"><img src="/image/icon_targetTime.svg">${row.expectedTime}분</p>
@@ -222,6 +246,11 @@ $(function() {
     let MakingPlan = {
 
         init: async function() {
+            // 플래너 탭 제어
+            $('#navTabs li').removeClass('active');
+            $('#navTabs li.presentation2').addClass('active');
+            $('#navTabs').attr('class', `nav nav-tabs active2`);
+            $("#snackBar").attr("class",`active2`)
 
             console.log("makingPlan init");
 
@@ -235,6 +264,9 @@ $(function() {
 
             STATE.categoryOriginList = originRes.rows || [];
             STATE.categorySubjectList = subjectRes.rows || [];
+
+            // 시작일 오늘
+            STATE.searchDate = STATE.today;
 
             // 레이아웃
             this.renderLayout();
@@ -269,6 +301,9 @@ $(function() {
         },
 
         renderList: function(rows) {
+            // Do 공부하기 배너 제거
+            $('.floating_banner').removeClass('active');
+
             STATE.$listContainer.empty();
 
             if (!rows || rows.length === 0) {
@@ -276,6 +311,19 @@ $(function() {
             } else {
                 let html = rows.map(row => TEMPLATES.listItem(row)).join('');
                 STATE.$listContainer.append(html);
+
+                let isToday = (STATE.searchDate === STATE.today);
+                let isCompleteAll = true;
+                rows.forEach(p => {
+                    if (p.completeYn === 'N') {
+                        isCompleteAll = false;
+                    }
+                });
+
+                // 오늘 기준 완료되지 않은 플랜 있을 시 Do 공부하기 배너 노출
+                if (isToday && !isCompleteAll) {
+                    $('.floating_banner').addClass('active');
+                }
             }
             // Sortable 갱신
             STATE.$listContainer.sortable('refresh');
@@ -283,14 +331,18 @@ $(function() {
 
         // 날짜 변경
         changeDate: async function(direction) {
-            let parts = STATE.searchDate.split('-');
-            let date = new Date(parts[0], parts[1] - 1, parts[2]);
+            if (direction === 'today') {
+                STATE.searchDate = STATE.today;
+            } else {
+                let parts = STATE.searchDate.split('-');
+                let date = new Date(parts[0], parts[1] - 1, parts[2]);
 
-            date.setDate(date.getDate() + (direction === 'next' ? 1 : -1));
+                date.setDate(date.getDate() + (direction === 'next' ? 1 : -1));
 
-            STATE.searchDate = fn_formatToDate(date.getFullYear(), 4) + '-' +
-                fn_formatToDate(date.getMonth() + 1, 2) + '-' +
-                fn_formatToDate(date.getDate(), 2);
+                STATE.searchDate = fn_formatToDate(date.getFullYear(), 4) + '-' +
+                    fn_formatToDate(date.getMonth() + 1, 2) + '-' +
+                    fn_formatToDate(date.getDate(), 2);
+            }
 
             // 다시 그리기
             this.renderLayout();
@@ -312,7 +364,7 @@ $(function() {
                 contentName: content,
                 studyRange: range,
                 expectedTime: time,
-                planData: STATE.searchDate
+                planDate: STATE.searchDate
             });
 
             if (this.validationCheck(formData)) {
@@ -337,6 +389,7 @@ $(function() {
                 let minutes = $item.find('.col-time .confirmed').attr('data-value');
                 data.completedTime = $item.find('input[name="completeYn"]').prop('checked') ? (parseInt(minutes) * 60) : 0;
                 data.completeYn = $item.find('input[name="completeYn"]').prop('checked') ? 'Y' : 'N';
+                data.completedType = $item.find('input[name="completeYn"]').prop('checked') ? 'P' : '';
             } else {
                 data.planOriginCode = $item.find('button[name=modPlanOriginCode]').attr('data-value');
                 data.planSubjectCode = $item.find('button[name=modPlanSubjectCode]').attr('data-value');
@@ -439,7 +492,7 @@ $(function() {
                         .done(function(res) {
                             if (res && res.msgCode === '0') {
                                 // 0번째 ID가 변경되었는지 비교 && 오늘일자
-                                if (beforeFirstId !== afterFirstId && STATE.searchDate === fn_getToDate()) {
+                                if (beforeFirstId !== afterFirstId && STATE.searchDate === STATE.today) {
                                     DO_STUDY_TIMER.pause();
                                     DO_STUDY_TIMER.currentSeconds = 0;
                                     DO_STUDY_TIMER.currentPlanId = null;
@@ -479,16 +532,16 @@ $(function() {
         event: function() {
             let self = this;
 
-            $(document).off('.todayPlan');
+            STATE.$container.off('.schedule .todayPlan .doStudy .checkAndAction');
 
             // 드롭다운 토글 및 선택
-            $(document).on('click.todayPlan', '.todayPlan_container .dropdown', function(e) {
+            STATE.$container.on('click.todayPlan', '.todayPlan_container .dropdown', function(e) {
                 e.stopPropagation();
                 $('.dropdown').not(this).removeClass('active');
                 $(this).toggleClass('active');
             });
 
-            $(document).on('click.todayPlan', '.todayPlan_container .dropdown-item', function(e) {
+            STATE.$container.on('click.todayPlan', '.todayPlan_container .dropdown-item', function(e) {
                 e.stopPropagation();
                 let $item = $(this);
                 let $btn = $item.closest('.dropdown').find('.dropdown-btn');
@@ -499,37 +552,37 @@ $(function() {
             });
 
             // 외부 클릭 시 드롭다운 닫기
-            $(document).on('click.todayPlan', function() {
+            STATE.$container.on('click.todayPlan', function() {
                 $('.dropdown').removeClass('active');
             });
 
             // 날짜 이동
-            $(document).on('click.todayPlan', '.date_prevBtn, .date_nextBtn', function() {
+            STATE.$container.on('click.todayPlan', '.date_prevBtn, .date_nextBtn, .today_jump', function() {
                 self.changeDate($(this).data('action'));
             });
 
             // 플랜 추가
-            $(document).on('click.todayPlan', '.planAdd', function() {
+            STATE.$container.on('click.todayPlan', '.planAdd', function() {
                 self.addPlan();
             });
 
             // 리스트 수정
-            $(document).on('click.todayPlan', '.modifyBtn', function() {
+            STATE.$container.on('click.todayPlan', '.modifyBtn', function() {
                 self.toggleEditMode($(this), true);
             });
 
             // 리스트 취소
-            $(document).on('click.todayPlan', '.closeBtn', function() {
+            STATE.$container.on('click.todayPlan', '.closeBtn', function() {
                 self.toggleEditMode($(this), false);
             });
 
             // 리스트 저장
-            $(document).on('click.todayPlan', '.saveBtn', function() {
+            STATE.$container.on('click.todayPlan', '.saveBtn', function() {
                 self.updatePlan($(this).closest('.todayPlan-item'));
             });
 
             // 리스트 삭제
-            $(document).on('click.todayPlan', '.deleteBtn', function() {
+            STATE.$container.on('click.todayPlan', '.deleteBtn', function() {
                 let id = $(this).closest('.todayPlan-item').data('id');
 
                 modalEvent.info('', '정말 삭제 하시겠습니까?', async () => {
@@ -538,8 +591,13 @@ $(function() {
             });
 
             // 리스트 완료
-            $(document).on('change.todayPlan', 'input[name="completeYn"]', function() {
+            STATE.$container.on('change.todayPlan', 'input[name="completeYn"]', function() {
                 self.updatePlan($(this).closest('.todayPlan-item'), true);
+            });
+
+            // Do 공부하기 탭 이동
+            STATE.$container.on('click.todayPlan', '.do_study_move', function() {
+                doStudyInit();
             });
         }
     };

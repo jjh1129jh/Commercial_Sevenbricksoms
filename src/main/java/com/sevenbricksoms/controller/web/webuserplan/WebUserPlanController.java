@@ -94,6 +94,73 @@ public class WebUserPlanController extends ManagerDraftAction {
     }
 
     /**
+     * 플래너 - 플랜 조회
+     * @param session
+     * @param request
+     * @return
+     */
+    @RequestMapping(value = "/webuserplan/selectPlan.do")
+    public ModelAndView selectPlan(HttpSession session, HttpServletRequest request) {
+
+        log.debug("WebUserPlanController selectPlan START");
+
+        HashMap<String, Object> paramMap = HttpUtil.getParameterMap(request);
+        HashMap<String, Object> map = new HashMap<String, Object>();
+
+        StringBuffer errorMsg = new StringBuffer();
+
+        try{
+            HashMap<String, Object> userMap = webCheckTokenLogin(session, request, "U");
+            if(!("Y").equals(String.valueOf(userMap.get("checkYn")))){
+                return null;
+            }else{
+                paramMap.put("sbUserId", String.valueOf(userMap.get("sbUserId")));
+                map = webUserPlanService.selectPlan(paramMap);
+            }
+        }catch(Exception e){
+            e.printStackTrace();
+            errorMsg.append(e);
+        }finally {
+            if(Constants.OK != map.get("msgCode")) {
+                map.put("msgCode", Constants.FAIL);
+                map.put("success", false);
+                if(null == map.get("msgDesc") || ("").equals(map.get("msgDesc"))) {
+                    map.put("msgDesc","정상적으로 수행되지 않았습니다. (E0003)");
+                }
+
+                try {
+                    HashMap<String, Object> visitLogParamMap = RequestLogUtil.getVisitLogParameterMap(request);
+                    HashMap<String, Object> insertMap = new HashMap<String, Object>();
+
+                    insertMap.put("url", "/webuserplan/selectPlan.do");
+                    insertMap.put("func", "selectPlan");
+                    insertMap.put("funcName", "플랜 조회");
+                    insertMap.put("service", "webUserPlanService");
+                    insertMap.put("serviceName", "학생 플랜");
+                    insertMap.put("requestValue", String.valueOf(paramMap));
+                    insertMap.put("responseValue", String.valueOf(map));
+                    insertMap.put("tId", map.get("tId"));
+                    if(("false").equals(String.valueOf(map.get("success")))){
+                        insertMap.put("resultCode", "ERROR");
+                    }else{
+                        insertMap.put("resultCode", "SUCCESS");
+                    }
+                    insertMap.put("resultMsg", String.valueOf(errorMsg));
+                    insertMap.put("sbUserId", paramMap.get("sbUserId"));
+
+                    logHistoryService.insertLogHistory(insertMap, visitLogParamMap);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
+        log.debug("WebUserPlanController selectPlan END");
+
+        return HttpUtil.makeHashToJsonModelAndView(map);
+    }
+
+    /**
      * 플래너 - 플랜 등록
      * @param session
      * @param request
@@ -341,6 +408,211 @@ public class WebUserPlanController extends ManagerDraftAction {
         }
 
         log.debug("WebUserPlanController sortOrder END");
+
+        return HttpUtil.makeHashToJsonModelAndView(map);
+    }
+
+    /**
+     * 플래너 - 플랜 리포트 조회
+     * @param session
+     * @param request
+     * @return
+     */
+    @RequestMapping(value = "/webuserplan/selectDailyReport.do")
+    public ModelAndView selectDailyReport(HttpSession session, HttpServletRequest request) {
+
+        log.debug("WebUserPlanController selectDailyReport START");
+
+        HashMap<String, Object> paramMap = HttpUtil.getParameterMap(request);
+        HashMap<String, Object> map = new HashMap<String, Object>();
+
+        StringBuffer errorMsg = new StringBuffer();
+
+        try{
+            HashMap<String, Object> userMap = webCheckTokenLogin(session, request, "U");
+            if(!("Y").equals(String.valueOf(userMap.get("checkYn")))){
+                return null;
+            }else{
+                paramMap.put("sbUserId", String.valueOf(userMap.get("sbUserId")));
+                map = webUserPlanService.selectDailyReport(paramMap);
+            }
+        }catch(Exception e){
+            e.printStackTrace();
+            errorMsg.append(e);
+        }finally {
+            if(Constants.OK != map.get("msgCode")) {
+                map.put("msgCode", Constants.FAIL);
+                map.put("success", false);
+                if(null == map.get("msgDesc") || ("").equals(map.get("msgDesc"))) {
+                    map.put("msgDesc","정상적으로 수행되지 않았습니다. (E0003)");
+                }
+
+                try {
+                    HashMap<String, Object> visitLogParamMap = RequestLogUtil.getVisitLogParameterMap(request);
+                    HashMap<String, Object> insertMap = new HashMap<String, Object>();
+
+                    insertMap.put("url", "/webuserplan/selectDailyReport.do");
+                    insertMap.put("func", "selectDailyReport");
+                    insertMap.put("funcName", "플랜 리포트 조회");
+                    insertMap.put("service", "webUserPlanService");
+                    insertMap.put("serviceName", "학생 플랜");
+                    insertMap.put("requestValue", String.valueOf(paramMap));
+                    insertMap.put("responseValue", String.valueOf(map));
+                    insertMap.put("tId", map.get("tId"));
+                    if(("false").equals(String.valueOf(map.get("success")))){
+                        insertMap.put("resultCode", "ERROR");
+                    }else{
+                        insertMap.put("resultCode", "SUCCESS");
+                    }
+                    insertMap.put("resultMsg", String.valueOf(errorMsg));
+                    insertMap.put("sbUserId", paramMap.get("sbUserId"));
+
+                    logHistoryService.insertLogHistory(insertMap, visitLogParamMap);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
+        log.debug("WebUserPlanController selectDailyReport END");
+
+        return HttpUtil.makeHashToJsonModelAndView(map);
+    }
+
+    /**
+     * 플래너 - 리포트 업데이트
+     * @param session
+     * @param request
+     * @return
+     */
+    @RequestMapping(value = "/webuserplan/updateDailyReport.do")
+    public ModelAndView updateDailyReport(HttpSession session, HttpServletRequest request) {
+
+        log.debug("WebUserPlanController updateDailyReport START");
+
+        HashMap<String, Object> paramMap = HttpUtil.getParameterMap(request);
+        HashMap<String, Object> map = new HashMap<String, Object>();
+
+        StringBuffer errorMsg = new StringBuffer();
+
+        try{
+            HashMap<String, Object> userMap = webCheckTokenLogin(session, request, "U");
+            if(!("Y").equals(String.valueOf(userMap.get("checkYn")))){
+                return null;
+            }else{
+                paramMap.put("sbUserId", String.valueOf(userMap.get("sbUserId")));
+                paramMap.put("regId", String.valueOf(userMap.get("sbUserId")));
+                paramMap.put("modId", String.valueOf(userMap.get("sbUserId")));
+                map = webUserPlanService.updateDailyReport(paramMap);
+            }
+        }catch(Exception e){
+            e.printStackTrace();
+            errorMsg.append(e);
+        }finally {
+            if(Constants.OK != map.get("msgCode")) {
+                map.put("msgCode", Constants.FAIL);
+                map.put("success", false);
+                if(null == map.get("msgDesc") || ("").equals(map.get("msgDesc"))) {
+                    map.put("msgDesc","정상적으로 수행되지 않았습니다. (E0003)");
+                }
+
+                try {
+                    HashMap<String, Object> visitLogParamMap = RequestLogUtil.getVisitLogParameterMap(request);
+                    HashMap<String, Object> insertMap = new HashMap<String, Object>();
+
+                    insertMap.put("url", "/webuserplan/updateDailyReport.do");
+                    insertMap.put("func", "updateDailyReport");
+                    insertMap.put("funcName", "플랜 리포트 업데이트");
+                    insertMap.put("service", "webUserPlanService");
+                    insertMap.put("serviceName", "학생 플랜");
+                    insertMap.put("requestValue", String.valueOf(paramMap));
+                    insertMap.put("responseValue", String.valueOf(map));
+                    insertMap.put("tId", map.get("tId"));
+                    if(("false").equals(String.valueOf(map.get("success")))){
+                        insertMap.put("resultCode", "ERROR");
+                    }else{
+                        insertMap.put("resultCode", "SUCCESS");
+                    }
+                    insertMap.put("resultMsg", String.valueOf(errorMsg));
+                    insertMap.put("sbUserId", paramMap.get("sbUserId"));
+
+                    logHistoryService.insertLogHistory(insertMap, visitLogParamMap);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
+        log.debug("WebUserPlanController updateDailyReport END");
+
+        return HttpUtil.makeHashToJsonModelAndView(map);
+    }
+
+    /**
+     * 플래너 - 복습 플랜 등록
+     * @param session
+     * @param request
+     * @return
+     */
+    @RequestMapping(value = "/webuserplan/insertReviewPlan.do")
+    public ModelAndView insertReviewPlan(HttpSession session, HttpServletRequest request) {
+
+        log.debug("WebUserPlanController insertReviewPlan START");
+
+        HashMap<String, Object> paramMap = HttpUtil.getParameterMap(request);
+        HashMap<String, Object> map = new HashMap<String, Object>();
+
+        StringBuffer errorMsg = new StringBuffer();
+
+        try{
+            HashMap<String, Object> userMap = webCheckTokenLogin(session, request, "U");
+            if(!("Y").equals(String.valueOf(userMap.get("checkYn")))){
+                return null;
+            }else{
+                paramMap.put("sbUserId", String.valueOf(userMap.get("sbUserId")));
+                paramMap.put("regId", String.valueOf(userMap.get("sbUserId")));
+                paramMap.put("modId", String.valueOf(userMap.get("sbUserId")));
+                map = webUserPlanService.insertReviewPlan(paramMap);
+            }
+        }catch(Exception e){
+            e.printStackTrace();
+            errorMsg.append(e);
+        }finally {
+            if(Constants.OK != map.get("msgCode")) {
+                map.put("msgCode", Constants.FAIL);
+                map.put("success", false);
+                if(null == map.get("msgDesc") || ("").equals(map.get("msgDesc"))) {
+                    map.put("msgDesc","정상적으로 수행되지 않았습니다. (E0003)");
+                }
+
+                try {
+                    HashMap<String, Object> visitLogParamMap = RequestLogUtil.getVisitLogParameterMap(request);
+                    HashMap<String, Object> insertMap = new HashMap<String, Object>();
+
+                    insertMap.put("url", "/webuserplan/insertReviewPlan.do");
+                    insertMap.put("func", "insertReviewPlan");
+                    insertMap.put("funcName", "플랜 복습 등록");
+                    insertMap.put("service", "webUserPlanService");
+                    insertMap.put("serviceName", "학생 플랜");
+                    insertMap.put("requestValue", String.valueOf(paramMap));
+                    insertMap.put("responseValue", String.valueOf(map));
+                    insertMap.put("tId", map.get("tId"));
+                    if(("false").equals(String.valueOf(map.get("success")))){
+                        insertMap.put("resultCode", "ERROR");
+                    }else{
+                        insertMap.put("resultCode", "SUCCESS");
+                    }
+                    insertMap.put("resultMsg", String.valueOf(errorMsg));
+                    insertMap.put("sbUserId", paramMap.get("sbUserId"));
+
+                    logHistoryService.insertLogHistory(insertMap, visitLogParamMap);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
+        log.debug("WebUserPlanController insertReviewPlan END");
 
         return HttpUtil.makeHashToJsonModelAndView(map);
     }

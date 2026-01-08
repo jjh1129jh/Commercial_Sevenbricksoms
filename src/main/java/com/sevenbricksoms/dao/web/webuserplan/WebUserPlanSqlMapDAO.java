@@ -39,6 +39,21 @@ public class WebUserPlanSqlMapDAO extends SqlSessionDaoSupport {
         return getSqlSession().selectList(sqlId, paramMap);
     }
 
+    /**
+     * 플래너 - 플랜 조회 (One)
+     *
+     * @param paramMap
+     * @return
+     * @throws DataAccessException
+     */
+    public Map<String, Object> selectPlan(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO selectPlan START");
+        String sqlId = "WebUserPlan.selectPlan";
+        log.debug("WebUserPlanSqlMapDAO selectPlan END");
+        return getSqlSession().selectOne(sqlId, paramMap);
+    }
+
     public int selectMaxOrder(HashMap<String, Object> paramMap)
             throws DataAccessException {
         log.debug("WebUserPlanSqlMapDAO selectMaxOrder START");
@@ -87,5 +102,103 @@ public class WebUserPlanSqlMapDAO extends SqlSessionDaoSupport {
         String sqlId = "WebUserPlan.updateOrder";
         log.debug("WebUserPlanSqlMapDAO updateOrder END");
         getSqlSession().update(sqlId, paramMap);
+    }
+
+    /**
+     * 플래너 - 리포트 조회
+     *
+     * @param paramMap
+     * @throws DataAccessException
+     */
+    public Map<String, Object> selectDailyReport(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO selectDailyReport START");
+        String sqlId = "WebUserPlan.selectDailyReport";
+        log.debug("WebUserPlanSqlMapDAO selectDailyReport END");
+        return getSqlSession().selectOne(sqlId, paramMap);
+    }
+
+    /**
+     * 플래너 - 리포트 등록
+     *
+     * @param paramMap
+     * @throws DataAccessException
+     */
+    public void insertDailyReport(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO insertDailyReport START");
+        String sqlId = "WebUserPlan.insertDailyReport";
+        log.debug("WebUserPlanSqlMapDAO insertDailyReport END");
+        getSqlSession().insert(sqlId, paramMap);
+    }
+
+    /**
+     * 플래너 - 리포트 한줄평 템플릿 조회
+     *
+     * @param paramMap
+     * @throws DataAccessException
+     */
+    public Map<String, Object> selectDailyReportTemplate(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO selectDailyReportTemplate START");
+        String sqlId = "WebUserPlan.selectDailyReportTemplate";
+        log.debug("WebUserPlanSqlMapDAO selectDailyReportTemplate END");
+        return getSqlSession().selectOne(sqlId, paramMap);
+    }
+
+    /**
+     * 플래너 - 리포트 업데이트
+     *
+     * @param paramMap
+     * @throws DataAccessException
+     */
+    public void updateDailyReport(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO updateDailyReport START");
+        String sqlId = "WebUserPlan.updateDailyReport";
+        log.debug("WebUserPlanSqlMapDAO updateDailyReport END");
+        getSqlSession().update(sqlId, paramMap);
+    }
+
+    /**
+     * 플래너 - 복습 플랜 등록
+     *
+     * @param paramMap
+     * @throws DataAccessException
+     */
+    public void insertReviewPlan(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO insertReviewPlan START");
+        String sqlId = "WebUserPlan.insertReviewPlan";
+        log.debug("WebUserPlanSqlMapDAO insertReviewPlan END");
+        getSqlSession().insert(sqlId, paramMap);
+    }
+
+    /**
+     * 플래너 - 복습 플랜 업데이트
+     *
+     * @param paramMap
+     * @throws DataAccessException
+     */
+    public void updateReviewPlan(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO updateReviewPlan START");
+        String sqlId = "WebUserPlan.updateReviewPlan";
+        log.debug("WebUserPlanSqlMapDAO updateReviewPlan END");
+        getSqlSession().update(sqlId, paramMap);
+    }
+
+    /**
+     * 플래너 - 플랜 통계
+     *
+     * @param paramMap
+     * @throws DataAccessException
+     */
+    public Map<String, Object> selectPlanStats(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO selectPlanStats START");
+        String sqlId = "WebUserPlan.selectPlanStats";
+        log.debug("WebUserPlanSqlMapDAO selectPlanStats END");
+        return getSqlSession().selectOne(sqlId, paramMap);
     }
 }

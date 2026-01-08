@@ -17,13 +17,60 @@
 		    , CP.STUDY_RANGE                            AS studyRange
 		    , CP.EXPECTED_TIME                          AS expectedTime
 		    , CP.COMPLETE_YN                            AS completeYn
+		    , CP.COMPLETED_TIME                         AS completedTime
+		    , CP.COMPLETED_TYPE                         AS completedType
+		    , CP.FEEDBACK_STUDY_CODE                    AS feedbackStudyCode
+		    , CP.FEEDBACK_FOCUS_CODE                    AS feedbackFocusCode
+		    , CP.INCOMPLETE_REASON_CODE                 AS incompleteReasonCode
+            , CP.REVIEW_CHAT_PLAN_ID                    AS reviewChatPlanId
+            , DATE_FORMAT(CP3.PLAN_DATE, '%Y-%m-%d')    AS parentPlanDate
+            , CASE WHEN CP2.CHAT_PLAN_ID IS NOT NULL
+                   THEN 'Y' ELSE 'N' END                AS hasReviewPlan
+            , CP2.COMPLETE_YN                           AS reviewCompleteYn
+		FROM CHAT_PLAN CP
+        LEFT JOIN SB_CATEGORY_ITEM SCI1 ON SCI1.CODE = CP.PLAN_ORIGIN_CODE
+        LEFT JOIN SB_CATEGORY_ITEM SCI2 ON SCI2.CODE = CP.PLAN_SUBJECT_CODE
+        LEFT JOIN CHAT_PLAN CP2 ON CP2.REVIEW_CHAT_PLAN_ID = CP.CHAT_PLAN_ID AND CP2.USE_YN = 'Y'
+        LEFT JOIN CHAT_PLAN CP3 ON CP3.CHAT_PLAN_ID = CP.REVIEW_CHAT_PLAN_ID AND CP3.USE_YN = 'Y'
+		WHERE CP.USE_YN = 'Y'
+		AND CP.SB_USER_ID = #{sbUserId}
+		AND CP.PLAN_DATE = #{searchDate}
+		ORDER BY CP.COMPLETE_YN, CP.ORDER_NUMBER
+	</select>
+
+	<select id="selectPlan" parameterType="hashmap" resultType="hashmap">
+		SELECT
+            CP.CHAT_PLAN_ID                             AS chatPlanId
+		    , DATE_FORMAT(CP.PlAN_DATE, '%Y-%m-%d')     AS planDate
+		    , CP.ORDER_NUMBER                           AS orderNumber
+		    , CP.PLAN_ORIGIN_CODE                       AS planOriginCode
+		    , CP.PLAN_SUBJECT_CODE                      AS planSubjectCode
+            , SCI1.NAME                                 AS planOriginName
+            , SCI2.NAME                                 AS planSubjectName
+            , SCI1.REMARK                               AS planOriginRemark
+            , SCI2.REMARK                               AS planSubjectRemark
+		    , CP.CONTENT_NAME                           AS contentName
+		    , CP.STUDY_RANGE                            AS studyRange
+		    , CP.EXPECTED_TIME                          AS expectedTime
+		    , CP.COMPLETE_YN                            AS completeYn
+		    , CP.COMPLETED_TIME                         AS completedTime
+		    , CP.COMPLETED_TYPE                         AS completedType
+		    , CP.FEEDBACK_STUDY_CODE                    AS feedbackStudyCode
+		    , CP.FEEDBACK_FOCUS_CODE                    AS feedbackFocusCode
+		    , CP.INCOMPLETE_REASON_CODE                 AS incompleteReasonCode
+		    , CP.REVIEW_CHAT_PLAN_ID                    AS reviewChatPlanId
 		FROM CHAT_PLAN CP
         LEFT JOIN SB_CATEGORY_ITEM SCI1 ON SCI1.CODE = CP.PLAN_ORIGIN_CODE
         LEFT JOIN SB_CATEGORY_ITEM SCI2 ON SCI2.CODE = CP.PLAN_SUBJECT_CODE
 		WHERE CP.USE_YN = 'Y'
 		AND CP.SB_USER_ID = #{sbUserId}
-		AND CP.PLAN_DATE = #{searchDate}
-		ORDER BY CP.COMPLETE_YN, CP.ORDER_NUMBER
+        <if test="chatPlanId != null and chatPlanId != ''">
+            AND CP.CHAT_PLAN_ID = #{chatPlanId}
+        </if>
+        <if test="reviewChatPlanId != null and reviewChatPlanId != ''">
+            AND CP.REVIEW_CHAT_PLAN_ID = #{reviewChatPlanId}
+        </if>
+		LIMIT 1
 	</select>
 
     <select id="selectMaxOrder" parameterType="hashmap" resultType="int">
@@ -31,7 +78,7 @@
         FROM CHAT_PLAN
         WHERE USE_YN = 'Y'
           AND SB_USER_ID = #{sbUserId}
-          AND PLAN_DATE = #{planData}
+          AND PLAN_DATE = #{planDate}
     </select>
 
     <insert id="insertPlan" parameterType="hashmap">
@@ -58,10 +105,10 @@
                         , MOD_DATE
                         , T_ID
                         , T_DATE
-        )VALUES(
+        ) VALUES (
                         #{id}
                         , #{sbUserId}
-                        , #{planData}
+                        , #{planDate}
                         , #{orderNumber}
                         , #{planOriginCode}
                         , #{planSubjectCode}
@@ -107,6 +154,18 @@
         <if test="completedTime != null and completedTime != ''">
             , COMPLETED_TIME = #{completedTime}
         </if>
+        <if test="completedType != null and completedType != ''">
+            , COMPLETED_TYPE = #{completedType}
+        </if>
+        <if test="feedbackStudyCode != null and feedbackStudyCode != ''">
+            , FEEDBACK_STUDY_CODE = #{feedbackStudyCode}
+        </if>
+        <if test="feedbackFocusCode != null and feedbackFocusCode != ''">
+            , FEEDBACK_FOCUS_CODE = #{feedbackFocusCode}
+        </if>
+        <if test="incompleteReasonCode != null and incompleteReasonCode != ''">
+            , INCOMPLETE_REASON_CODE = #{incompleteReasonCode}
+        </if>
         <if test="useYn != null and useYn != ''">
             , USE_YN = #{useYn}
         </if>
@@ -122,5 +181,169 @@
           , ORDER_NUMBER = #{orderNumber}
         WHERE CHAT_PLAN_ID = #{chatPlanId}
     </update>
+
+    <select id="selectDailyReport" parameterType="hashmap" resultType="hashmap">
+        SELECT
+            CDR.CHAT_DAILY_REPORT_ID        AS chatDailyReportId
+            , CDR.SB_USER_ID                AS sbUserId
+            , CDR.REPORT_DATE               AS reportDate
+            , CDR.CUR_RATE                  AS curRate
+            , CDR.REPORT_COMMENT_CODE       AS reportCommentCode
+            , CDR.PROUD_SEND_YN             AS proudSendYn
+            , CDRT.COMMENT_TEXT             AS commentText
+        FROM CHAT_DAILY_REPORT CDR
+        LEFT JOIN CHAT_DAILY_REPORT_TEMPLATE CDRT ON CDRT.CHAT_DAILY_REPORT_TEMPLATE_ID = CDR.REPORT_COMMENT_CODE
+        WHERE CDR.USE_YN = 'Y'
+        AND CDR.SB_USER_ID = #{sbUserId}
+        AND CDR.REPORT_DATE = #{searchDate}
+    </select>
+
+    <insert id="insertDailyReport" parameterType="hashmap">
+        <selectKey resultType="string" keyProperty="id" order="BEFORE">
+            SELECT CONCAT(#{chatDailyReportId},LPAD((SELECT NEXTVAL(CHAT_DAILY_REPORT_SEQ)), 9, 0))
+        </selectKey>
+        INSERT INTO CHAT_DAILY_REPORT (
+            CHAT_DAILY_REPORT_ID
+            , SB_USER_ID
+            , REPORT_DATE
+            , CUR_RATE
+            , REPORT_COMMENT_CODE
+            , PROUD_SEND_YN
+            , CUD_FLAG
+            , USE_YN
+            , REG_ID
+            , REG_DATE
+            , MOD_ID
+            , MOD_DATE
+            , T_ID
+            , T_DATE
+        ) VALUES (
+            #{id}
+            , #{sbUserId}
+            , #{searchDate}
+            , #{curRate}
+            , #{reportCommentCode}
+            , 'N'
+            , 'C'
+            , 'Y'
+            , #{regId}
+            , NOW()
+            , #{modId}
+            , NOW()
+            , #{tId}
+            , #{tDate}
+        )
+    </insert>
+
+    <select id="selectDailyReportTemplate" parameterType="hashmap" resultType="hashmap">
+        SELECT
+            CHAT_DAILY_REPORT_TEMPLATE_ID   AS chatDailyReportTemplateId
+            , COMMENT_TEXT                  AS commentText
+        FROM CHAT_DAILY_REPORT_TEMPLATE
+        WHERE USE_YN = 'Y'
+        AND #{curRate} BETWEEN MIN_RATE AND MAX_RATE
+        ORDER BY RAND()
+        LIMIT 1
+    </select>
+
+    <update id="updateDailyReport" parameterType="hashmap">
+        UPDATE CHAT_DAILY_REPORT
+        SET CUD_FLAG = #{cudFlag}
+          , MOD_ID = #{modId}
+          , MOD_DATE = NOW()
+          <if test="curRate != null">, CUR_RATE = #{curRate}</if>
+          <if test="reportCommentCode != null and reportCommentCode != ''">, REPORT_COMMENT_CODE = #{reportCommentCode}</if>
+          <if test="proudSendYn != null and proudSendYn != ''">, PROUD_SEND_YN = #{proudSendYn}</if>
+        WHERE CHAT_DAILY_REPORT_ID = #{chatDailyReportId}
+    </update>
+
+    <insert id="insertReviewPlan" parameterType="hashmap">
+        <selectKey resultType="string" keyProperty="id" order="BEFORE">
+            SELECT CONCAT(#{chatPlanId},LPAD((SELECT NEXTVAL(CHAT_PLAN_SEQ)), 10, 0))
+        </selectKey>
+        INSERT INTO CHAT_PLAN (
+            CHAT_PLAN_ID
+            , SB_USER_ID
+            , PLAN_DATE
+            , ORDER_NUMBER
+            , PLAN_ORIGIN_CODE
+            , PLAN_SUBJECT_CODE
+            , CONTENT_NAME
+            , STUDY_RANGE
+            , EXPECTED_TIME
+            , COMPLETE_YN
+            , COMPLETED_TIME
+            , REVIEW_CHAT_PLAN_ID
+            , CUD_FLAG
+            , USE_YN
+            , REG_ID
+            , REG_DATE
+            , MOD_ID
+            , MOD_DATE
+            , T_ID
+            , T_DATE
+        ) SELECT
+            #{id}
+            , #{sbUserId}
+            , #{reviewDate}
+            , #{orderNumber}
+            , PLAN_ORIGIN_CODE
+            , PLAN_SUBJECT_CODE
+            , CONTENT_NAME
+            , STUDY_RANGE
+            , #{expectedTime}
+            , 'N'
+            , 0
+            , #{orgPlanId}
+            , 'C'
+            , 'Y'
+            , #{regId}
+            , NOW()
+            , #{modId}
+            , NOW()
+            , #{tId}
+            , #{tDate}
+        FROM CHAT_PLAN
+        WHERE CHAT_PLAN_ID = #{orgPlanId}
+    </insert>
+
+    <update id="updateReviewPlan" parameterType="hashmap">
+        UPDATE CHAT_PLAN
+        SET CUD_FLAG = #{cudFlag}
+        , MOD_ID = #{modId}
+        , MOD_DATE = NOW()
+        <if test="reviewDate != null and reviewDate != ''">
+            , PLAN_DATE = #{reviewDate}
+        </if>
+        <if test="expectedTime != null and expectedTime != ''">
+            , EXPECTED_TIME = #{expectedTime}
+        </if>
+            , ORDER_NUMBER = (
+                SELECT IFNULL(MAX(tmp.ORDER_NUMBER), 0) + 1
+                FROM CHAT_PLAN AS tmp
+                WHERE tmp.PLAN_DATE = #{reviewDate}
+                AND tmp.SB_USER_ID = #{sbUserId})
+        WHERE SB_USER_ID = #{sbUserId}
+        AND REVIEW_CHAT_PLAN_ID = #{reviewChatPlanId}
+    </update>
+
+    <select id="selectPlanStats" parameterType="hashmap" resultType="hashmap">
+        SELECT
+            COUNT(*)                                                                                     AS totalCount,
+            IFNULL(SUM(CASE WHEN COMPLETE_YN = 'Y' THEN 1 ELSE 0 END), 0)                                AS doneCount,
+            IFNULL(SUM(CASE WHEN COMPLETE_YN = 'Y' THEN CAST(COMPLETED_TIME AS UNSIGNED) ELSE 0 END), 0) AS totalSeconds,
+            GROUP_CONCAT(
+               CASE
+               WHEN COMPLETE_YN = 'Y' THEN
+                   CONCAT('- ',IF(CHAR_LENGTH(CONTENT_NAME) >= 12, CONCAT(SUBSTR(CONTENT_NAME, 1, 12), '...'), CONTENT_NAME))
+               ELSE NULL END
+               ORDER BY ORDER_NUMBER
+               SEPARATOR '\n'
+            )                                                                                            AS doneListStr
+        FROM CHAT_PLAN
+        WHERE USE_YN = 'Y'
+          AND SB_USER_ID = #{sbUserId}
+          AND PLAN_DATE = #{searchDate}
+    </select>
 
 </mapper>

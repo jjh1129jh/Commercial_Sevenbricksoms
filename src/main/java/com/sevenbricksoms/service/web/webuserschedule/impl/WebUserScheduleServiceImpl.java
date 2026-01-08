@@ -403,4 +403,49 @@ public class WebUserScheduleServiceImpl implements WebUserScheduleService {
         return map;
     }
 
+    /**
+     * 플래너 - 주간스케줄 등록 여부
+     * @param paramMap
+     * @return
+     * @throws Exception
+     */
+    @Override
+    @Transactional(rollbackFor={Exception.class}, propagation = Propagation.REQUIRES_NEW)
+    public HashMap<String,Object> selectExistingSchedule(HashMap<String, Object> paramMap) throws Exception {
+
+        log.debug("WebUserScheduleServiceImpl selectExistingSchedule START");
+
+        HashMap<String, Object> map = new HashMap<String, Object>();
+
+        log.debug("sbUserId    : "+paramMap.get("sbUserId"));
+
+        try {
+            boolean check = true;
+
+            String sbUserId = String.valueOf(paramMap.get("sbUserId"));
+
+            if (StringUtils.isEmpty(sbUserId)) {
+                check = false;
+                map.put("msgCode", Constants.FAIL);
+                map.put("msgDesc","사용자 정보가 없습니다.");
+            }
+
+            if (check) {
+                paramMap.put("useYn", "Y");
+
+                String scheduleId = webUserScheduleSqlMapDAO.selectExistingSchedule(paramMap);
+
+                map.put("msgCode", Constants.OK);
+                map.put("isExist", StringUtils.isNotEmpty(scheduleId));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
+        }
+
+        log.debug("WebUserScheduleServiceImpl selectExistingSchedule END");
+        return map;
+    }
+
 }

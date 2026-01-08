@@ -336,7 +336,6 @@ h1, h2, h3, h4, h5, h6 {
     bottom: 0;
     left: 0;
     border-radius: 8px;
-    box-shadow: 0 -3px 5px -1px #eee;
     background: #fff;
 }
 
@@ -348,11 +347,17 @@ h1, h2, h3, h4, h5, h6 {
     border: none;
     color: #878787;
     float: left;
+    border: 1px solid #E6E6E6;
+    border-radius: 12px;
+    padding: 0 10px;
 }
 
 .project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .form_box button {padding: 0;background: none;float: right;}
 
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .form_box button img {width: 22px;}
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .form_box button img {
+    transform: translateY(8px);
+    width: 22px;
+}
 
 .project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content {
     margin-top: 10px;
@@ -363,7 +368,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content::-webkit-scrollbar {display: none;}
 
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content > div {margin-bottom: 10px;}
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content > div {margin-bottom: 14px;}
 
 .project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content .me_box {text-align: right;}
 

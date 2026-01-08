@@ -186,12 +186,12 @@ $(function() {
             const $hourglass = $('.situation_area img');
             $hourglass.addClass('active');
 
-            setTimeout(() => {
-                // 타이머 작동 중 아닐 때
-                if (!DO_STUDY_TIMER.isRunning) {
+             // 타이머 작동 중 아닐 때
+            if (!DO_STUDY_TIMER.isRunning) {
+                setTimeout(() => {
                     $hourglass.removeClass('active');
-                }
-            }, 2000);
+                }, 2000);
+            }
         },
 
         loadPlanList: async function() {

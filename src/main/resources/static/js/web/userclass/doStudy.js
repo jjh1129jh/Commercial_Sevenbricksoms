@@ -73,7 +73,7 @@ $(function() {
                 <div class="do_study_plan_box">
                     <div class="do_study_plan_header">
                         <div class="situation_area">
-                            <img src="/image/icon_hourglass.svg" class="${stats.isRunning ? 'active' : ''}">
+                            <img src="/image/icon_hourglass.svg">
                             <p>PLAN&nbsp;<span class="complete_plan_num">${stats.complete}</span> / <span class="total_plan_num">${stats.total}</span>&nbsp;진행 중</p>
                         </div>
                         <div class="progress_area">
@@ -162,6 +162,7 @@ $(function() {
 
     };
 
+    // 타이머 전역 함수 O
     window.DoStudy = {
 
         init: async function() {
@@ -180,6 +181,17 @@ $(function() {
 
             // 데이터 조회
             await this.loadPlanList();
+
+            // 탭 진입 시 모래시계 2초간 작동
+            const $hourglass = $('.situation_area img');
+            $hourglass.addClass('active');
+
+            setTimeout(() => {
+                // 타이머 작동 중 아닐 때
+                if (!DO_STUDY_TIMER.isRunning) {
+                    $hourglass.removeClass('active');
+                }
+            }, 2000);
         },
 
         loadPlanList: async function() {
@@ -263,6 +275,7 @@ $(function() {
         updateTimerUI: function() {
             let $timeText = $('.timer_option .time');
             let $circleProgress = $('.circle-progress');
+            let $hourglass = $('.situation_area img');
 
             if ($timeText.length === 0) return;
 
@@ -280,6 +293,15 @@ $(function() {
             if (DO_STUDY_TIMER.isRunning) {
                 $('.start').hide(); $('.pause').show();
             } else {
+                $('.start').show(); $('.pause').hide();
+            }
+
+            // 모래시계
+            if (DO_STUDY_TIMER.isRunning) {
+                $hourglass.addClass('active');
+                $('.start').hide(); $('.pause').show();
+            } else {
+                $hourglass.removeClass('active');
                 $('.start').show(); $('.pause').hide();
             }
 

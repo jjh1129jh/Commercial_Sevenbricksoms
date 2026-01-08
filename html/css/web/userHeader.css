@@ -312,12 +312,15 @@
 
 /* 반응형 */
 
+/* 커스텀 해상도 2 */
+@media only screen and (max-width: 1600px) {
+.project_wrap .header_section .header_logo{width:310px;}
+}
+
+
 /* 고해상도 태블릿 */
 @media only screen and (max-width:1480px) {
-    .project_wrap .header_section .header_logo{width:310px;}
-    .project_wrap .header_section .header_content .header_right > span{
-        font-size: 12px;
-    }
+    .project_wrap .header_section .header_content .header_right > span{font-size: 12px;}
 }
 
 @media only screen and (max-width:1280px) {

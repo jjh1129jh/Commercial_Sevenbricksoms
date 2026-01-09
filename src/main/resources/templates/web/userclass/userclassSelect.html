@@ -88,7 +88,7 @@
                     <div class="tab_panel" role="tabpanel">
                         <div class="nav_box">
                             <ul id="navTabs" class="nav nav-tabs" role="tablist">
-                                <li role="presentation" class="presentation1">
+                                <li role="presentation" class="presentation1 first">
                                     <a class="plannerTab1" href="javascript:weeklyScheduleInit();" data-index="1"><span></span><p>WEEK 주간스케줄</p></a>
                                 </li>
 
@@ -327,9 +327,6 @@
         $(function(){
             $("#classTitle").text(classTitle);
 
-            // 서비스 이용 가능 체크
-            fn_selectUserServiceCheck();
-
             // 2026 새해 이미지 팝업
             fn_imagePopupShow();
         });
@@ -396,57 +393,6 @@
         }
 
         /****************************************************************************
-         * 사용자 서비스 이용 가능 체크
-         ****************************************************************************/
-        function fn_selectUserServiceCheck(){
-
-            let formData = new FormData();
-
-            $.ajax({
-                url: encodeURI('/webuser/selectUserServiceCheck.do'),
-                data: formData,
-                dataType: 'json',
-                processData: false,
-                contentType: false,
-                type: 'POST',
-                async: true,
-                success: function(data){
-                    if(data.msgCode=='0'){
-                        if("Y" == data.serviceCheck){
-                            fn_init();
-                        }else{
-                            modalEvent.warning("", data.msgDesc, function(){
-                                let pagingParam = "?token="+sessionStorage.getItem("token");
-                                if("C" == data.userType){
-                                    // B2C일 떄, 결제 페이지 이동
-                                    fn_leftFormAction("/webpaymenthist/insertPaymentHistIntro.do"+pagingParam);
-                                }else if("B" == data.userType){
-                                    // B2B일 떄, 홈 이동
-                                    // fn_leftFormAction("/webhome/homeIntro.do");
-                                }
-                            });
-                        }
-                    }else if(data.msgCode=='-2'){
-                        modalEvent.danger("로그인 오류", data.msgDesc, function(){
-                            fn_leftFormAction(data.returnUrl);
-                        });
-                    }else{
-                        modalEvent.danger("조회 오류", data.msgDesc);
-                    }
-                },
-                error : function(xhr, status, error) {
-                    modalEvent.danger("조회 오류", "정상적으로 수행되지 않았습니다. 인터넷에 연결되어 있는지 확인해 보시기 바랍니다.");
-                },
-                beforeSend:function(xhr){
-                    xhr.setRequestHeader("token", sessionStorage.getItem("token"));
-                },
-                complete:function(){
-
-                }
-            });
-        }
-
-        /****************************************************************************
          * iframe 7브릭스
          ****************************************************************************/
         function fn_iframeSevenbricks(){
@@ -489,11 +435,55 @@
     <script type="module">
         import { initWebRTCUser } from '/js/web/webrtc/webrtc-user.js?v0.1';
 
-        initWebRTCUser({
-            chatClassId: '[[${param.chatClassId}]]',
-            chatClassDetailId: '[[${param.chatClassDetailId}]]',
-            screenYn: '[[${screenYn}]]',
-            sbUserId: '[[${sbUserId}]]'
+        // 서비스 이용 가능 체크
+        $(function() {
+            let formData = new FormData();
+            $.ajax({
+                url: encodeURI('/webuser/selectUserServiceCheck.do'),
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                type: 'POST',
+                async: true,
+                success: function(data) {
+                    if(data.msgCode=='0'){
+                        if("Y" == data.serviceCheck){
+                            initWebRTCUser({
+                                chatClassId: '[[${param.chatClassId}]]',
+                                chatClassDetailId: '[[${param.chatClassDetailId}]]',
+                                screenYn: '[[${screenYn}]]',
+                                sbUserId: '[[${sbUserId}]]'
+                            });
+
+                            fn_init();
+                        }else{
+                            modalEvent.warning("", data.msgDesc, function(){
+                                let pagingParam = "?token="+sessionStorage.getItem("token");
+                                if("C" == data.userType){
+                                    // B2C일 떄, 결제 페이지 이동
+                                    fn_leftFormAction("/webpaymenthist/insertPaymentHistIntro.do"+pagingParam);
+                                }else if("B" == data.userType){
+                                    // B2B일 떄, 홈 이동
+                                    // fn_leftFormAction("/webhome/homeIntro.do");
+                                }
+                            });
+                        }
+                    }else if(data.msgCode=='-2'){
+                        modalEvent.danger("로그인 오류", data.msgDesc, function(){
+                            fn_leftFormAction(data.returnUrl);
+                        });
+                    }else{
+                        modalEvent.danger("조회 오류", data.msgDesc);
+                    }
+                },
+                error: function() {
+                    modalEvent.danger('오류', '서비스 상태를 확인할 수 없습니다.');
+                },
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader('token', sessionStorage.getItem('token'));
+                }
+            });
         });
     </script>
 </th:block>

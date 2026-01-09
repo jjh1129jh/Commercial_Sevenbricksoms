@@ -40,6 +40,7 @@ h1, h2, h3, h4, h5, h6 {
     background-color: #FFF;
     margin-top: 80px;
     position: fixed;
+    z-index: 1001; /*현재 헤더/좌측구역 제외하고 가장 높은 z-index는 페이지 내부팝업 1000*/
     display: flex;
     flex-direction: column;
     gap: 0;
@@ -5897,13 +5898,6 @@ body.dragging * {
 
 /* 고해상도 태블릿 */
 @media only screen and (max-width:1480px) {
-    .project_wrap .content_section .content_left{min-width: 310px;}
-    .project_wrap .content_section .content_left .left_top_article .screen_box.manager .info{padding:0 30px;}
-    .project_wrap .content_section .content_left .left_top_article .screen_box.manager .info p{font-size: 13px;}
-    .project_wrap .content_section .content_right { margin-left:310px; }
-    .project_wrap .content_section .content_right article {padding:4% 45px 14%;}
-    .project_wrap .content_section .content_right article .call div > div{left:25%;}
-
     /* WEEK 주간스케줄 */
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info{
         min-width:210px;

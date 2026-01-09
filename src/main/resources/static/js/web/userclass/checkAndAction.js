@@ -839,32 +839,12 @@ $(function() {
 
                 let userName = $('#userName').val();
                 modalEvent.showOff(userName, totalStudyTime, stats.curRate, async function() {
-                    // 완료목록
-                    const doneItems = STATE.allPlans.filter(plan => plan.completeYn === 'Y');
-
-                    let doneListStr = doneItems.map(item => {
-                        let name = item.contentName || '';
-
-                        // 12자리 이상은 자름
-                        if (name.length >= 12) {
-                            name = name.substring(0, 12) + '...';
-                        }
-
-                        return `- ${name}`;
-                    }).join('\n');
-
-                    // 완료된 항목이 없을 경우 처리
-                    if (doneItems.length === 0) {
-                        doneListStr = "완료된 학습이 없습니다.";
-                    }
-
                     const requestData = {
                         chatDailyReportId: reportId,
                         totalStudyTime: totalStudyTime,
                         totalCount: stats.totalCount,
                         doneCount: stats.doneCount,
                         curRate: stats.curRate,
-                        doneList: doneListStr
                     };
 
                     try {

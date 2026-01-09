@@ -385,13 +385,13 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
 
 
 			if(true == check){
-				// 시간 체크 : 3시 이후 입장했을 때만 호출
+				// 시간 체크
 				LocalTime now = LocalTime.now();
 				int hour = now.getHour();
 				log.debug("current hour : "+hour);
 
-				// 15시 이후
-				if(15 <= hour){
+                // 09:00:00 ~ 21:59:59
+				if(hour >= 9 && hour < 22){
 					List<Map<String, Object>> listMap = webClassUserRelationSqlMapDAO.selectClassUserRelation(paramMap);
 					String sbUserId = String.valueOf(String.valueOf(listMap.get(0).get("sbUserId")));
 					String parentName = String.valueOf(paramMap.get("parentName"));
@@ -589,7 +589,7 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
                             String tDate = simpleDateFormat.format(Long.parseLong(tId));
 
                             // 템플릿 조회
-                            String templateCode = "025120000923";
+                            String templateCode = "026010000929";
                             paramMap.put("templateCode", templateCode);
                             List<Map<String, Object>> templateListMap = webKakaoTemplateSqlMapDAO.selectKakaoTemplate(paramMap);
                             String kakaoContent = String.valueOf(templateListMap.get(0).get("content"));
@@ -644,9 +644,6 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
 
                             String totalStudyTime = String.join(" ", timeParts);
 
-                            // 완료 목록
-                            String doneList = (planMap.get("doneListStr") != null) ? (String) planMap.get("doneListStr") : "완료된 항목이 없습니다.";
-
                             // 알림톡 내용
                             String content = kakaoContent;
                             content = content.replace("#{학생명}", userName);
@@ -654,7 +651,6 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
                             content = content.replace("#{전체개수}", String.valueOf(totalCount));
                             content = content.replace("#{완료개수}", String.valueOf(doneCount));
                             content = content.replace("#{달성률}", String.valueOf(curRate));
-                            content = content.replace("#{완료목록}", doneList);
                             kakaoInsertParamMap.put("content",content);
                             webKakaoSqlMapDAO.insertKakao(kakaoInsertParamMap);
 

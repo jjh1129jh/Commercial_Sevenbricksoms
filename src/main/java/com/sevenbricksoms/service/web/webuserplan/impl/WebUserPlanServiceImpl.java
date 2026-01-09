@@ -491,7 +491,6 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
         log.debug("totalCount         : "+paramMap.get("totalCount"));
         log.debug("doneCount          : "+paramMap.get("doneCount"));
         log.debug("curRate            : "+paramMap.get("curRate"));
-        log.debug("doneList           : "+paramMap.get("doneList"));
 
         try {
             boolean check = true;
@@ -502,7 +501,6 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
             String totalCount = (String) paramMap.get("totalCount");
             String doneCount = (String) paramMap.get("doneCount");
             String curRate = (String) paramMap.get("curRate");
-            String doneList = (String) paramMap.get("doneList");
 
             if (StringUtils.isEmpty(sbUserId)) {
                 check = false;
@@ -540,12 +538,6 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
                 map.put("msgDesc", "달성률 정보가 없습니다.");
             }
 
-            if (StringUtils.isEmpty(doneList)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "완료 목록 정보가 없습니다.");
-            }
-
             if (check) {
                 List<Map<String, Object>> userListMap = webUserSqlMapDAO.selectUser(paramMap);
                 String notificationTalkYn = String.valueOf(String.valueOf(userListMap.get(0).get("notificationTalkYn")));
@@ -562,7 +554,7 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
                     selectKakaoMap.put("kakaoType", "PR");
 
                     // 템플릿 조회
-                    String templateCode = "025120000924";
+                    String templateCode = "026010000934";
                     paramMap.put("templateCode", templateCode);
                     List<Map<String, Object>> templateListMap = webKakaoTemplateSqlMapDAO.selectKakaoTemplate(paramMap);
                     String kakaoContent = String.valueOf(templateListMap.get(0).get("content"));
@@ -596,7 +588,6 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
                     content = content.replace("#{전체개수}", totalCount);
                     content = content.replace("#{완료개수}", doneCount);
                     content = content.replace("#{달성률}", curRate);
-                    content = content.replace("#{완료목록}", doneList);
                     kakaoInsertParamMap.put("content",content);
                     webKakaoSqlMapDAO.insertKakao(kakaoInsertParamMap);
 

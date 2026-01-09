@@ -458,6 +458,10 @@
 
                             fn_init();
                         }else{
+                            // 좌측 영역 미노출
+                            $(".content_left").css("display","none")
+                            $(".content_right").css("margin-left","unset")
+
                             modalEvent.warning("", data.msgDesc, function(){
                                 let pagingParam = "?token="+sessionStorage.getItem("token");
                                 if("C" == data.userType){

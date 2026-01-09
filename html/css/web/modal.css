@@ -178,8 +178,7 @@ info = ㅇㅇ 하겠습니까?
 .tutorial .modal-dialog .modal-content .modal-footer .button_box .prev_btn{padding:12px 20px;border-radius: 999px;background: #B5B5B5;color: #FFF;font-size: 14px;font-weight: 600;line-height: 100%;letter-spacing: -0.14px;}
 .tutorial .modal-dialog .modal-content .modal-footer .button_box .prev_btn:hover{background: #3A3A3A;}
 .tutorial .modal-dialog .modal-content .modal-footer .button_box .prev_btn img{width:18px;margin-right:6px;}
-.tutorial .modal-dialog .modal-content .modal-footer .button_box .next_btn{padding:12px 20px;border-radius: 999px;background: #B5B5B5;color: #FFF;font-size: 14px;font-weight: 600;line-height: 100%;letter-spacing: -0.14px;}
-.tutorial .modal-dialog .modal-content .modal-footer .button_box .next_btn:hover{background: #3A3A3A;}
+.tutorial .modal-dialog .modal-content .modal-footer .button_box .next_btn{padding:12px 20px;border-radius: 999px;background: #3A3A3A;color: #FFF;font-size: 14px;font-weight: 600;line-height: 100%;letter-spacing: -0.14px;}
 .tutorial .modal-dialog .modal-content .modal-footer .button_box .next_btn img{width:18px;margin-left:6px;}
 	
 /* ------------------------------------------------------------------------------------------------------------------------------------------------------------ */

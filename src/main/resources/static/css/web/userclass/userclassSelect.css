@@ -5122,6 +5122,20 @@ body.dragging * {
     letter-spacing: -0.16px;
 }
 
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_empty_box > .go_today_plan{background: linear-gradient(195deg, #F2B819 29.92%, #F6E4B3 109.75%), #8A8A8A;}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_empty_box > .go_today_plan:hover{background: linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%),  linear-gradient(195deg, #F2B819 29.92%, #F6E4B3 109.75%), #8A8A8A;}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_empty_box > .go_btn{
+    margin-top:24px;
+    padding:21px 32px;
+    color: #FFF;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 100%; /* 18px */
+    letter-spacing: -0.18px;
+    border-radius: 999px;
+    box-shadow: 0 2px 7.6px 0 rgba(0, 0, 0, 0.05);
+}
+
 .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box{
     margin-top:28px;
 }

@@ -299,6 +299,7 @@ $(function() {
                         <img src="/image/icon_add_object.svg" alt="오늘의 플랜 추가">
                         <h2>오늘의 PLAN이 없어요!</h2>
                         <p>PLAN을 채워주세요!</p>
+                        <button class="go_btn go_today_plan">PLAN 만들러 가기</button>
                     </div>
                 `;
             }
@@ -634,6 +635,11 @@ $(function() {
             // 피드백 클릭 (공부, 집중, 미완료사유)
             STATE.$container.on('click.checkAndAction', '.feedback-list li', function() {
                 self.updateFeedback($(this));
+            });
+
+            // PLAN 만들기 탭 이동
+            STATE.$container.on('click.checkAndAction', '.go_today_plan', function() {
+                makingPlanInit();
             });
 
             // 복습 일정 정하기 버튼 클릭 > 캘린더

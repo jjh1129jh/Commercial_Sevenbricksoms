@@ -125,7 +125,7 @@
     </div> -->
 
     <!-- 등록된 반복 PLAN을 정말 삭제 하시겠습니까? -->
-    <div class="modal fade plan_delete in" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">
+    <!-- <div class="modal fade plan_delete in" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-body">
@@ -139,7 +139,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> -->
 
     <!-- 대단해요! 오늘의 PLAN 100% 달성했어요. Modal -->
     <!-- <div class="modal fade todo_completion in" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">
@@ -178,11 +178,105 @@
         </div>
     </div> -->
 
+    <!-- 튜토리얼 슬라이드 -->
+    <div class="modal fade tutorial in" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <p class="tutorial_close"></p>
+                <div class="modal-body">
+                    <div class="slide_container">
+                        <ul class="slide_wrapper">
+                            <li class="slide slide01 active"></li>
+                            <li class="slide slide02"></li>
+                            <li class="slide slide03"></li>
+                            <li class="slide slide04"></li>
+                            <li class="slide slide05"></li>
+                            <li class="slide slide06"></li>
+                            <li class="slide slide07"></li>
+                            <li class="slide slide08"></li>
+                            <li class="slide slide09"></li>
+                            <li class="slide slide10"></li>
+                            <li class="slide slide11"></li>
+                            <li class="slide slide12"></li>
+                            <li class="slide slide13"></li>
+                            <li class="slide slide14"></li>
+                            <li class="slide slide15"></li>
+                            <li class="slide slide16"></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="button_box">
+                        <button class="prev_btn"><img src="../image/icon_tutorial_prev.svg" alt="이전">이전</button>
+                        <ul>
+                            <li class="num num01 active"></li>
+                            <li class="num num02"></li>
+                            <li class="num num03"></li>
+                            <li class="num num04"></li>
+                            <li class="num num05"></li>
+                            <li class="num num06"></li>
+                            <li class="num num07"></li>
+                            <li class="num num08"></li>
+                            <li class="num num09"></li>
+                            <li class="num num10"></li>
+                            <li class="num num11"></li>
+                            <li class="num num12"></li>
+                            <li class="num num13"></li>
+                            <li class="num num14"></li>
+                            <li class="num num15"></li>
+                            <li class="num num16"></li>
+                        </ul>
+                        <button class="next_btn">다음<img src="../image/icon_tutorial_next.svg" alt="다음"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 
 <div class="modal-backdrop fade in modal-stack" style="z-index: 1039;"></div>
 
 </body>
+<script>
+$(document).ready(function() {
+    let currentIndex = 0;
+    const totalSlides = $('.slide').length;
+    const $wrapper = $('.slide_wrapper');
+    const $dots = $('.num');
 
+    function updateSlide(index) {
+        if (index < 0 || index >= totalSlides) return;
+        const movePercentage = (100 / totalSlides) * index;
+        $wrapper.css('transform', `translateX(-${movePercentage}%)`);
+        $('.slide').removeClass('active').eq(index).addClass('active');
+        $dots.removeClass('active').eq(index).addClass('active');
+
+        currentIndex = index;
+    }
+
+    // 다음 버튼
+    $('.next_btn').click(function() {
+        if (currentIndex < totalSlides - 1) {
+            updateSlide(currentIndex + 1);
+        } else {
+        }
+    });
+
+    // 이전 버튼
+    $('.prev_btn').click(function() {
+        if (currentIndex > 0) {
+            updateSlide(currentIndex - 1);
+        } else {
+        }
+    });
+
+    // 도트(숫자) 클릭 시 이동
+    $dots.click(function() {
+        const targetIndex = $(this).index();
+        updateSlide(targetIndex);
+    });
+});
+</script>
 </html>

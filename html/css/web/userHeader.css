@@ -212,8 +212,8 @@
     position: absolute;
     top: 100%;
     right:2%;
-    width: 170px;
-    height:143px;
+    width: 168px;
+    height: 176px;
     background-image: url("../../image/setting_list_balloon.svg");
     background-repeat: no-repeat;
     background-size: contain;
@@ -297,6 +297,16 @@
 }
 .project_wrap .header_section .header_content .dropdown-setting .dropdown-item:hover .settingListImg3{
     background-image: url("../../image/setting_list_3_hover.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+.project_wrap .header_section .header_content .dropdown-setting .dropdown-item .settingListImg4{
+    background-image: url("../../image/setting_list_4.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+.project_wrap .header_section .header_content .dropdown-setting .dropdown-item:hover .settingListImg4{
+    background-image: url("../../image/setting_list_4_hover.svg");
     background-repeat: no-repeat;
     background-size: contain;
 }

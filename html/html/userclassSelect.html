@@ -76,6 +76,13 @@
 
     <!-- 퍼블 필수 함수 삭제X -->
     <script>
+    let unspecified = 0; // 기간 미지정자 학습시 필요한 변수
+    $(document).ready(function () {
+        if(unspecified){
+            $(".content_left").css("display","none")
+            $(".content_right").css("margin-left","unset")
+        }
+    })  
     function NavHoverBackground(e) { //쌤하고 플래너 내부 nav 클릭시 버튼 이동하는 효과
         let dataKey = $(e).attr("key")
         $("#navTabs").attr("class",`nav nav-tabs active${dataKey}`)

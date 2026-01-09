@@ -26,7 +26,9 @@
             , DATE_FORMAT(CP3.PLAN_DATE, '%Y-%m-%d')    AS parentPlanDate
             , CASE WHEN CP2.CHAT_PLAN_ID IS NOT NULL
                    THEN 'Y' ELSE 'N' END                AS hasReviewPlan
-            , CP2.COMPLETE_YN                           AS reviewCompleteYn
+            , DATE_FORMAT(CP2.PLAN_DATE, '%Y-%m-%d')    AS childPlanDate
+            , CP2.EXPECTED_TIME                         AS childExpectedTime
+            , CP2.COMPLETE_YN                           AS childCompleteYn
 		FROM CHAT_PLAN CP
         LEFT JOIN SB_CATEGORY_ITEM SCI1 ON SCI1.CODE = CP.PLAN_ORIGIN_CODE
         LEFT JOIN SB_CATEGORY_ITEM SCI2 ON SCI2.CODE = CP.PLAN_SUBJECT_CODE
@@ -36,41 +38,6 @@
 		AND CP.SB_USER_ID = #{sbUserId}
 		AND CP.PLAN_DATE = #{searchDate}
 		ORDER BY CP.COMPLETE_YN, CP.ORDER_NUMBER
-	</select>
-
-	<select id="selectPlan" parameterType="hashmap" resultType="hashmap">
-		SELECT
-            CP.CHAT_PLAN_ID                             AS chatPlanId
-		    , DATE_FORMAT(CP.PlAN_DATE, '%Y-%m-%d')     AS planDate
-		    , CP.ORDER_NUMBER                           AS orderNumber
-		    , CP.PLAN_ORIGIN_CODE                       AS planOriginCode
-		    , CP.PLAN_SUBJECT_CODE                      AS planSubjectCode
-            , SCI1.NAME                                 AS planOriginName
-            , SCI2.NAME                                 AS planSubjectName
-            , SCI1.REMARK                               AS planOriginRemark
-            , SCI2.REMARK                               AS planSubjectRemark
-		    , CP.CONTENT_NAME                           AS contentName
-		    , CP.STUDY_RANGE                            AS studyRange
-		    , CP.EXPECTED_TIME                          AS expectedTime
-		    , CP.COMPLETE_YN                            AS completeYn
-		    , CP.COMPLETED_TIME                         AS completedTime
-		    , CP.COMPLETED_TYPE                         AS completedType
-		    , CP.FEEDBACK_STUDY_CODE                    AS feedbackStudyCode
-		    , CP.FEEDBACK_FOCUS_CODE                    AS feedbackFocusCode
-		    , CP.INCOMPLETE_REASON_CODE                 AS incompleteReasonCode
-		    , CP.REVIEW_CHAT_PLAN_ID                    AS reviewChatPlanId
-		FROM CHAT_PLAN CP
-        LEFT JOIN SB_CATEGORY_ITEM SCI1 ON SCI1.CODE = CP.PLAN_ORIGIN_CODE
-        LEFT JOIN SB_CATEGORY_ITEM SCI2 ON SCI2.CODE = CP.PLAN_SUBJECT_CODE
-		WHERE CP.USE_YN = 'Y'
-		AND CP.SB_USER_ID = #{sbUserId}
-        <if test="chatPlanId != null and chatPlanId != ''">
-            AND CP.CHAT_PLAN_ID = #{chatPlanId}
-        </if>
-        <if test="reviewChatPlanId != null and reviewChatPlanId != ''">
-            AND CP.REVIEW_CHAT_PLAN_ID = #{reviewChatPlanId}
-        </if>
-		LIMIT 1
 	</select>
 
     <select id="selectMaxOrder" parameterType="hashmap" resultType="int">

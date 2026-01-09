@@ -111,49 +111,6 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
     }
 
     /**
-     * 플래너 - 플랜 조회
-     * @param paramMap
-     * @return
-     * @throws Exception
-     */
-    @Override
-    @Transactional(rollbackFor={Exception.class}, propagation = Propagation.REQUIRES_NEW)
-    public HashMap<String,Object> selectPlan(HashMap<String, Object> paramMap) throws Exception {
-
-        log.debug("WebUserPlanServiceImpl selectPlan START");
-
-        HashMap<String, Object> map = new HashMap<String, Object>();
-
-        log.debug("sbUserId    : "+paramMap.get("sbUserId"));
-
-        try {
-            boolean check = true;
-
-            String sbUserId = (String) paramMap.get("sbUserId");
-
-            if (StringUtils.isEmpty(sbUserId)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "사용자 정보가 없습니다.");
-            }
-
-            if (check) {
-                Map<String, Object> plan = webUserPlanSqlMapDAO.selectPlan(paramMap);
-
-                map.put("msgCode", Constants.OK);
-                map.put("result", plan);
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw e;
-        }
-
-        log.debug("WebUserPlanServiceImpl selectPlan END");
-        return map;
-    }
-
-    /**
      * 플래너 - 플랜 등록
      * @param paramMap
      * @return

@@ -5,8 +5,6 @@ import java.util.HashMap;
 public interface WebUserPlanService {
     HashMap<String, Object> selectPlanList(HashMap<String, Object> paramMap) throws Exception;
 
-    HashMap<String, Object> selectPlan(HashMap<String, Object> paramMap) throws Exception;
-
     HashMap<String, Object> insertPlan(HashMap<String, Object> paramMap) throws Exception;
 
     HashMap<String, Object> updatePlan(HashMap<String, Object> paramMap) throws Exception;

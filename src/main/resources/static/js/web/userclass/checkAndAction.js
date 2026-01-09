@@ -2,7 +2,6 @@ $(function() {
 
     let CONFIG = {
         URL: {
-            SELECT: '/webuserplan/selectPlan.do',
             LIST: '/webuserplan/selectPlanList.do',
             UPDATE: '/webuserplan/updatePlan.do',
             REPORT: '/webuserplan/selectDailyReport.do',
@@ -153,8 +152,18 @@ $(function() {
 
             return `
                 <li class="check_action_item" data-id="${row.chatPlanId}">
-                    <div class="check_source">
-                        <span class="source ${row.planOriginRemark}"></span><p class="${row.planOriginRemark}">${row.planOriginName}</p>
+                    <div class="item_top">
+                        <div class="check_source">
+                            <span class="source ${row.planOriginRemark}"></span><p class="${row.planOriginRemark}">${row.planOriginName}</p>
+                        </div>
+                        ${row.hasReviewPlan === 'Y' ?
+                            `<span class="review" data-plan-date="${row.childPlanDate}" data-expected-time="${row.childExpectedTime}">
+                                <span class="month">${row.childPlanDate.split('-')[1]}</span>월&nbsp;
+                                <span class="day">${row.childPlanDate.split('-')[2]}</span>일 복습예정
+                            </span>`
+                        :
+                            ``
+                        }
                     </div>
                     <div class="check_content">
                         <div class="con_top">
@@ -191,7 +200,7 @@ $(function() {
                                     </ul>
                                 </div>
                                 <div class="btn_cell">
-                                    <button class="active ${hasReviewPlan ? 'edit' : 'fix'}" data-review-complete-yn="${row.reviewCompleteYn}">
+                                    <button class="active ${hasReviewPlan ? 'edit' : 'fix'}" data-review-complete-yn="${row.childCompleteYn}">
                                         ${hasReviewPlan ? '복습 일정 변경하기' : '복습 일정 정하기'}
                                         ${hasReviewPlan ? '' : '<img src="/image/icon_plus.svg">'}
                                     </button>
@@ -206,7 +215,7 @@ $(function() {
                                     </ul>
                                 </div>
                                 <div class="btn_cell">
-                                    <button class="active ${hasReviewPlan ? 'edit' : 'fix'}" data-review-complete-yn="${row.reviewCompleteYn}">
+                                    <button class="active ${hasReviewPlan ? 'edit' : 'fix'}" data-review-complete-yn="${row.childCompleteYn}">
                                         PLAN 일정 다시 정하기
                                         ${hasReviewPlan ? '' : '<img src="/image/icon_plus.svg">'}
                                     </button>
@@ -369,7 +378,7 @@ $(function() {
             this.event();
 
             // 데이터 조회
-            await this.loadPlanList();
+            await this.loadPlanList(true);
         },
 
         renderLayout: function() {
@@ -383,7 +392,7 @@ $(function() {
             STATE.$listContainer = STATE.$container.find('.check_action_list');
         },
 
-        loadPlanList: async function() {
+        loadPlanList: async function(tabChange) {
             try {
                 let res = await API.request(CONFIG.URL.LIST, API.toFormData({ searchDate: STATE.searchDate }));
                 if (res.msgCode === '0') {
@@ -400,11 +409,13 @@ $(function() {
                     });
 
                     // 기본 탭 전환
-                    let failCount = STATE.allPlans.length - doneCount;
-                    if (doneCount === 0 && failCount > 0) {
-                        STATE.currentTab = 'N'; // 완료는 없고 미완료만 있으면
-                    } else {
-                        STATE.currentTab = 'Y';
+                    if (tabChange) {
+                        let failCount = STATE.allPlans.length - doneCount;
+                        if (doneCount === 0 && failCount > 0) {
+                            STATE.currentTab = 'N'; // 완료는 없고 미완료만 있으면
+                        } else {
+                            STATE.currentTab = 'Y';
+                        }
                     }
 
                     const stats = {
@@ -546,7 +557,7 @@ $(function() {
 
             // 다시 그리기
             this.renderLayout();
-            await this.loadPlanList();
+            await this.loadPlanList(true);
         },
 
         initFlatpickr: function(initDate) {
@@ -648,21 +659,14 @@ $(function() {
                 let initDate = null;
                 let initTime = "20";
 
-                // 복습 등록된 경우 API 호출하여 기존 데이터 조회
+                // 복습 등록된 경우 날짜, 목표시간 세팅
                 if (isEdit) {
-                    try {
-                        const res = await API.request(CONFIG.URL.SELECT, API.toFormData({
-                            reviewChatPlanId: planId
-                        }));
+                    const $review = $btn.closest('.check_action_item').find('.item_top .review');
+                    const childPlanData = $review.attr('data-plan-date');
+                    const childExpectedTime = $review.attr('data-expected-time');
 
-                        if (res.msgCode === '0' && res.result) {
-                            const data = res.result;
-                            initDate = data.planDate;
-                            initTime = data.expectedTime;
-                        }
-                    } catch (err) {
-                        console.error("기존 복습 플랜 조회 실패:", err);
-                    }
+                    initDate = childPlanData;
+                    initTime = childExpectedTime;
                 }
 
                 // 템플릿
@@ -787,11 +791,11 @@ $(function() {
                         const d = parseInt(dateParts[2]); // 일
                         const dayOfWeek = fn_getDayName(formattedDate); // 요일
 
-                        let successMsg = `${m}월 ${d}일(${dayOfWeek})에 ${goalTime}분 동안 집중하기로 했어요. 그때까지 푹 쉬고 만나요!`;
+                        let successMsg = `${m}월 ${d}일(${dayOfWeek})에 ${goalTime}분 동안\n집중하기로 했어요. 그때까지 푹 쉬고 만나요!`;
                         modalEvent.success('복습 목표 설정 완료!', successMsg, null, '네, 알겠어요!');
 
                         // 리스트 로드
-                        await self.loadPlanList();
+                        await self.loadPlanList(false);
                     } else {
                         modalEvent.danger('오류', res.msgDesc ? res.msgDesc : '저장 중 오류가 발생했습니다.');
                     }

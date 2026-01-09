@@ -5248,22 +5248,20 @@ body.dragging * {
 }
 
 
-/* check_source */
-.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_source,
-.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_subject{display: flex;flex-direction: row;align-items: center;}
-
-.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_source .source,
-.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_subject .subject{width:20px;height:20px;aspect-ratio: 1/1;margin-right:8px;}
-
-.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_source .source.school{background-image: url("../../../image/icon_school.svg");background-repeat: no-repeat;background-size: 20px;background-position: center center;}
-.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_source .source.academy{background-image: url("../../../image/icon_academy.svg");background-repeat: no-repeat;background-size: 20px;background-position: center center;}
-.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_source .source.personal{background-image: url("../../../image/icon_personal.svg");background-repeat: no-repeat;background-size: 20px;background-position: center center;}
-
-.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_source p{font-weight: 600;font-size: 16px;line-height: 100%; /* 14px */letter-spacing: -0.14px;}
-.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_source p.school{color:#32CD8B}
-.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_source p.academy{color:#A16C52}
-.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_source p.personal{color:#F2B819}
-/* check_source */
+/* item_top */
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top {width:100%;display: flex;justify-content: space-between;align-items: center;}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top > span{display: inline-flex;padding: 6px 8px;justify-content: center;align-items: center;border-radius: 999px;background: rgba(145, 91, 65, 0.10);}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top  span{color: #915B41;font-size: 12px;font-weight: 600;line-height: 100%;}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top .check_source{display: flex;flex-direction: row;align-items: center;}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top .check_source .source{width:20px;height:20px;aspect-ratio: 1/1;margin-right:8px;}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top .check_source .source.school{background-image: url("../../../image/icon_school.svg");background-repeat: no-repeat;background-size: 20px;background-position: center center;}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top .check_source .source.academy{background-image: url("../../../image/icon_academy.svg");background-repeat: no-repeat;background-size: 20px;background-position: center center;}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top .check_source .source.personal{background-image: url("../../../image/icon_personal.svg");background-repeat: no-repeat;background-size: 20px;background-position: center center;}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top .check_source p{font-weight: 600;font-size: 16px;line-height: 100%; /* 14px */letter-spacing: -0.14px;transform: translateY(1px);}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top .check_source p.school{color:#32CD8B}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top .check_source p.academy{color:#A16C52}
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .item_top .check_source p.personal{color:#F2B819}
+/* item_top */
 
 /* check_content */
 .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_content{

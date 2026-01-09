@@ -159,12 +159,73 @@ function fn_setImageModal(targetId){
     $("#modalBox").append(successModalHTML);
 }
 
+// 튜토리얼 Modal 셋팅
+function fn_setTutorialModal(targetId) {
+    var successModalHTML = '';
+    successModalHTML += '<div class="modal fade tutorial" id="' + targetId + '" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">';
+    successModalHTML += '   <div class="modal-dialog">'
+    successModalHTML += '       <div class="modal-content">'
+    successModalHTML += '           <p class="tutorial_close"></p>'
+    successModalHTML += '           <div class="modal-body">'
+    successModalHTML += '               <div class="slide_container">'
+    successModalHTML += '                   <ul class="slide_wrapper">'
+    successModalHTML += '                       <li class="slide slide01 active"></li>'
+    successModalHTML += '                       <li class="slide slide02"></li>'
+    successModalHTML += '                       <li class="slide slide03"></li>'
+    successModalHTML += '                       <li class="slide slide04"></li>'
+    successModalHTML += '                       <li class="slide slide05"></li>'
+    successModalHTML += '                       <li class="slide slide06"></li>'
+    successModalHTML += '                       <li class="slide slide07"></li>'
+    successModalHTML += '                       <li class="slide slide08"></li>'
+    successModalHTML += '                       <li class="slide slide09"></li>'
+    successModalHTML += '                       <li class="slide slide10"></li>'
+    successModalHTML += '                       <li class="slide slide11"></li>'
+    successModalHTML += '                       <li class="slide slide12"></li>'
+    successModalHTML += '                       <li class="slide slide13"></li>'
+    successModalHTML += '                       <li class="slide slide14"></li>'
+    successModalHTML += '                       <li class="slide slide15"></li>'
+    successModalHTML += '                       <li class="slide slide16"></li>'
+    successModalHTML += '                   </ul>'
+    successModalHTML += '               </div>'
+    successModalHTML += '           </div>'
+    successModalHTML += '           <div class="modal-footer">'
+    successModalHTML += '               <div class="button_box">'
+    successModalHTML += '                   <button class="prev_btn"><img src="/image/icon_tutorial_prev.svg" alt="이전"/>이전</button>'
+    successModalHTML += '                   <ul>'
+    successModalHTML += '                       <li class="num num01 active"></li>'
+    successModalHTML += '                       <li class="num num02"></li>'
+    successModalHTML += '                       <li class="num num03"></li>'
+    successModalHTML += '                       <li class="num num04"></li>'
+    successModalHTML += '                       <li class="num num05"></li>'
+    successModalHTML += '                       <li class="num num06"></li>'
+    successModalHTML += '                       <li class="num num07"></li>'
+    successModalHTML += '                       <li class="num num08"></li>'
+    successModalHTML += '                       <li class="num num09"></li>'
+    successModalHTML += '                       <li class="num num10"></li>'
+    successModalHTML += '                       <li class="num num11"></li>'
+    successModalHTML += '                       <li class="num num12"></li>'
+    successModalHTML += '                       <li class="num num13"></li>'
+    successModalHTML += '                       <li class="num num14"></li>'
+    successModalHTML += '                       <li class="num num15"></li>'
+    successModalHTML += '                       <li class="num num16"></li>'
+    successModalHTML += '                   </ul>'
+    successModalHTML += '                   <button class="next_btn">다음<img src="/image/icon_tutorial_next.svg" alt="다음"/></button>'
+    successModalHTML += '               </div>'
+    successModalHTML += '           </div>'
+    successModalHTML += '       </div>'
+    successModalHTML += '   </div>'
+    successModalHTML += '</div>';
+
+    $("#modalBox").append(successModalHTML);
+}
+
+
 <!-- 팝업 -->
 var modalEvent = {
-	open : function(target, tit, msg){
-		if(target.length < 1){
-			throw new Error("there is no target element !");
-		}
+    open: function (target, tit, msg) {
+        if (target.length < 1) {
+            throw new Error("there is no target element !");
+        }
 
         const $modalBody = target.find(".modal-body");
         const $notice = $modalBody.find(".notice");
@@ -185,208 +246,208 @@ var modalEvent = {
         modalArr.push("commonModal");
         location.hash = 'commonModal';
 
-        target.modal({keyboard:false, backdrop:'static'});
-	},
-	close : function(target){
-		//팝업 지우기
-		//target.modal("hide");
-		//target.parent().remove();
+        target.modal({keyboard: false, backdrop: 'static'});
+    },
+    close: function (target) {
+        //팝업 지우기
+        //target.modal("hide");
+        //target.parent().remove();
 
         modalArr.pop();
 
-        if('N'==modalBackYn){
+        if ('N' == modalBackYn) {
             window.history.back();
         }
 
-        $("#modalBox .modal").on('hide.bs.modal', function(){
+        $("#modalBox .modal").on('hide.bs.modal', function () {
             $("#modalBox").children().remove();
         });
         $("#modalBox .modal").modal("hide");
-	},
-	success : function(tit, msg, callback, btnText){
-		//alert 팝업
-		//$(".modal_success .yes_btn").unbind("click");
-		
-		if($("#modalBox > .popupColored").length > 0){
-			modalEvent.close(target);
-		}
-		
-		// 모달 아이디 생성
-		var nowMilli = Date.now();
-		var targetId = "modal_success"+nowMilli;
-		
-		// 모달 셋팅
-		fn_setSuccessModal(targetId);
-		
-		// 현재 모달 설정
-		var target = $("#"+targetId);
+    },
+    success: function (tit, msg, callback, btnText) {
+        //alert 팝업
+        //$(".modal_success .yes_btn").unbind("click");
+
+        if ($("#modalBox > .popupColored").length > 0) {
+            modalEvent.close(target);
+        }
+
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_success" + nowMilli;
+
+        // 모달 셋팅
+        fn_setSuccessModal(targetId);
+
+        // 현재 모달 설정
+        var target = $("#" + targetId);
 
         // 버튼 텍스트
         if (btnText) {
             target.find(".yes_btn").html(btnText);
         }
-		
-		// 모달 열기
-		modalEvent.open(target, tit, msg);
-		
-		// 모달 이벤트
-		$("#"+targetId+" .yes_btn").click(function(e){
-			
-			modalEvent.close(target);
 
-			if(typeof callback != 'undefined' && callback){
-				if(typeof callback == 'function'){
-					callback();
-				} else {
-					if( callback ) {
-						eval( callback );
-					}
-				}
-			} 
-		});
-	},
-	danger : function(tit, msg, callback){
-		//alert 팝업
-		//$(".modal_danger .yes_btn").unbind("click");
-		
-		if($("#modalBox > .popupColored").length > 0){
-			modalEvent.close(target);
-		}
-		
-		// 모달 아이디 생성
-		var nowMilli = Date.now();
-		var targetId = "modal_danger"+nowMilli;
-		
-		// 모달 셋팅
-		fn_setDangerModal(targetId);
-		
-		// 현재 모달 설정
-		var target = $("#"+targetId);
-		
-		// 모달 열기
-		modalEvent.open(target, tit, msg);
-		
-		// 모달 이벤트
-		$("#"+targetId+" .yes_btn").click(function(e){
+        // 모달 열기
+        modalEvent.open(target, tit, msg);
 
-			modalEvent.close(target);
+        // 모달 이벤트
+        $("#" + targetId + " .yes_btn").click(function (e) {
 
-			if(typeof callback != 'undefined' && callback){
-				if(typeof callback == 'function'){
-					callback();
-				} else {
-					if( callback ) {
-						eval( callback );
-					}
-				}
-			} 
-		});
-	},
-	warning : function(tit, msg, callback){
-		//alert 팝업
-		//$(".modal_warning .yes_btn").unbind("click");
-		
-		if($("#modalBox > .popupColored").length > 0){
-			modalEvent.close(target);
-		}
-		
-		// 모달 아이디 생성
-		var nowMilli = Date.now();
-		var targetId = "modal_warning"+nowMilli;
-		
-		// 모달 셋팅
-		fn_setWarningModal(targetId);
-		
-		// 현재 모달 설정
-		var target = $("#"+targetId);
-		
-		// 모달 열기
-		modalEvent.open(target, tit, msg);
-		
-		// 모달 이벤트
-		$("#"+targetId+" .yes_btn").click(function(e){
-			
-			modalEvent.close(target);
+            modalEvent.close(target);
 
-			if(typeof callback != 'undefined' && callback){
-				if(typeof callback == 'function'){
-					callback();
-				} else {
-					if( callback ) {
-						eval( callback );
-					}
-				}
-			} 
-		});
-	},
-	info : function(tit, msg, callback, callback2){
-		//alert 팝업
-		//$(".modal_info .yes_btn").unbind("click");
-		
-		if($("#modalBox > .popupColored").length > 0){
-			modalEvent.close(target);
-		}
-		
-		// 모달 아이디 생성
-		var nowMilli = Date.now();
-		var targetId = "modal_info"+nowMilli;
-		
-		// 모달 셋팅
-		fn_setInfoModal(targetId);
-		
-		// 현재 모달 설정
-		var target = $("#"+targetId);
-		
-		// 모달 열기
-		modalEvent.open(target, tit, msg);
-		
-		// 모달 확인 이벤트
-		$("#"+targetId+" .yes_btn").click(function(e){
-			
-			modalEvent.close(target);
+            if (typeof callback != 'undefined' && callback) {
+                if (typeof callback == 'function') {
+                    callback();
+                } else {
+                    if (callback) {
+                        eval(callback);
+                    }
+                }
+            }
+        });
+    },
+    danger: function (tit, msg, callback) {
+        //alert 팝업
+        //$(".modal_danger .yes_btn").unbind("click");
 
-			if(typeof callback != 'undefined' && callback){
-				if(typeof callback == 'function'){
-					callback();
-				} else {
-					if( callback ) {
-						eval( callback );
-					}
-				}
-			} 
-		});
-		
-		// 모달 취소 이벤트
-		$("#"+targetId+" .no_btn").click(function(e){
-			
-			modalEvent.close(target);
+        if ($("#modalBox > .popupColored").length > 0) {
+            modalEvent.close(target);
+        }
 
-			if(typeof callback2 != 'undefined' && callback2){
-				if(typeof callback2 == 'function'){
-					callback2();
-				} else {
-					if( callback2 ) {
-						eval( callback2 );
-					}
-				}
-			} 
-		});
-	},
-    todoComplete : function(name, callback){
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_danger" + nowMilli;
 
-        if($("#modalBox > .popupColored").length > 0){
+        // 모달 셋팅
+        fn_setDangerModal(targetId);
+
+        // 현재 모달 설정
+        var target = $("#" + targetId);
+
+        // 모달 열기
+        modalEvent.open(target, tit, msg);
+
+        // 모달 이벤트
+        $("#" + targetId + " .yes_btn").click(function (e) {
+
+            modalEvent.close(target);
+
+            if (typeof callback != 'undefined' && callback) {
+                if (typeof callback == 'function') {
+                    callback();
+                } else {
+                    if (callback) {
+                        eval(callback);
+                    }
+                }
+            }
+        });
+    },
+    warning: function (tit, msg, callback) {
+        //alert 팝업
+        //$(".modal_warning .yes_btn").unbind("click");
+
+        if ($("#modalBox > .popupColored").length > 0) {
+            modalEvent.close(target);
+        }
+
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_warning" + nowMilli;
+
+        // 모달 셋팅
+        fn_setWarningModal(targetId);
+
+        // 현재 모달 설정
+        var target = $("#" + targetId);
+
+        // 모달 열기
+        modalEvent.open(target, tit, msg);
+
+        // 모달 이벤트
+        $("#" + targetId + " .yes_btn").click(function (e) {
+
+            modalEvent.close(target);
+
+            if (typeof callback != 'undefined' && callback) {
+                if (typeof callback == 'function') {
+                    callback();
+                } else {
+                    if (callback) {
+                        eval(callback);
+                    }
+                }
+            }
+        });
+    },
+    info: function (tit, msg, callback, callback2) {
+        //alert 팝업
+        //$(".modal_info .yes_btn").unbind("click");
+
+        if ($("#modalBox > .popupColored").length > 0) {
+            modalEvent.close(target);
+        }
+
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_info" + nowMilli;
+
+        // 모달 셋팅
+        fn_setInfoModal(targetId);
+
+        // 현재 모달 설정
+        var target = $("#" + targetId);
+
+        // 모달 열기
+        modalEvent.open(target, tit, msg);
+
+        // 모달 확인 이벤트
+        $("#" + targetId + " .yes_btn").click(function (e) {
+
+            modalEvent.close(target);
+
+            if (typeof callback != 'undefined' && callback) {
+                if (typeof callback == 'function') {
+                    callback();
+                } else {
+                    if (callback) {
+                        eval(callback);
+                    }
+                }
+            }
+        });
+
+        // 모달 취소 이벤트
+        $("#" + targetId + " .no_btn").click(function (e) {
+
+            modalEvent.close(target);
+
+            if (typeof callback2 != 'undefined' && callback2) {
+                if (typeof callback2 == 'function') {
+                    callback2();
+                } else {
+                    if (callback2) {
+                        eval(callback2);
+                    }
+                }
+            }
+        });
+    },
+    todoComplete: function (name, callback) {
+
+        if ($("#modalBox > .popupColored").length > 0) {
             modalEvent.close();
         }
 
         // 모달 아이디 생성
         var nowMilli = Date.now();
-        var targetId = "modal_success"+nowMilli;
+        var targetId = "modal_success" + nowMilli;
 
         // 모달 셋팅
         fn_setTodoComplete(targetId);
 
         // 현재 모달 설정
-        var target = $("#"+targetId);
+        var target = $("#" + targetId);
 
         target.find('.user_name').html(name);
 
@@ -395,39 +456,39 @@ var modalEvent = {
             throw new Error("there is no target element !");
         }
 
-        target.modal({keyboard:false, backdrop:'static'});
+        target.modal({keyboard: false, backdrop: 'static'});
 
         // 모달 이벤트
-        $("#"+targetId+" .yes_btn").click(function(e){
+        $("#" + targetId + " .yes_btn").click(function (e) {
 
             modalEvent.close();
 
-            if(typeof callback != 'undefined' && callback){
-                if(typeof callback == 'function'){
+            if (typeof callback != 'undefined' && callback) {
+                if (typeof callback == 'function') {
                     callback();
                 } else {
-                    if( callback ) {
-                        eval( callback );
+                    if (callback) {
+                        eval(callback);
                     }
                 }
             }
         });
     },
-    showOff : function(name, time, rate, callback){
+    showOff: function (name, time, rate, callback) {
 
-        if($("#modalBox > .popupColored").length > 0){
+        if ($("#modalBox > .popupColored").length > 0) {
             modalEvent.close();
         }
 
         // 모달 아이디 생성
         var nowMilli = Date.now();
-        var targetId = "modal_showOff"+nowMilli;
+        var targetId = "modal_showOff" + nowMilli;
 
         // 모달 셋팅
         fn_setShowOff(targetId);
 
         // 현재 모달 설정
-        var target = $("#"+targetId);
+        var target = $("#" + targetId);
 
         target.find('.user_name').html(`${name}`);
         target.find('.user_total_time').html(`${time}`);
@@ -438,44 +499,44 @@ var modalEvent = {
             throw new Error("there is no target element !");
         }
 
-        target.modal({keyboard:false, backdrop:'static'});
+        target.modal({keyboard: false, backdrop: 'static'});
 
         // 모달 이벤트
-        $("#"+targetId+" .yes_btn").click(function(e){
+        $("#" + targetId + " .yes_btn").click(function (e) {
 
             modalEvent.close();
 
-            if(typeof callback != 'undefined' && callback){
-                if(typeof callback == 'function'){
+            if (typeof callback != 'undefined' && callback) {
+                if (typeof callback == 'function') {
                     callback();
                 } else {
-                    if( callback ) {
-                        eval( callback );
+                    if (callback) {
+                        eval(callback);
                     }
                 }
             }
         });
 
         // 모달 취소 이벤트
-        $("#"+targetId+" .no_btn").click(function(e){
+        $("#" + targetId + " .no_btn").click(function (e) {
             modalEvent.close(target);
         });
     },
-    image : function(tit, src, callback){
+    image: function (tit, src, callback) {
 
-        if($("#modalBox > .popupColored").length > 0){
+        if ($("#modalBox > .popupColored").length > 0) {
             modalEvent.close(target);
         }
 
         // 모달 아이디 생성
         var nowMilli = Date.now();
-        var targetId = "modal_image"+nowMilli;
+        var targetId = "modal_image" + nowMilli;
 
         // 모달 셋팅
         fn_setImageModal(targetId);
 
         // 현재 모달 설정
-        var target = $("#"+targetId);
+        var target = $("#" + targetId);
 
         // 모달 열기
         if (target.length < 1) {
@@ -484,27 +545,93 @@ var modalEvent = {
 
         target.find('.modal-imgbox').css('background-image', `url("${src}")`);
 
-        target.modal({keyboard:false, backdrop:'static'});
+        target.modal({keyboard: false, backdrop: 'static'});
 
         // 모달 이벤트
-        $("#"+targetId+" .close-btn").click(function(e){
+        $("#" + targetId + " .close-btn").click(function (e) {
 
             modalEvent.close(target);
         });
 
-        $("#"+targetId+" .hide-btn").click(function(e){
+        $("#" + targetId + " .hide-btn").click(function (e) {
 
             modalEvent.close(target);
 
-            if(typeof callback != 'undefined' && callback){
-                if(typeof callback == 'function'){
+            if (typeof callback != 'undefined' && callback) {
+                if (typeof callback == 'function') {
                     callback();
                 } else {
-                    if( callback ) {
-                        eval( callback );
+                    if (callback) {
+                        eval(callback);
                     }
                 }
             }
+        });
+    },
+    tutorial: function () {
+
+        if ($("#modalBox > .popupColored").length > 0) {
+            modalEvent.close(target);
+        }
+
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_tutorial" + nowMilli;
+
+        // 모달 셋팅
+        fn_setTutorialModal(targetId);
+
+        // 현재 모달 설정
+        var target = $("#" + targetId);
+
+        // 모달 열기
+        if (target.length < 1) {
+            throw new Error("there is no target element !");
+        }
+
+
+        target.modal({keyboard: false, backdrop: 'static'});
+
+        // 모달 이벤트
+
+        let currentIndex = 0;
+        const totalSlides = $('.slide').length;
+        const $wrapper = $('.slide_wrapper');
+        const $dots = $('.num');
+
+        function updateSlide(index) {
+            if (index < 0 || index >= totalSlides) return;
+            const movePercentage = (100 / totalSlides) * index;
+            $wrapper.css('transform', `translateX(-${movePercentage}%)`);
+            $('.slide').removeClass('active').eq(index).addClass('active');
+            $dots.removeClass('active').eq(index).addClass('active');
+
+            currentIndex = index;
+        }
+
+        // 다음 버튼
+        $("#" + targetId + " .next_btn").click(function() {
+            if (currentIndex < totalSlides - 1) {
+                updateSlide(currentIndex + 1);
+            }
+        });
+
+        // 이전 버튼
+        $("#" + targetId + " .prev_btn").click(function() {
+            if (currentIndex > 0) {
+                updateSlide(currentIndex - 1);
+            }
+        });
+
+        $("#" + targetId + " .tutorial_close").click(function (e) {
+
+            modalEvent.close(target);
+        });
+
+        // 도트(숫자) 클릭 시 이동
+        $dots.click(function() {
+            const targetIndex = $(this).index();
+            updateSlide(targetIndex);
         });
     },
 }
@@ -512,12 +639,12 @@ var modalEvent = {
 
 // 다중 팝업 index 조정
 $(document).on('show.bs.modal', '.modal', function (event) {
-	var zIndex = 1040 + (10 * $('.modal:visible').length);
-	$(this).css('z-index', zIndex);
+    var zIndex = 1040 + (10 * $('.modal:visible').length);
+    $(this).css('z-index', zIndex);
 
-	setTimeout(function() {
-		$('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
-	}, 0);
+    setTimeout(function () {
+        $('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
+    }, 0);
 });
 </script>
 </th:block>

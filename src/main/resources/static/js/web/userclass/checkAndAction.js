@@ -670,11 +670,12 @@ $(function() {
 
                 //  팝업 위치 동적 계산
                 const $card = $('.calendar-card');
+                const $contentLeft =  $('.content_left').outerWidth();
                 const btnOffset = $btn.offset(); // 버튼의 전체 페이지 내 위치
                 const cardWidth = $card.outerWidth();
                 const cardHeight = $card.outerHeight();
 
-                let targetLeft = btnOffset.left - cardWidth - 520;
+                let targetLeft = btnOffset.left - cardWidth - $contentLeft - (520 - 368); /*368? .calendar-card의 1920x1080해상도 기준 페딩값 포함 width길이*/
                 let targetTop = btnOffset.top - (cardHeight / 2) + ($btn.outerHeight() / 2);
 
                 $card.css({

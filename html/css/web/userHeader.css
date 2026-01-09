@@ -14,7 +14,7 @@
     display: flex;
     position: fixed;
     width:100%;
-    z-index: 100;
+    z-index: 1001; /*현재 헤더/좌측구역 제외하고 가장 높은 z-index는 페이지 내부팝업 1000*/
 }
 .project_wrap .header_section .header_logo{
     width:368px;

@@ -157,6 +157,12 @@
     <!-- 퍼블 확인용 임시 함수, 확인 후 삭제해주세요. -->
     <script>
     $(window).on('scroll', function () {
+        if ($(window).scrollTop() > 100) {
+            $('#quickNav').addClass('active');   // 보이기
+        } else {
+            $('#quickNav').removeClass('active');   // 숨기기
+        }
+
         if ($(window).scrollTop() > 400) {
             $('.scrollTop').addClass('active');   // 보이기
         } else {
@@ -1023,17 +1029,28 @@
                                 </ul>
                             </div>
                             <div id="snackBar" class="active1">
-                                <span class="snack snack_A"><img src="../image/plan_check.svg" alt="check"></span>
-                                <span class="snack snack_B"><img src="../image/plan_check.svg" alt="check"></span>
+                                <!-- <span class="snack snack_A"><img src="../image/plan_check.svg" alt="check"></span> -->
+                                <!-- <span class="snack snack_B"><img src="../image/plan_check.svg" alt="check"></span> -->
                                 <span class="snack snack_C"><img src="../image/icon_boast.svg" alt="자랑하기"></span>
-                                <p class="snack snack_A">학습 하나를 완료했어요!</p>
-                                <p class="snack snack_B">PLAN을 완료했어요!</p>
+                                <!-- <p class="snack snack_A">학습 하나를 완료했어요!</p> -->
+                                <!-- <p class="snack snack_B">PLAN을 완료했어요!</p> -->
                                 <p class="snack snack_C">부모님께 자랑하기 완료!</p>
                                 <img class="snack_close" src="../image/icon_snack_bar_close.svg" alt="스낵바 직접 닫기" onclick="snackbarToggle(this)">
                             </div>
                         </div>
                         
                         <div class="right_btn_box">
+                            <div id="quickNav">
+                                <!-- 퍼블 해당하는 페이지의 q_btn 에 active 클래스 삽입 요청 -->
+                                <button class="q_btn q1" key="2"><span></span></button> 
+                                <button class="q_btn q2" key="3"><span></span></button> 
+                                <button class="q_btn q3" key="4"><span></span></button> 
+                            </div>
+                            <!-- 퍼블 선생님 자리비움 시 .vacancy_btn display:block-->
+                            <button class="vacancy_btn" style="display: none;" onclick=""> <!-- 클릭 시 '지금은 선생님이 상담을 준비 중이에요.' MODAL 연결 -->
+                                <span></span>
+                            </button>
+                            <!-- 퍼블 선생님 자리비움 시 .call display:block-->
                             <button class="call" onclick="samCall()">
                                 <span></span>
                                 <div>
@@ -2726,7 +2743,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="floating_banner active"> <!--plan 한개라도 추가 시 active 클래스 추가 (화면 아래에서 위로 올라옴)-->
+                                <div class="floating_banner in_today_plan active"> <!--plan 한개라도 추가 시 active 클래스 추가 (화면 아래에서 위로 올라옴)-->
                                     <div>
                                         <span>DO 시작하기</span>
                                         <p>계획을 모두 세웠나요? 이제 실천할 시간이에요!</p>
@@ -2929,6 +2946,20 @@
                                         </div>
 
                                     </section>
+                                </div>
+                                <div class="floating_banner in_do_study active"> <!--DO에서 완료했습니다 버튼 클릭 후 active 클래스 추가 (화면 아래에서 위로 올라옴)-->
+                                    <div>
+                                        <div class="flex_area">
+                                            <span>Check&Action 시작하기</span>
+                                            <p>나의 PLAN 실천 완료! 스스로 점검해 볼까요?</p>
+                                        </div>
+                                        <button class="do_study_move">스스로 점검하기<img src="../image/floating_banner_arrow.svg" alt="공부하러가기"></button>
+                                        <div class="floating_progress">
+                                            <div class="bar" style="width:50%"></div> <!--0 ~ 1주차 7초 width 0 - 100%, 1주차 ~ 5초 width 0 - 100% -->
+                                        </div>
+                                        <img class="floating_close" src="../image/floating_close.svg" alt="배너 닫기">
+                                        <div class="floating_balloon"><p>더 실천할 PLAN이 남았다면 닫아주세요!</p></div> <!-- 0 ~ 1주차까지만 노출 -->
+                                    </div>
                                 </div>
                             </div>
 

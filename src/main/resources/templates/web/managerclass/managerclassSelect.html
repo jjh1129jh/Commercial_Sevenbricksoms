@@ -269,21 +269,13 @@
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>순서</th>
-                                        <th>학습과목</th>
-                                        <th>학습내용</th>
-                                        <th>완료여부</th>
-                                        <th>시간</th>
+                                        <th style="width: 25%;">교재/콘텐츠</th>
+                                        <th style="width: 25%;">학습범위</th>
+                                        <th style="width: 10%;">완료여부</th>
+                                        <th style="width: 15%;">시간</th>
                                     </tr>
                                 </thead>
-                                <tbody id="todoList">
-                                    <tr>
-                                        <td>순서</td>
-                                        <td>학습과목</td>
-                                        <td>학습내용</td>
-                                        <td>완료여부</td>
-                                    </tr>
-                                </tbody>
+                                <tbody id="todoList"></tbody>
                             </table>
                         </div>
                     </div>
@@ -477,7 +469,7 @@
         function fn_selectListTodoUser(){
 
             let sbUserId = $("#selectSbUserId").val();
-            let todoDate = $("#userTodoModal #todoDate").val();
+            let searchDate = $("#userTodoModal #todoDate").val();
 
             if(true != fn_emptyCheck(sbUserId)){
                 modalEvent.warning("", "사용자 정보가 없습니다.");
@@ -485,7 +477,7 @@
                 return;
             }
 
-            if(true != fn_emptyCheck(todoDate)){
+            if(true != fn_emptyCheck(searchDate)){
                 modalEvent.warning("", "날짜 정보가 없습니다.");
 
                 return;
@@ -493,10 +485,10 @@
 
             let formData = new FormData();
             formData.append("sbUserId", sbUserId);
-            formData.append("todoDate", todoDate);
+            formData.append("searchDate", searchDate);
 
             $.ajax({
-                url: encodeURI('/webtodo/selectListTodoUser.do'),
+                url: encodeURI('/webuserplan/selectPlanList.do'),
                 data: formData,
                 dataType: 'json',
                 processData: false,
@@ -509,13 +501,14 @@
                         if(0<data.rows.length){
                             let listHTML = '';
                             for(let i=0; i<data.rows.length; i++) {
-                                listHTML += '<tr>';
-                                listHTML += '    <td>'+data.rows[i].rowNum+'</td>';
-                                listHTML += '    <td>'+data.rows[i].title+'</td>';
-                                listHTML += '    <td>'+data.rows[i].content+'</td>';
-                                listHTML += '    <td>'+data.rows[i].checkYn+'</td>';
-                                listHTML += '    <td>'+data.rows[i].checkDate+'</td>';
-                                listHTML += '</tr>';
+                                listHTML += `
+                                    <tr>
+                                        <td>${data.rows[i].contentName}</td>
+                                        <td>${data.rows[i].studyRange}</td>
+                                        <td>${data.rows[i].completeYn === 'Y' ? '완료' : '미완료'}</td>
+                                        <td>${data.rows[i].completeYn === 'Y' ? data.rows[i].completedDate : '-'}</td>
+                                    </tr>
+                                `;
                             }
 
                             $("#userTodoModal #todoList").empty().html(listHTML).trigger("create");

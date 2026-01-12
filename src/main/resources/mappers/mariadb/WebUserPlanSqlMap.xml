@@ -18,6 +18,7 @@
 		    , CP.EXPECTED_TIME                          AS expectedTime
 		    , CP.COMPLETE_YN                            AS completeYn
 		    , CP.COMPLETED_TIME                         AS completedTime
+		    , DATE_FORMAT(CP.COMPLETED_DATE, '%H:%i:%S') AS completedDate
 		    , CP.COMPLETED_TYPE                         AS completedType
 		    , CP.FEEDBACK_STUDY_CODE                    AS feedbackStudyCode
 		    , CP.FEEDBACK_FOCUS_CODE                    AS feedbackFocusCode
@@ -117,6 +118,9 @@
         </if>
         <if test="completeYn != null and completeYn != ''">
             , COMPLETE_YN = #{completeYn}
+            <if test="completeYn eq 'Y'.toString()">
+                , COMPLETED_DATE = NOW()
+            </if>
         </if>
         <if test="completedTime != null and completedTime != ''">
             , COMPLETED_TIME = #{completedTime}

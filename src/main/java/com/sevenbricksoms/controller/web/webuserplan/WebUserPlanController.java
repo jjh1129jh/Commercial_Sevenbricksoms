@@ -44,12 +44,14 @@ public class WebUserPlanController extends ManagerDraftAction {
 
         try{
             HashMap<String, Object> userMap = webCheckTokenLogin(session, request, "U");
-            if(!("Y").equals(String.valueOf(userMap.get("checkYn")))){
-                return null;
-            }else{
-                paramMap.put("sbUserId", String.valueOf(userMap.get("sbUserId")));
-                map = webUserPlanService.selectPlanList(paramMap);
+            if (paramMap.get("sbUserId") == null) {
+                if(!("Y").equals(String.valueOf(userMap.get("checkYn")))){
+                    return null;
+                } else {
+                    paramMap.put("sbUserId", String.valueOf(userMap.get("sbUserId")));
+                }
             }
+            map = webUserPlanService.selectPlanList(paramMap);
         }catch(Exception e){
             e.printStackTrace();
             errorMsg.append(e);

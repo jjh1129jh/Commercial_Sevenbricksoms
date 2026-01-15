@@ -95,114 +95,59 @@
     //달력 api
     $(document).ready(function () {
 
-      function updateMonthText(instance, showYear = false) {
+      const fp = flatpickr("#calendar", {
+        locale: "ko",
+        inline: true,
+        defaultDate: new Date(),
+        showMonths: 1,
+        disableMobile: true,
+        minDate: "today",
+
+        monthSelectorType: "static",
+        prevArrow: "",
+        nextArrow: "",
+
+        showOutsideDays: true,
+
+        onReady: function (selectedDates, dateStr, instance) {
+          updateMonthText(instance);
+          removeNextMonthDays();
+        },
+
+        onMonthChange: function (selectedDates, dateStr, instance) {
+          updateMonthText(instance);
+          removeNextMonthDays();
+        },
+
+        onDayCreate: function (dObj, dStr, fp, dayElem) {
+          if (dayElem.dateObj.toDateString() === new Date().toDateString()) {
+            dayElem.classList.add("today-highlight");
+          }
+        }
+      });
+
+      function updateMonthText(instance) {
         const year = instance.currentYear;
         const month = instance.currentMonth + 1;
-
-        const newText = showYear
-          ? `${year}년 ${month}월`
-          : `${month}월`;
-
-        const $monthEl = $(instance.calendarContainer)
-          .find('.flatpickr-current-month .cur-month');
-
-        if ($monthEl.text() === newText) return;
-
-        $monthEl.text(newText);
+        $('.flatpickr-current-month .cur-month')
+          .text(`${month}월`);
       }
 
-      function observeMonthText(instance, showYear) {
-        const header = instance.calendarContainer.querySelector(
-          '.flatpickr-current-month'
-        );
-
-        if (!header) return;
-
-        const observer = new MutationObserver(() => {
-          updateMonthText(instance, showYear);
-        });
-
-        observer.observe(header, {
-          childList: true,
-          subtree: true,
-          characterData: false
-        });
+      function removeNextMonthDays() {
+        document
+          .querySelectorAll('.flatpickr-day.nextMonthDay')
+          .forEach(el => el.remove());
       }
+  
+      $('.month-arrow.prev').on('click', function () {
+        fp.changeMonth(-1);
+      });
 
-      function initCalendar(calendarId, prevBtn, nextBtn, options = {}) {
-        const fp = flatpickr(calendarId, {
-          locale: "ko",
-          inline: true,
-          defaultDate: new Date(),
-          showMonths: 1,
-          disableMobile: true,
-
-          minDate: options.allowPast ? null : "today",
-
-          monthSelectorType: "static",
-          prevArrow: "",
-          nextArrow: "",
-
-          showOutsideDays: true,
-
-          onReady: function (selectedDates, dateStr, instance) {
-            updateMonthText(instance, options.showYear);
-
-            if (options.showYear) {
-              observeMonthText(instance, options.showYear);
-            }
-          },
-
-          onMonthChange: function (selectedDates, dateStr, instance) {
-            updateMonthText(instance, options.showYear);
-          },
-
-          onDayCreate: function (dObj, dStr, fp, dayElem) {
-            if (dayElem.dateObj.toDateString() === new Date().toDateString()) {
-              dayElem.classList.add("today-highlight");
-            }
-          }
-        });
-
-        $(prevBtn).on('click', function () {
-          fp.changeMonth(-1);
-        });
-
-        $(nextBtn).on('click', function () {
-          fp.changeMonth(1);
-        });
-
-        return fp;
-      }
-
-      // 기존 캘린더
-      initCalendar(
-        "#calendar",
-        ".month-arrow.prev",
-        ".month-arrow.next",
-        { allowPast: false, showYear: false }
-      );
-
-      // T2
-      initCalendar(
-        "#topCalendarT2",
-        ".arrow_t2.prev",
-        ".arrow_t2.next",
-        { allowPast: true, showYear: true }
-      );
-
-      // T4
-      initCalendar(
-        "#topCalendarT4",
-        ".arrow_t4.prev",
-        ".arrow_t4.next",
-        { allowPast: true, showYear: true }
-      );
+      $('.month-arrow.next').on('click', function () {
+        fp.changeMonth(1);
+      });
 
     });
-
-
-
     </script>
     <!-- 퍼블 필수 함수 삭제X -->
 
@@ -983,83 +928,48 @@
                             <div class="today_study_check">
                                 <div class="dot"></div>
                                 <p><span class="today_study_hour">5</span>시간</p>&nbsp;
-                                <p><span class="today_study_minute">50</span>분</p>&nbsp;
-                                <p><span class="today_study_second">00</span>초</p>
+                                <p><span class="today_study_minute">50</span>분</p>
                             </div>
                         </div>
                         
                     </div>
-                    <div class="screen_box_area"> <!--퍼블 대기상태를 위해 screen_box의 부모 .screen_box_area 추가 -->
-                        <div class="screen_box manager"> <!--퍼블 acitve 클래스 CSS있음 after 갈색 테두리-->
-                            <!-- 선생님 연결중 -->
-                            <div class="connection_success active">
-                                <div class="screen"> 
-                                    <video id="localVideo" autoplay="" muted="" style="width:100%;"></video>
-                                </div>
-                                <p class="user managerName">사용자이름</p>
+                    <div class="screen_box manager"> <!--퍼블 acitve 클래스 CSS있음 after 갈색 테두리-->
+                        <!-- 선생님 연결중 -->
+                        <div class="connection_success active">
+                            <div class="screen"> 
+                                <video id="localVideo" autoplay="" muted="" style="width:100%;"></video>
                             </div>
-                            <!-- 선생님 로그아웃 -->
-                            <div class="connection_logout info">
-                                <img src="../image/icon_connection_logout.svg" alt="로그아웃상태">
-                                <p>선생님이 아직<br>로그인하지 않았어요.</p>
-                            </div>
-                            <!-- 선생님 연결안됨 -->
-                            <div class="connection_fail info">
-                                <img src="../image/icon_connection_fail.svg" alt="연결안됨">
-                                <p>선생님과 연결 중입니다<br>[새로고침] 또는 네트워크 상태를<br>확인해 주세요.</p>
-                            </div>
-                            <!-- 선생님 연결대기 -->
-                            <div class="connection_waiting info">
-                                <img src="../image/icon_connection_waiting.svg" alt="대기상태">
-                                <p>선생님이 잠시 자리를 비웠어요<br>곧 돌아오실 거예요.</p>
-                            </div>
+                            <p class="user managerName">사용자이름</p>
                         </div>
-                        <div class="screen_box student"> <!--퍼블 acitve 클래스 CSS있음 after 노란 테두리-->
-                            <div class="screen">
-                                <video id="remoteVideo" autoplay="" muted="" style="width:100%;"></video>
-                            </div>
-                            <p class="user userName">박세븐</p>
+                        <!-- 선생님 로그아웃 -->
+                        <div class="connection_logout info">
+                            <img src="../image/icon_connection_logout.svg" alt="로그아웃상태">
+                            <p>선생님이 아직<br>로그인하지 않았어요.</p>
                         </div>
-                        <button class="shareBtn" id="screenShareBtn" onclick="shareToggle()"> <!-- 퍼블 화상채팅 시 active 추가, + 화면 공유 시 share_mod 추가 -->
-                            <span></span>
-                            <p class="p1">나의 화면 공유하기</p>
-                            <p class="p2">나의 화면 공유 중지하기</p>
-                        </button>  <!--퍼블 acitve 클래스 CSS있음 갈색배경-->
-                    </div>
-                    <div class="waiting_area active"> <!-- 퍼블 대기상태 div 추가 대기상태일때 active 클래스 부여 *수업때는 active제거 후 .screen_box_area에 active 클래스 부여-->
-                        <div class="waiting_info">
-                            <div class="waiting_top">
-                                <div class="top_img">
-                                    <img src="../image/icon_waiting_0.svg" alt="상담준비중">
-                                    <span></span><span></span><span></span>
-                                    <span></span><span></span><span></span>
-                                </div>
-                                <h3>선생님이<br>상담을 준비 중이에요.</h3>
-                            </div>
-                            <div class="waiting_bottom">
-                                <p>쌤하고 운영시간</p>
-                                <ul>
-                                    <li class="operating operating1"><div><img src="../image/icon_waiting_1.png" alt="오전"><p>오전</p></div><p class="promise_time">09:30 - 12:30</p></li> <!--방학때는 .operating1 제거-->
-                                    <li class="operating operating2"><div><img src="../image/icon_waiting_2.png" alt="오후"><p>오후</p></div><p class="promise_time">14:00 - 17:00</p></li>
-                                    <li class="operating operating3"><div><img src="../image/icon_waiting_3.png" alt="저녁"><p>저녁</p></div><p class="promise_time">19:00 - 22:00</p></li>
-                                </ul>
-                            </div>
-
+                        <!-- 선생님 연결안됨 -->
+                        <div class="connection_fail info">
+                            <img src="../image/icon_connection_fail.svg" alt="연결안됨">
+                            <p>선생님과 연결 중입니다<br>[새로고침] 또는 네트워크 상태를<br>확인해 주세요.</p>
                         </div>
-                        <div class="today_message">
-                            <div class="message_box quote active">
-                                <span class="message_span">오늘의 명언</span>
-                                <h4 class="message_h4 quote_text">천재는 1%의 영감과 99%의 노력으로 이루어진다.</h4>
-                                <p class="message_p quote_author">토마스 에디슨</p>
-                            </div>
-                            <div class="message_box cheering">
-                                <span class="message_span cheering_title">오늘의 미션 3</span>
-                                <h4 class="message_h4 cheering_text">오늘 꼭 할 공부 딱 3가지만 정해볼까요?</h4>
-                            </div>
+                        <!-- 선생님 연결대기 -->
+                        <div class="connection_waiting info">
+                            <img src="../image/icon_connection_waiting.svg" alt="대기상태">
+                            <p>선생님이 잠시 자리를 비웠어요<br>곧 돌아오실 거예요.</p>
                         </div>
                     </div>
+                    <div class="screen_box student"> <!--퍼블 acitve 클래스 CSS있음 after 노란 테두리-->
+                        <div class="screen">
+                            <video id="remoteVideo" autoplay="" muted="" style="width:100%;"></video>
+                        </div>
+                        <p class="user userName">박세븐</p>
+                    </div>
+                    <button class="shareBtn active share_mod" id="screenShareBtn" onclick="shareToggle()"> <!-- 퍼블 화상채팅 시 active 추가, + 화면 공유 시 share_mod 추가 -->
+                        <span></span>
+                        <p class="p1">나의 화면 공유하기</p>
+                        <p class="p2">나의 화면 공유 중지하기</p>
+                    </button>  <!--퍼블 acitve 클래스 CSS있음 갈색배경-->
                 </div>
-                <div class="left_bottom_article waiting"> <!--대기시간일때는 waiting 클래스 부여-->
+                <div class="left_bottom_article">
                     <div class="chatInfo">
                         <img src="../image/chat_balloon.svg" alt="채팅 아이콘">
                         <p>선생님과 대화/채팅 상담이 진행되면<br>채팅 기능이 활성화 됩니다.</p>
@@ -2048,17 +1958,9 @@
                                                     <button class="today_jump">TODAY로 이동하기</button> <!--퍼블 다른날쪽에 있을 경우 .today_jump에 active-->
                                                 </div>
                                                 <div class="date">
-                                                    <button class="top_calendar_btn"></button>
                                                     <span class="month">11</span>월
                                                     <span class="day">26</span>일
                                                     (<span class="dayWeek">수요일</span>)
-                                                    <div class="top_calendar_t2 active">
-                                                        <div class="top_calendar_t2_header">
-                                                            <button class="arrow_t2 prev" type="button"></button>
-                                                            <button class="arrow_t2 next" type="button"></button>
-                                                        </div>
-                                                        <div id="topCalendarT2"></div>
-                                                    </div>
                                                 </div>
                                                 <!-- <div class="leftTime"></div> --> <!-- 퍼블 추후 남은 시간 추가 시 할당 될 공간--> 
                                             </div>
@@ -3072,17 +2974,9 @@
                                                     <button class="today_jump">TODAY로 이동하기</button> <!--퍼블 다른날쪽에 있을 경우 .today_jump에 active-->
                                                 </div>
                                                 <div class="date">
-                                                    <button class="top_calendar_btn"></button>
                                                     <span class="month">11</span>월
                                                     <span class="day">26</span>일
                                                     (<span class="dayWeek">수요일</span>)
-                                                    <div class="top_calendar_t4 active">
-                                                        <div class="top_calendar_t4_header">
-                                                            <button class="arrow_t4 prev" type="button"></button>
-                                                            <button class="arrow_t4 next" type="button"></button>
-                                                        </div>
-                                                        <div id="topCalendarT4"></div>
-                                                    </div>
                                                 </div>
                                                 <!-- <div class="leftTime"></div> --> <!-- 퍼블 추후 남은 시간 추가 시 할당 될 공간--> 
                                             </div>
@@ -3226,34 +3120,34 @@
                                                 </li>
                                             </ul>
                                             <div class="calendar-card active">
-                                                <div class="calendar-header">
-                                                    <button class="month-arrow prev" type="button"></button>
-                                                    <button class="month-arrow next" type="button"></button>
-                                                </div>
-                                                <div id="calendar"></div>
-                                            
-                                                <div class="bottom-area">
-                                                  <div class="time-row">
-                                                    <span>복습 목표 시간</span>
-                                                    <div class="dropdown time_box" onclick="dropdownToggle(this)">
-                                                      <button class="dropdown-btn">
-                                                        <p>20분</p>
-                                                        <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
-                                                      </button>
-                                                      <div class="dropdown-list">
-                                                        <div class="dropdown-item">10분</div>
-                                                        <div class="dropdown-item">20분</div>
-                                                        <div class="dropdown-item">30분</div>
-                                                        <div class="dropdown-item">40분</div>
-                                                        <div class="dropdown-item">50분</div>
-                                                        <div class="dropdown-item">60분</div>
-                                                      </div>
+                                                    <div class="calendar-header">
+                                                        <button class="month-arrow prev" type="button"></button>
+                                                        <button class="month-arrow next" type="button"></button>
                                                     </div>
-                                                  </div>
-                                              
-                                                  <button class="save-btn">복습 일정 저장하기</button>
+                                                    <div id="calendar"></div>
+                                                
+                                                    <div class="bottom-area">
+                                                      <div class="time-row">
+                                                        <span>복습 목표 시간</span>
+                                                        <div class="dropdown time_box" onclick="dropdownToggle(this)">
+                                                          <button class="dropdown-btn">
+                                                            <p>20분</p>
+                                                            <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                          </button>
+                                                          <div class="dropdown-list">
+                                                            <div class="dropdown-item">10분</div>
+                                                            <div class="dropdown-item">20분</div>
+                                                            <div class="dropdown-item">30분</div>
+                                                            <div class="dropdown-item">40분</div>
+                                                            <div class="dropdown-item">50분</div>
+                                                            <div class="dropdown-item">60분</div>
+                                                          </div>
+                                                        </div>
+                                                      </div>
+                                                  
+                                                      <button class="save-btn">복습 일정 저장하기</button>
+                                                    </div>
                                                 </div>
-                                            </div>
                                             <div class="check_action_plan_bottom">
                                                 <h2><img src="../image/icon_report.svg" alt="한줄 리포트">한줄 리포트</h2>
                                                 <div class="bottombox">

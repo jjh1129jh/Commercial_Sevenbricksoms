@@ -345,7 +345,11 @@ $(function() {
             $('#navTabs li').removeClass('active');
             $('#navTabs li.presentation4').addClass('active');
             $('#navTabs').attr('class', `nav nav-tabs active4`);
-            $("#snackBar").attr("class",`active4`)
+            $("#snackBar").attr("class",`active4`);
+
+            // 우측 세로 네비게이션 바 제어
+            $('#quickNav button').removeClass('active');
+            $('#quickNav .q3').addClass('active');
 
             console.log("checkAndAction init");
 

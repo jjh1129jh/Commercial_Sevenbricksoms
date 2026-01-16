@@ -118,7 +118,7 @@ $(function() {
                         <ul class="todayPlan-items"></ul>
                     </section>
                 </div>
-                <div class="floating_banner">
+                <div class="floating_banner in_today_plan">
                     <div>
                         <span>DO 시작하기</span>
                         <p>계획을 모두 세웠나요? 이제 실천할 시간이에요!</p>
@@ -144,8 +144,8 @@ $(function() {
                     <div class="dropdown-list">${TEMPLATES.dropdownItems(STATE.categorySubjectList)}</div>
                 </div>
             </div>
-            <div class="cell cell3"><p>교재/콘텐츠</p><input type="text" class="input-content" placeholder="예 : 쎈수학 4-1" maxlength="30"></div>
-            <div class="cell cell4"><p>학습 범위</p><input type="text" class="input-range" placeholder="예 : 10 ~ 15 페이지" maxlength="30"></div>
+            <div class="cell cell3"><p>교재/콘텐츠</p><input type="text" class="input-content" placeholder="예 : 쎈수학 4-1" maxlength="30" autocomplete="off"></div>
+            <div class="cell cell4"><p>학습 범위</p><input type="text" class="input-range" placeholder="예 : 10 ~ 15 페이지" maxlength="30" autocomplete="off"></div>
             <div class="cell cell5">
                 <p>예상 시간</p>
                 <div class="dropdown input-time">
@@ -250,7 +250,11 @@ $(function() {
             $('#navTabs li').removeClass('active');
             $('#navTabs li.presentation2').addClass('active');
             $('#navTabs').attr('class', `nav nav-tabs active2`);
-            $("#snackBar").attr("class",`active2`)
+            $("#snackBar").attr("class",`active2`);
+
+            // 우측 세로 네비게이션 바 제어
+            $('#quickNav button').removeClass('active');
+            $('#quickNav .q1').addClass('active');
 
             console.log("makingPlan init");
 

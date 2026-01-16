@@ -5,6 +5,7 @@ $(function() {
         END_HOUR: 22,
         INTERVAL: 30, // 분 단위
         DAYS: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+        DAYS_KOR: ['월', '화', '수', '목', '금', '토', '일'],
         URL: {
             LIST: '/webcategoryitem/selectListCategoryItemOption.do',
             SCHEDULE_LIST: '/webuserschedule/selectScheduleList.do',
@@ -125,7 +126,7 @@ $(function() {
             $('#navTabs li').removeClass('active');
             $('#navTabs li.presentation1').addClass('active');
             $('#navTabs').attr('class', `nav nav-tabs active1`);
-            $("#snackBar").attr("class",`active1`)
+            $("#snackBar").attr("class",`active1`);
 
             console.log("weeklySchedule init");
 
@@ -229,7 +230,7 @@ $(function() {
                 <div id="selectionPopup" class="selection_popup">
                     <div class="schedule_select">
                         <div class="popup-header">
-                            <ul id="popupCellCount"><li class="sum_hour"><span>0</span>시간</li><li class="sum_minute"><span>0</span>분</li></ul>
+                            <ul id="popupCellCount"><li class="selected_schedule_text"></li></ul>
                             <img class="schedule_popup_x" src="/image/icon_close.svg" alt="닫기">
                         </div>
                         <p>활동 타입</p>
@@ -263,7 +264,7 @@ $(function() {
                             <h4><img src="/image/icon_bulb.svg">주간 스케줄 입력 방법</h4>
                             <p>마우스로 좌측 원하는 시간을<br>드래그 후 활동 타입을 클릭.<br><br>만약 활동명 입력을 원하면<br>이름(예:세븐학원)을 적으세요.</p>
                         </div>
-                        <div class="input_quickly">
+                        <div class="input_quickly" style="${STATE.seasonType === 'V' ? 'display : none' : ''}">
                             <h4><img src="/image/planner_icon_school.svg">학교시간 자동 입력하기</h4>
                             <p>월요일 - 금요일   09:00 - 14:00</p>
                             <div><p>Click!</p></div>
@@ -368,6 +369,7 @@ $(function() {
 
             STATE.$container.off('.schedule .todayPlan .doStudy .checkAndAction');
 
+            // 마우스
             STATE.$container.on('mousedown.schedule', '.schedule_cell', function(e) {
                 if (e.button !== 0) {
                     return;
@@ -383,6 +385,31 @@ $(function() {
             STATE.$container.on('mouseup.schedule', function() {
                 self.handleDragEnd();
             });
+
+            // 모바일&태블릿
+            STATE.$container.on('touchstart.schedule', '.schedule_cell', function(e) {
+                self.handleDragStart($(this));
+            });
+
+            STATE.$container.on('touchmove.schedule', function(e) {
+                if (!STATE.isDragging) {
+                    return;
+                }
+                e.preventDefault(); // 드래그 중 스크롤 방지
+
+                let touch = e.originalEvent.touches[0];
+                let target = document.elementFromPoint(touch.clientX, touch.clientY);
+                let $cell = $(target).closest('.schedule_cell');
+
+                if ($cell.length) {
+                    self.handleDragOver($cell);
+                }
+            });
+
+            STATE.$container.on('touchend.schedule', function() {
+                self.handleDragEnd();
+            });
+
 
             STATE.$container.on('mousedown.schedule', function(e) {
                 if (!STATE.$popup.is(':visible')) {
@@ -424,6 +451,14 @@ $(function() {
                     $(this).siblings().removeClass('active');
                     $(this).addClass('active');
                     STATE.seasonType = $(this).data('type');
+
+                    // 학기중에만 학교시간 자동 등록 영역 노출
+                    if (STATE.seasonType === 'V') {
+                        $('.input_quickly').hide();
+                    } else {
+                        $('.input_quickly').show();
+                    }
+
                     self.loadScheduleList();
                 } else if ($btn.hasClass('scheduleAdd_btn')) {
                     $('#scheduleAddPopup').toggleClass('active');
@@ -550,10 +585,25 @@ $(function() {
                 top = scrollT + winH - popupH - 10;
             }
 
-            // 시간 계산
-            let totalMins = STATE.selectedCells.length * 30;
-            STATE.$popup.find('.sum_hour span').text(Math.floor(totalMins / 60));
-            STATE.$popup.find('.sum_minute span').text(totalMins % 60);
+            // 시간 및 요일 텍스트 계산
+            let minH = Math.min(STATE.dragStart.hour, STATE.dragEnd.hour);
+            let maxH = Math.max(STATE.dragStart.hour, STATE.dragEnd.hour);
+            let minD = Math.min(STATE.dragStart.day, STATE.dragEnd.day);
+            let maxD = Math.max(STATE.dragStart.day, STATE.dragEnd.day);
+
+            let dayText = (minD === maxD) ? `${CONFIG.DAYS_KOR[minD - 1]}` : `${CONFIG.DAYS_KOR[minD - 1]} ~ ${CONFIG.DAYS_KOR[maxD - 1]}`;
+
+            let formatTime = (v) => {
+                let totalMin = (CONFIG.START_HOUR * 60) + (v * 30);
+                let h = Math.floor(totalMin / 60);
+                let m = totalMin % 60;
+                return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+            };
+
+            let startTime = formatTime(minH);
+            let endTime = formatTime(maxH + 1); // 종료 시간 30분 더해서 노출
+
+            STATE.$popup.find('.selected_schedule_text').text(`(${dayText}) ${startTime} ~ ${endTime}`);
 
             STATE.$popup.css({ top, left }).show();
         },

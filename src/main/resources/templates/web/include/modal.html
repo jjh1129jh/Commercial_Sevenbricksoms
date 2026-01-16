@@ -219,6 +219,97 @@ function fn_setTutorialModal(targetId) {
     $("#modalBox").append(successModalHTML);
 }
 
+// 상담 준비 Modal 셋팅
+function fn_setVacancyModal(targetId){
+    var successModalHTML = '';
+    successModalHTML += '<div class="modal fade vacancy in" id="' + targetId + '" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">'
+    successModalHTML += '    <div class="modal-dialog">'
+    successModalHTML += '        <div class="modal-content">'
+    successModalHTML += '            <div class="modal-body">'
+    successModalHTML += '                <img src="/image/icon_vacancy.svg" alt="지금은 선생님이 상담을 준비 중이에요.">'
+    successModalHTML += '                    <h3 class="title">지금은 선생님이<br>상담을 준비 중이에요.</h3>'
+    successModalHTML += '                    <p class="notice">선생님이 학습방에 입장하시면<br>실시간 상담을 시작할 수 있습니다.<br>잠시 후 버튼을 다시 눌러주세요!</p>'
+    successModalHTML += '            </div>'
+    successModalHTML += '            <div class="modal-footer">'
+    successModalHTML += '                <div class="button_box">'
+    successModalHTML += '                    <button class="yes_btn">예</button>'
+    successModalHTML += '                </div>'
+    successModalHTML += '            </div>'
+    successModalHTML += '        </div>'
+    successModalHTML += '    </div>'
+    successModalHTML += '</div>'
+
+    $("#modalBox").append(successModalHTML);
+}
+
+// 중도 이탈 방지 Modal 셋팅
+function fn_setEndWarningModal(targetId){
+    var successModalHTML = '';
+    successModalHTML += '<div class="modal fade plan_warning in" id="' + targetId + '" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">'
+    successModalHTML += '    <div class="modal-dialog">'
+    successModalHTML += '        <div class="modal-content">'
+    successModalHTML += '            <div class="modal-body">'
+    successModalHTML += '                <img src="/image/icon_warning.svg" alt="잠깐만요! 아직 PLAN 진행 중이에요!">'
+    successModalHTML += '                <h3 class="title">잠깐만요!<br>아직 PLAN 진행 중이에요!</h3>'
+    successModalHTML += '                    <p class="notice">지금 종료하면 열심히 집중하고 있는<br>타이머가 멈추게 돼요.<br>이번 PLAN을 마저 완료하고<br>점검해 볼까요?</b></p>'
+    successModalHTML += '            </div>'
+    successModalHTML += '        <div class="modal-footer">'
+    successModalHTML += '            <div class="button_box">'
+    successModalHTML += '                <button class="no_btn">종료하기</button>'
+    successModalHTML += '                <button class="yes_btn">계속하기</button>'
+    successModalHTML += '            </div>'
+    successModalHTML += '        </div>'
+    successModalHTML += '    </div>'
+    successModalHTML += '</div>'
+    $("#modalBox").append(successModalHTML);
+}
+
+// 중도 이탈 방지 Modal 셋팅 2
+function fn_setEndWarningModal2(targetId){
+    var successModalHTML = '';
+    successModalHTML += '<div class="modal fade practice in" id="' + targetId + '" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">'
+    successModalHTML += '    <div class="modal-dialog">'
+    successModalHTML += '        <div class="modal-content">'
+    successModalHTML += '            <div class="modal-body">'
+    successModalHTML += '                <img src="/image/icon_practice.svg" alt="소중한 실천 기록을 남겨주세요!">'
+    successModalHTML += '                <h3 class="title">소중한 실천 기록을 남겨주세요!</h3>'
+    successModalHTML += '                <p class="notice">오늘 PLAN을 멋지게 실천했네요!<br>스스로 점검하지 않고 종료하면<br>나의 성장이 기록되지 않아요. <br>기록을 남기고 마칠까요?</b></p>'
+    successModalHTML += '            </div>'
+    successModalHTML += '        <div class="modal-footer">'
+    successModalHTML += '            <div class="button_box">'
+    successModalHTML += '                <button class="no_btn">종료하기</button>'
+    successModalHTML += '                <button class="yes_btn">점검하기</button>'
+    successModalHTML += '            </div>'
+    successModalHTML += '        </div>'
+    successModalHTML += '    </div>'
+    successModalHTML += '</div>'
+    $("#modalBox").append(successModalHTML);
+}
+
+// 중도 이탈 방지 Modal 셋팅 3
+function fn_setEndWarningModal3(targetId){
+    var successModalHTML = '';
+    successModalHTML += '<div class="modal fade not_inspected in" id="' + targetId + '" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">'
+    successModalHTML += '    <div class="modal-dialog">'
+    successModalHTML += '        <div class="modal-content">'
+    successModalHTML += '            <div class="modal-body">'
+    successModalHTML += '                <img src="/image/icon_not_inspected.svg" alt="오늘의 PLAN 완성을 축하해요!">'
+    successModalHTML += '                <h3 class="title">오늘의 PLAN 완성을 축하해요!</h3>'
+    successModalHTML += '                <p class="notice">모든 계획을 실천했으니<br>이제 마지막 단계만 남았어요!<br>지금 바로 점검해 볼까요?</b></p>'
+    successModalHTML += '            </div>'
+    successModalHTML += '            <div class="modal-footer">'
+    successModalHTML += '                <div class="button_box">'
+    successModalHTML += '                    <button class="no_btn">종료하기</button>'
+    successModalHTML += '                    <button class="yes_btn">점검하기</button>'
+    successModalHTML += '                </div>'
+    successModalHTML += '            </div>'
+    successModalHTML += '        </div>'
+    successModalHTML += '    </div>'
+    successModalHTML += '</div>'
+
+    $("#modalBox").append(successModalHTML);
+}
+
 
 <!-- 팝업 -->
 var modalEvent = {
@@ -632,6 +723,197 @@ var modalEvent = {
         $dots.click(function() {
             const targetIndex = $(this).index();
             updateSlide(targetIndex);
+        });
+    },
+    vacancy: function (callback) {
+
+        if ($("#modalBox > .popupColored").length > 0) {
+            modalEvent.close();
+        }
+
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_vacancy" + nowMilli;
+
+        // 모달 셋팅
+        fn_setVacancyModal(targetId);
+
+        // 현재 모달 설정
+        var target = $("#" + targetId);
+
+        // 모달 열기
+        if (target.length < 1) {
+            throw new Error("there is no target element !");
+        }
+
+        target.modal({keyboard: false, backdrop: 'static'});
+
+        // 모달 이벤트
+        $("#" + targetId + " .yes_btn").click(function (e) {
+
+            modalEvent.close();
+
+            if (typeof callback != 'undefined' && callback) {
+                if (typeof callback == 'function') {
+                    callback();
+                } else {
+                    if (callback) {
+                        eval(callback);
+                    }
+                }
+            }
+        });
+    },
+    endWarning: function (callback) {
+
+        if ($("#modalBox > .popupColored").length > 0) {
+            modalEvent.close();
+        }
+
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_endWarning" + nowMilli;
+
+        // 모달 셋팅
+        fn_setEndWarningModal(targetId);
+
+        // 현재 모달 설정
+        var target = $("#" + targetId);
+
+        // 모달 열기
+        if (target.length < 1) {
+            throw new Error("there is no target element !");
+        }
+
+        target.modal({keyboard: false, backdrop: 'static'});
+
+        // 모달 이벤트
+        $("#" + targetId + " .no_btn").click(function (e) {
+
+            modalEvent.close();
+
+            if (typeof callback != 'undefined' && callback) {
+                if (typeof callback == 'function') {
+                    callback();
+                } else {
+                    if (callback) {
+                        eval(callback);
+                    }
+                }
+            }
+        });
+
+        // 모달 취소 이벤트
+        $("#" + targetId + " .yes_btn").click(function (e) {
+            modalEvent.close(target);
+        });
+    },
+    endWarning2: function (callback, callback2) {
+
+        if ($("#modalBox > .popupColored").length > 0) {
+            modalEvent.close();
+        }
+
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_endWarning" + nowMilli;
+
+        // 모달 셋팅
+        fn_setEndWarningModal2(targetId);
+
+        // 현재 모달 설정
+        var target = $("#" + targetId);
+
+        // 모달 열기
+        if (target.length < 1) {
+            throw new Error("there is no target element !");
+        }
+
+        target.modal({keyboard: false, backdrop: 'static'});
+
+        // 모달 이벤트
+        $("#" + targetId + " .no_btn").click(function (e) {
+
+            modalEvent.close();
+
+            if (typeof callback != 'undefined' && callback) {
+                if (typeof callback == 'function') {
+                    callback();
+                } else {
+                    if (callback) {
+                        eval(callback);
+                    }
+                }
+            }
+        });
+
+        // 모달 취소 이벤트
+        $("#" + targetId + " .yes_btn").click(function (e) {
+            modalEvent.close(target);
+
+            if (typeof callback2 != 'undefined' && callback2) {
+                if (typeof callback2 == 'function') {
+                    callback2();
+                } else {
+                    if (callback2) {
+                        eval(callback2);
+                    }
+                }
+            }
+        });
+    },
+    endWarning3: function (callback, callback2) {
+
+        if ($("#modalBox > .popupColored").length > 0) {
+            modalEvent.close();
+        }
+
+        // 모달 아이디 생성
+        var nowMilli = Date.now();
+        var targetId = "modal_endWarning" + nowMilli;
+
+        // 모달 셋팅
+        fn_setEndWarningModal3(targetId);
+
+        // 현재 모달 설정
+        var target = $("#" + targetId);
+
+        // 모달 열기
+        if (target.length < 1) {
+            throw new Error("there is no target element !");
+        }
+
+        target.modal({keyboard: false, backdrop: 'static'});
+
+        // 모달 이벤트
+        $("#" + targetId + " .no_btn").click(function (e) {
+
+            modalEvent.close();
+
+            if (typeof callback != 'undefined' && callback) {
+                if (typeof callback == 'function') {
+                    callback();
+                } else {
+                    if (callback) {
+                        eval(callback);
+                    }
+                }
+            }
+        });
+
+        // 모달 취소 이벤트
+        $("#" + targetId + " .yes_btn").click(function (e) {
+            modalEvent.close(target);
+
+            if (typeof callback2 != 'undefined' && callback2) {
+                if (typeof callback2 == 'function') {
+                    callback2();
+                } else {
+                    if (callback2) {
+                        eval(callback2);
+                    }
+                }
+            }
         });
     },
 }

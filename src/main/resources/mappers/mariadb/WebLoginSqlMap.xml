@@ -19,6 +19,11 @@
               ,SU.LEVEL_TEST_YN            AS "levelTestYn"
               ,SU.USER_TYPE                AS "userType"
               ,DATE_FORMAT(NOW(), '%e')    AS "day"
+              ,CASE
+               WHEN DATEDIFF(NOW(), SU.REG_DATE) BETWEEN 0 AND 7
+               THEN 'Y'
+               ELSE 'N'
+               END                         AS "isNewUser"
               ,IFNULL((SELECT CCLSR.SB_LINK_SERVICE_ID
                          FROM CHAT_USER_LINK_SERVICE_RELATION AS CCLSR
                         WHERE CCLSR.USE_YN = 'Y'

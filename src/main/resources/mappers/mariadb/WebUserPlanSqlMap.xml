@@ -302,7 +302,8 @@
         SELECT
             COUNT(*)                                                                                     AS totalCount,
             IFNULL(SUM(CASE WHEN COMPLETE_YN = 'Y' THEN 1 ELSE 0 END), 0)                                AS doneCount,
-            IFNULL(SUM(CASE WHEN COMPLETE_YN = 'Y' THEN CAST(COMPLETED_TIME AS UNSIGNED) ELSE 0 END), 0) AS totalSeconds
+            IFNULL(SUM(CASE WHEN COMPLETE_YN = 'Y' THEN CAST(COMPLETED_TIME AS UNSIGNED) ELSE 0 END), 0) AS totalSeconds,
+            IFNULL(SUM(CASE WHEN COMPLETE_YN = 'Y' AND FEEDBACK_FOCUS_CODE IS NOT NULL AND FEEDBACK_STUDY_CODE IS NOT NULL THEN 1 ELSE 0 END), 0) AS feedBackCount
         FROM CHAT_PLAN
         WHERE USE_YN = 'Y'
           AND SB_USER_ID = #{sbUserId}

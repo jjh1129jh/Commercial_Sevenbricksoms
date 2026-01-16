@@ -20,6 +20,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -716,6 +718,59 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
         }
 
         log.debug("WebUserPlanServiceImpl insertReviewPlan END");
+        return map;
+    }
+
+    /**
+     * 플래너 - 플랜 통계
+     * @param paramMap
+     * @return
+     * @throws Exception
+     */
+    @Override
+    @Transactional(rollbackFor={Exception.class}, propagation = Propagation.REQUIRES_NEW)
+    public HashMap<String,Object> selectPlanStats(HashMap<String, Object> paramMap) throws Exception {
+
+        log.debug("WebUserPlanServiceImpl selectPlanStats START");
+
+        HashMap<String, Object> map = new HashMap<String, Object>();
+
+        log.debug("sbUserId           : "+paramMap.get("sbUserId"));
+        log.debug("searchDate         : "+paramMap.get("sbUserId"));
+
+        try {
+            boolean check = true;
+
+            String sbUserId = (String) paramMap.get("sbUserId");
+            String searchDate = (String) paramMap.get("searchDate");
+
+            if (StringUtils.isEmpty(sbUserId)) {
+                check = false;
+                map.put("msgCode", Constants.FAIL);
+                map.put("msgDesc", "사용자 정보가 없습니다.");
+            }
+
+            if (StringUtils.isEmpty(searchDate)) {
+                LocalDate now = LocalDate.now();
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+                String formatedNow = now.format(formatter);
+
+                paramMap.put("searchDate", formatedNow);
+            }
+
+            if (check) {
+                Map<String, Object> planMap = webUserPlanSqlMapDAO.selectPlanStats(paramMap);
+
+                map.put("result", planMap);
+                map.put("msgCode", Constants.OK);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
+        }
+
+        log.debug("WebUserPlanServiceImpl selectPlanStats END");
         return map;
     }
 

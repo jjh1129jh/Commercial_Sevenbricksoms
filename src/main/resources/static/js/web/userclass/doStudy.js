@@ -10,6 +10,7 @@ $(function() {
 
     let STATE = {
         searchDate: fn_getToDate(),
+        bannerTimer: null,
         allPlans: [],
         $container: $('#article1 .tab-pane.active'),
     };
@@ -53,20 +54,39 @@ $(function() {
 
     let TEMPLATES = {
 
-        layout: (contentHtml) => `
-            <div class="do_study_top">
-                <div class="do_study_top_info">
-                    <div class="infoTitle">
-                        <img style="width:32px;" src="/image/icon_blueFire.svg">
-                        <h2>내가 만든 PLAN을 하나씩 실행해보세요.</h2>
+        layout: (contentHtml) => {
+            let isNewUser = sessionStorage.getItem('isNewUser') || 'N';
+
+            return `
+                <div class="do_study_top">
+                    <div class="do_study_top_info">
+                        <div class="infoTitle">
+                            <img style="width:32px;" src="/image/icon_blueFire.svg">
+                            <h2>내가 만든 PLAN을 하나씩 실행해보세요.</h2>
+                        </div>
+                        <p>내가 만들고 내가 실천하고 스스로 점검하는 나의 PLAN 습관은 정말 중요해요.</p>
+                    </div>                        
+                </div>
+                <div class="do_study_container">
+                    ${contentHtml}
+                </div>
+                <div class="floating_banner in_do_study">
+                    <div>
+                        <div class="flex_area">
+                            <span>Check&Action 시작하기</span>
+                            <p>나의 PLAN 실천 완료! 스스로 점검해 볼까요?</p>
+                        </div>
+                        <button class="do_study_move">스스로 점검하기<img src="/image/floating_banner_arrow.svg" alt="공부하러가기"></button>
+                        <div class="floating_progress">
+                            <div class="bar" style="width:50%"></div> <!--0 ~ 1주차 7초 width 0 - 100%, 1주차 ~ 5초 width 0 - 100% -->
+                        </div>
+                        <img class="floating_close" src="/image/floating_close.svg" alt="배너 닫기">
+                        ${isNewUser === 'Y' ? '<div class="floating_balloon"><p>더 실천할 PLAN이 남았다면 닫아주세요!</p></div>' : ''}
                     </div>
-                    <p>내가 만들고 내가 실천하고 스스로 점검하는 나의 PLAN 습관은 정말 중요해요.</p>
-                </div>                        
-            </div>
-            <div class="do_study_container">
-                ${contentHtml}
-            </div>
-        `,
+                </div>
+            `
+        },
+
 
         mainContent: (stats, currentPlanHtml, listHtml) => `
             <section class="do_study_list">
@@ -170,7 +190,11 @@ $(function() {
             $('#navTabs li').removeClass('active');
             $('#navTabs li.presentation3').addClass('active');
             $('#navTabs').attr('class', `nav nav-tabs active3`);
-            $("#snackBar").attr("class",`active3`)
+            $("#snackBar").attr("class",`active3`);
+
+            // 우측 세로 네비게이션 바 제어
+            $('#quickNav button').removeClass('active');
+            $('#quickNav .q2').addClass('active');
 
             console.log("doStudy init");
 
@@ -415,7 +439,6 @@ $(function() {
 
                 await this.loadPlanList();
 
-                this.showSnackbar();
 
                 // 전체 완료 여부
                 let remainingPlans = STATE.allPlans.filter(p => p.completeYn !== 'Y');
@@ -424,8 +447,45 @@ $(function() {
                     modalEvent.todoComplete(userName, function() {
                         checkAndActionInit();
                     });
+                } else {
+                    // 아직 할 일이 남았을 때만 하단 플로팅 배너 노출
+                    this.showBottomBanner();
                 }
             }
+        },
+
+        showBottomBanner: function() {
+            const $banner = $('.floating_banner.in_do_study');
+            const $bar = $banner.find('.floating_progress .bar');
+            const isNewUser = sessionStorage.getItem('isNewUser') === 'Y';
+
+            // 신규 7초, 일반 5초
+            const duration = isNewUser ? 7000 : 5000;
+            const intervalTime = 100; // 0.1초
+            let elapsed = 0;
+
+            // 초기화
+            $bar.css('width', '0%');
+            $banner.addClass('active');
+
+            // 이전 인터벌이 있다면 제거 (중복 실행 방지)
+            if (STATE.bannerTimer) {
+                clearInterval(STATE.bannerTimer);
+            }
+
+            STATE.bannerTimer = setInterval(() => {
+                elapsed += intervalTime;
+                let progress = (elapsed / duration) * 100;
+
+                $bar.css('width', progress + '%');
+
+                if (elapsed >= duration) {
+                    clearInterval(STATE.bannerTimer);
+                    $banner.removeClass('active');
+                    // 애니메이션 종료 후 다음을 위해 bar 리셋
+                    setTimeout(() => $bar.css('width', '0%'), 500);
+                }
+            }, intervalTime);
         },
 
         showSnackbar: function() {
@@ -490,8 +550,18 @@ $(function() {
             });
 
             // Check & Action 탭 이동
-            STATE.$container.on('click.doStudy', '.go_check_action', function() {
+            STATE.$container.on('click.doStudy', '.go_check_action, .do_study_move', function() {
                 checkAndActionInit();
+            });
+
+            // 플로팅 배너 닫기
+            STATE.$container.on('click.doStudy', '.floating_close', function() {
+                $('.floating_banner.in_do_study').removeClass('active');
+
+                // 타이머
+                if (STATE.bannerTimer) {
+                    clearInterval(STATE.bannerTimer);
+                }
             });
         }
 

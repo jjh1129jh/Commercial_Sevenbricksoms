@@ -294,6 +294,9 @@ if (agent.includes("edg")) {
                         // 화상 프로그램 로그인
                         // location.href = "http://oms.7bricks.co.kr/weblogin/userLoginIntro.do?token="+data.token;
                         if (type === 'student') {
+                            // 신규유저 여부
+                            sessionStorage.setItem("isNewUser", data.isNewUser);
+
                             let pagingParam = "?token="+data.token;
                             pagingParam    += "&couponNumber="+couponNumber;
 

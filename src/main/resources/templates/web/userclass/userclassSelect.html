@@ -4,7 +4,7 @@
 	  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{/web/layout/userLayout}">
 <th:block layout:fragment="layout_css">
-<link rel="stylesheet" href="/css/web/userclass/userclassSelect.css?v3.1">
+<link rel="stylesheet" href="/css/web/userclass/userclassSelect.css?v3.2">
 <link rel="stylesheet" href="/css/web/userclass/userclassSelectModal.css?v1.1">
 <link rel="stylesheet" href="/css/web/userclass/userclassSelectModal_style.css?v1.1">
 <link rel="stylesheet" href="/css/web/userHeader.css?v1.7">
@@ -124,7 +124,15 @@
                         </div>
 
                         <div class="right_btn_box">
-                            <button class="call" id="classTalkBtn">
+                            <div id="quickNav">
+                                <button class="q_btn q1" type="button" onclick="makingPlanInit();"><span></span></button>
+                                <button class="q_btn q2" type="button" onclick="doStudyInit();"><span></span></button>
+                                <button class="q_btn q3" type="button" onclick="checkAndActionInit();"><span></span></button>
+                            </div>
+                            <button class="vacancy_btn" type="button" id="vacancyBtn">
+                                <span></span>
+                            </button>
+                            <button class="call" type="button" id="classTalkBtn" style="display: none;">
                                 <span></span>
                                 <div>
                                     <div>
@@ -223,9 +231,14 @@
 <th:block layout:fragment="layout_script">
     <script>
         $(window).on('scroll', function () {
-            if ($(window).scrollTop() > 250) {
-                $('.scrollTop').addClass('active');
+            if ($(window).scrollTop() > 100) {
+                $('.scrollTop').addClass('active'); // 상단 이동 버튼
+
+                if (!$('#snackBar').hasClass('active1')) { // 세로 네비게이션 | WEEK 주간스케줄 제외
+                    $('#quickNav').addClass('active');
+                }
             } else {
+                $('#quickNav').removeClass('active');
                 $('.scrollTop').removeClass('active');
             }
         });
@@ -419,21 +432,21 @@
     </script>
 
     <!------------------ WEEK 주간스케줄 ------------------>
-    <script type="text/javascript" src="/js/web/userclass/weeklySchedule.js?v0.2"></script>
+    <script type="text/javascript" src="/js/web/userclass/weeklySchedule.js?v0.3"></script>
 
     <!------------------ PLAN 만들기 ------------------>
-     <script type="text/javascript" src="/js/web/userclass/makingPlan.js?v0.5"></script>
+     <script type="text/javascript" src="/js/web/userclass/makingPlan.js?v0.6"></script>
 
     <!------------------ DO 공부하기 ------------------>
-    <script type="text/javascript" src="/js/web/userclass/doStudy.js?v0.4"></script>
+    <script type="text/javascript" src="/js/web/userclass/doStudy.js?v0.5"></script>
 
     <!------------------ Check & Action ------------------>
-    <script type="text/javascript" src="/js/web/userclass/checkAndAction.js?v0.4"></script>
+    <script type="text/javascript" src="/js/web/userclass/checkAndAction.js?v0.5"></script>
 
     <!------------------ webRTC ------------------>
     <script type="module" src="/js/web/webrtc/adapter-latest.js"></script>
     <script type="module">
-        import { initWebRTCUser } from '/js/web/webrtc/webrtc-user.js?v0.2';
+        import { initWebRTCUser } from '/js/web/webrtc/webrtc-user.js?v0.3';
 
         // 서비스 이용 가능 체크
         $(function() {

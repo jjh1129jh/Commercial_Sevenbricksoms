@@ -5538,6 +5538,7 @@ body.dragging * {
 .floating_banner.in_do_study > div > .floating_progress .bar {
     height:100%;
     background: #915B41;
+    transition: width linear;
 }
 .floating_banner.in_do_study > div > .floating_close {
     position: absolute;

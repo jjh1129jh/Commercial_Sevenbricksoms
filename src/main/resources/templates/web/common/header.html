@@ -74,8 +74,69 @@ function fn_studyTimeInterval(){
  * 학습종료 Modal
  ****************************************************************************/
 function fn_userLogoutIntro() {
-    $('div.check_out_popup_area').addClass('active');
-    $('div.check_out_popup').addClass('active');
+    // 타이머 동작 중
+    if (window.DO_STUDY_TIMER && window.DO_STUDY_TIMER.isRunning) {
+        modalEvent.endWarning(fn_userLogoutAccept);
+        return;
+    }
+
+    $.ajax({
+        url: encodeURI('/webuserplan/selectPlanStats.do'),
+        type: 'POST',
+        dataType: 'json',
+        success: function(data) {
+            if (data.msgCode !== '0') {
+                modalEvent.danger("오류", data.msgDesc);
+                return;
+            }
+
+            const { totalCount = 0, doneCount = 0, feedBackCount = 0 } = data.result;
+
+            if (totalCount === 0 || (totalCount === doneCount && doneCount === feedBackCount)) {
+                // 플랜이 없거나, 모든 과정을 완료했을 때
+                showLogoutPopup();
+            } else if (totalCount !== doneCount) {
+                // 미완료 플랜이 있을 때
+                modalEvent.endWarning2(fn_userLogoutAccept, moveToStudyTab);
+            } else {
+                // 모두 완료했으나 피드백이 없을 때
+                modalEvent.endWarning3(fn_userLogoutAccept, moveToFeedbackTab);
+            }
+        },
+        error : function(xhr, status, error) {
+            modalEvent.danger("오류", "오류가 발생하였습니다. 잠시 후 다시 시도해주세요.");
+        },
+        beforeSend:function(xhr) {
+            xhr.setRequestHeader("token", sessionStorage.getItem("token"));
+            // 로딩열기
+            $(".loading-image-layer").show();
+        },
+        complete:function() {
+            // 로딩닫기
+            $(".loading-image-layer").hide();
+        }
+    });
+}
+
+/****************************************************************************
+ * 탭 이동 및 UI 상태 변경 함수들
+ ****************************************************************************/
+function moveToStudyTab() {
+    if (!$('.BtnArticle1').closest('li').hasClass('active')) {
+        $('.BtnArticle1').click();
+    }
+    doStudyInit();
+}
+
+function moveToFeedbackTab() {
+    if (!$('.BtnArticle1').closest('li').hasClass('active')) {
+        $('.BtnArticle1').click();
+    }
+    checkAndActionInit();
+}
+
+function showLogoutPopup() {
+    $('div.check_out_popup_area, div.check_out_popup').addClass('active');
 }
 
 /****************************************************************************

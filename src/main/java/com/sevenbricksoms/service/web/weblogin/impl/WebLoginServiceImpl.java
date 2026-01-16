@@ -170,6 +170,7 @@ public class WebLoginServiceImpl implements WebLoginService {
 						map.put("sbLinkServiceId", sbLinkServiceId);
 						map.put("firstLoginYn", listMap.get(0).get("firstLoginYn"));
 						map.put("userType", listMap.get(0).get("userType"));
+						map.put("isNewUser", listMap.get(0).get("isNewUser")); // 신규 유저 (7일)
 
 						paramMap.put("sbUserId", sbUserId);
 						paramMap.put("modId", sbUserId);

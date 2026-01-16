@@ -42,7 +42,7 @@ class UserClassroom {
     }
 
     async init() {
-        console.log('UserClassroom 초기화 시작');
+        console.log('[UserClassroom] 초기화 시작');
         try {
             await this.insertClassUserRelation();
             this.initWebRTC();
@@ -185,18 +185,27 @@ class UserClassroom {
     onRoomInformation(obj) {
         if (!obj.streams) return;
 
-        // 스트림 재생
-        for (const str of obj.streams) {
-            const isManager = str.startsWith('M') || str === this.state.managerId;
-            if (isManager) {
-                this.playStream(str);
+        // 선생님 접속 여부
+        const isTeacherIn = obj.streams.some(streamId => {
+            if (!streamId) {
+                return false;
+            } else {
+                return (this.state.managerId && streamId === this.state.managerId) || streamId.startsWith('M');
             }
-        }
+        });
 
-        // 선생님 스트림이 없어진 경우 처리
-        if (this.state.managerId && !obj.streams.includes(this.state.managerId)) {
-            if (this.state.playingStreamIds.has(this.state.managerId)) {
-                // console.log("방 정보에 선생님 스트림 없음. 정지.");
+        // 상담 요청 버튼 UI
+        this.updateClassTalkButton(isTeacherIn);
+
+        // 스트림 처리 분기
+        if (isTeacherIn) {
+            // 재생
+            const teacherStreamId = obj.streams.find(str => str.startsWith('M') || str === this.state.managerId);
+            this.playStream(teacherStreamId);
+        } else {
+            // 정지
+            if (this.state.managerId && this.state.playingStreamIds.has(this.state.managerId)) {
+                console.log("선생님 퇴장 감지");
                 this.adaptor.stop(this.state.managerId);
                 this.state.playingStreamIds.delete(this.state.managerId);
             }
@@ -677,26 +686,41 @@ class UserClassroom {
 
     bindEvents() {
         $('button#screenShareBtn').on('click', (e) => {
-            if (this.state.isScreenSharing) this.toggleScreenShare(false);
-            else this.toggleScreenShare(true);
+            if (this.state.isScreenSharing) {
+                this.toggleScreenShare(false);
+            } else {
+                this.toggleScreenShare(true);
+            }
+        });
+
+        $('button#vacancyBtn').on('click', (e) => {
+            modalEvent.vacancy(null);
         });
 
         $('button#classTalkBtn').on('click', (e) => {
             const $btn = $(e.currentTarget);
-            if ($btn.hasClass('active')) this.deleteClassTalkRequest();
-            else this.insertClassTalkRequest();
+            if ($btn.hasClass('active')) {
+                this.deleteClassTalkRequest();
+            } else {
+                this.insertClassTalkRequest();
+            }
             $btn.toggleClass('active');
         });
 
         $('button#sendClassTalkBtn').on('click', () => this.sendClassTalkMessage());
+
         $('input#chattingOneContent').on('keydown', (e) => {
-            if (e.keyCode === 13) this.sendClassTalkMessage();
+            if (e.keyCode === 13) {
+                this.sendClassTalkMessage();
+            }
         });
 
         $(window).focus(() => {
             if (this.state.isRoomJoined) {
                 $.post('/webclassuserrelation/selectClassUserRelationEndYnCheck.do', (data) => {
-                    if (data.endYn === 'Y') fn_logout();
+                    if (data.endYn === 'Y') {
+                        fn_logout();
+                    }
                 });
             }
         });
@@ -771,6 +795,26 @@ class UserClassroom {
         }
         $(listId).append(msgHTML);
         $(listId).scrollTop($(listId)[0].scrollHeight);
+    }
+
+    updateClassTalkButton(isTeacherIn) {
+        const isTalkVisible = $('#classTalkBtn').is(':visible');
+
+        if (isTeacherIn) {
+            // 선생님 O 현재 상담 버튼 안 보일 때
+            if (!isTalkVisible) {
+                $('#vacancyBtn').hide();
+                $('#classTalkBtn').fadeIn(200);
+                console.log("UI 업데이트: 선생님 입장 -> 상담 버튼 활성화");
+            }
+        } else {
+            // 선생님 X 현재 상담 버튼 보일 때
+            if (isTalkVisible) {
+                $('#classTalkBtn').hide();
+                $('#vacancyBtn').fadeIn(200);
+                console.log("UI 업데이트: 선생님 퇴장 -> 부재중 버튼 활성화");
+            }
+        }
     }
 }
 

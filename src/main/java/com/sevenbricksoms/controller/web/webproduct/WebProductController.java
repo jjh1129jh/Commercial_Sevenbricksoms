@@ -53,7 +53,7 @@ public class WebProductController extends ManagerDraftAction{
 		try{
             // TODO : 인스타그램 공구용
             String promotionYn = "N";
-            userMap = webCheckTokenLogin(session, request, "U");
+            /*userMap = webCheckTokenLogin(session, request, "U");
 
             if (userMap != null && userMap.get("sbUserId") != null) {
                 paramMap.put("sbUserId", userMap.get("sbUserId"));
@@ -61,7 +61,7 @@ public class WebProductController extends ManagerDraftAction{
                 if (webUserFreeTrialService.promotionCheck(paramMap)) {
                     promotionYn = "Y";
                 }
-            }
+            }*/
 
             paramMap.put("promotionYn", promotionYn);
 

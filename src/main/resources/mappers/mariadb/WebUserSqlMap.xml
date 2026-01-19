@@ -98,6 +98,9 @@
 		       THEN 'B'
 		       ELSE 'C'
 		 	    END                                   AS "paymentDateType"
+              ,SU.NOTIFICATION_TALK_YN                AS "notificationTalkYn"
+              ,SU.PARENT_NAME                         AS "parentName"
+              ,SU.PARENT_PHONE_NUMBER                 AS "parentPhoneNumber"
 		  FROM SB_USER AS SU
 		 WHERE SU.USE_YN      = 'Y'
 		   AND SU.SB_USER_ID  = #{sbUserId}
@@ -331,31 +334,36 @@
 	</update>
 
 	<!--사용자 서비스 시작, 종료일자 수정-->
-	<update id="updateUserServiceDate" parameterType="hashmap">
-		UPDATE SB_USER
-		   SET MOD_ID      = #{modId}
-		      ,MOD_DATE    = NOW()
-		      ,CUD_FLAG    = 'U'
-		      ,USER_STATUS = 'G'
-		      ,SERVICE_YN  = 'Y'
-		      <choose>
-			  <when test="paymentDateType eq 'A'.toString()">
-			  ,SERVICE_START_DATE    = #{serviceStartDate, jdbcType=VARCHAR}
-			  ,SERVICE_END_DATE      = DATE_FORMAT(DATE_ADD(#{serviceEndDate}, INTERVAL ${monthCount} MONTH), '%Y-%m-%d 23:59:59')
-			  </when>
-			  <when test="paymentDateType eq 'B'.toString()">
-			  ,SERVICE_START_DATE    = DATE_FORMAT(NOW(), '%Y-%m-%d 00:00:00')
-			  ,SERVICE_END_DATE      = DATE_FORMAT(DATE_ADD(DATE_ADD(NOW(), INTERVAL ${monthCount} MONTH), INTERVAL -1 DAY), '%Y-%m-%d 23:59:59')
-			  </when>
-			  <when test="paymentDateType eq 'C'.toString()">
-			  ,SERVICE_START_DATE    = DATE_FORMAT(NOW(), '%Y-%m-%d 00:00:00')
-			  ,SERVICE_END_DATE      = DATE_FORMAT(DATE_ADD(DATE_ADD(NOW(), INTERVAL ${monthCount} MONTH), INTERVAL -1 DAY), '%Y-%m-%d 23:59:59')
-			  </when>
-		      <otherwise>
-			  </otherwise>
-			  </choose>
-		 WHERE USE_YN      = 'Y'
-   		   AND SB_USER_ID  = #{sbUserId}
-	</update>
+    <update id="updateUserServiceDate" parameterType="hashmap">
+        <selectKey keyProperty="serviceStartDate,serviceEndDate" resultType="hashmap" order="BEFORE">
+            SELECT
+            <choose>
+                <when test="paymentDateType eq 'A'.toString()">
+                    DATE_FORMAT(#{serviceStartDate}, '%Y-%m-%d') AS serviceStartDate,
+                    DATE_FORMAT(DATE_ADD(#{serviceEndDate}, INTERVAL ${monthCount} MONTH), '%Y-%m-%d') AS serviceEndDate
+                </when>
+                <when test="paymentDateType eq 'B'.toString() or paymentDateType eq 'C'.toString()">
+                    DATE_FORMAT(NOW(), '%Y-%m-%d') AS serviceStartDate,
+                    DATE_FORMAT(DATE_ADD(DATE_ADD(NOW(), INTERVAL ${monthCount} MONTH), INTERVAL -1 DAY), '%Y-%m-%d') AS serviceEndDate
+                </when>
+                <otherwise>
+                    DATE_FORMAT(#{serviceStartDate}, '%Y-%m-%d') AS serviceStartDate,
+                    DATE_FORMAT(#{serviceEndDate}, '%Y-%m-%d') AS serviceEndDate
+                </otherwise>
+            </choose>
+            FROM DUAL
+        </selectKey>
+
+        UPDATE SB_USER
+        SET MOD_ID      = #{modId}
+        ,MOD_DATE    = NOW()
+        ,CUD_FLAG    = 'U'
+        ,USER_STATUS = 'G'
+        ,SERVICE_YN  = 'Y'
+        ,SERVICE_START_DATE = CONCAT(#{serviceStartDate}, ' 00:00:00')
+        ,SERVICE_END_DATE   = CONCAT(#{serviceEndDate}, ' 23:59:59')
+        WHERE USE_YN      = 'Y'
+        AND SB_USER_ID  = #{sbUserId}
+    </update>
 
 </mapper>

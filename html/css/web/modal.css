@@ -329,6 +329,10 @@ info = ㅇㅇ 하겠습니까?
 
 
 /*반응형 View*/
+/* qhd 보다 높은 해상도 */
+@media only screen and (min-width:2561px){}
+
+/* 고해상도 */
 @media only screen and (min-width:1921px) {
 	/* success */
 	.success .modal-dialog .modal-content {border-radius:10px;}
@@ -389,10 +393,36 @@ info = ㅇㅇ 하겠습니까?
 
 }
 
-@media only screen and (max-width:1440px) {
+/* 커스텀 해상도 1 */
+@media only screen and (max-width: 1900px) {}
 
+/* 커스텀 해상도 2 */
+@media only screen and (max-width: 1600px) {}
+
+/* 맥북 해상도 */
+@media only screen and (max-width:1480px) {}
+
+/* 태블릿 시작 */
+@media only screen and (max-width:1439px) {
+	/* 입장불가능 모달에서 네트워크 확인법 클릭 시 */
+	.network_guide.fade .modal-dialog {width: 640px;}
+	.network_guide .modal-dialog .modal-content {padding: 34px 25px;gap: 20px;}
+	.network_guide .modal-dialog .modal-content .modal-body {gap: 20px;}
+	.network_guide .modal-dialog .modal-content .modal-body ul {width: 100%;display: grid;grid-template-columns: repeat(2, 1fr);}
+	.network_guide .modal-dialog .modal-content .modal-body ul li {flex-direction: column;gap: 11px;height:166px;}
+	.network_guide .modal-dialog .modal-content .modal-body ul li .li_right {margin-top: 0;gap: 8px;margin-left: 4px;}
+	.network_guide .modal-dialog .modal-content .modal-body ul li .li_right h3 {letter-spacing: -0.2px;}
+	/* 네트워크 환경 체크 */
+	.network_check.fade .modal-dialog {width: 400px;min-height: unset;}
+	.network_check .modal-dialog .modal-content {padding: 34px 25px;gap: 20px;}
+	.network_check .modal-dialog .modal-content .modal-body {gap: 20px;}
+	.network_check .modal-dialog .modal-content .modal-body .modal_close {right: 5px;top: -5px;}
+	.network_check .modal-dialog .modal-content .modal-body .img_network {width: 54px;height: 54px;}
+	.network_check .modal-dialog .modal-content .modal-body .title {font-size: 22px;line-height: 100%;}
+	.network_check .modal-dialog .modal-content .modal-body .img_box {width: 320px;height: 180px;}
 }
 
+/* 저해상도 태블릿 */
 @media only screen and (max-width:1280px) {
 	/* success */
 	.success .modal-dialog .modal-content {width:350px;}
@@ -431,12 +461,18 @@ info = ㅇㅇ 하겠습니까?
 	.info .modal-dialog .modal-content .modal-footer .btn.right_btn {font-size:1.3vw; width:calc(50% - 5px);}
 
 
+	/* 튜토리얼 슬라이드 */
+	.tutorial.fade .modal-dialog {width: 50%;}
 
 	/* ------------------------------------------------------------------------------------------------------------------------------------------------------------ */
 
 }
 
-@media only screen and (max-width:1080px) {
+/* 태블릿 커스텀 해상도 1 */
+@media only screen and (max-width:1150px) {}
+
+/* 태블릿 커스텀 해상도 2 */
+@media only screen and (max-width:1099px) {
 	/* success */
 	.success .modal-dialog .modal-content {width:250px; border-radius:10px;}
 	.success .modal-dialog .modal-content .modal-body p {margin:40px 0 30px 0;}
@@ -472,14 +508,11 @@ info = ㅇㅇ 하겠습니까?
 
 }
 
-@media only screen and (max-width:768px) {
+/* 아이패드 미니 */
+@media only screen and (max-width:1024px) and (min-height:650px) {
+		/* 튜토리얼 슬라이드 */
+	.tutorial.fade .modal-dialog {width: 60%;}
 }
-
-
-
-
-
-
 
 @media only screen and (max-height:540px) {
 	body {overflow-y:auto;}
@@ -504,15 +537,3 @@ info = ㅇㅇ 하겠습니까?
 
 
 }
-
-@media only screen and (max-height:414px) {
-}
-
-@media only screen and (max-height:375px) {
-}
-
-@media only screen and (max-height:320px) {
-}
-
-
-	

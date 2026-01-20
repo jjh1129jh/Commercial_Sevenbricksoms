@@ -2323,7 +2323,7 @@
                                                     <button class="closeBtn" onclick="modifyMod(this)">취소</button>
                                                 </div>
                                             </div>
-                                            <div class="col col-check"><label class="img-checkbox"><input type="checkbox" onclick="snackbarToggle(this)"><div class="checkmark"></div></label></div>
+                                            <div class="col col-check"><label class="img-checkbox"><input type="checkbox" onclick=""><div class="checkmark"></div></label></div>
                                         </li>
                                     
                                         <li class="todayPlan-item review_item"> <!-- 퍼블 복습 플랜은 review_item 추가 -->
@@ -2900,6 +2900,144 @@
                                                         <button class="planRepeat_savebtn">반복 PLAN 등록하기</button>
                                                     </div>
                                                 </li>
+                                                <li class="todayPlan-li" data-key="2">
+                                                    <div class="li_box">
+                                                        <div class="box_top">
+                                                            <div>
+                                                                <span class="source school"></span><p class="school">학교</p>
+                                                                <!-- <span class="source academy"></span><p class="academy">학원</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                                <!-- <span class="source personal"></span><p class="personal">개인</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+
+                                                                <span class="subject math"></span><p class="math">수학</p>
+                                                                <!-- <span class="subject korean"></span><p class="korean">국어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                                <!-- <span class="subject english"></span><p class="english">영어</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                                <!-- <span class="subject society"></span><p class="society">사회</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                                <!-- <span class="subject science"></span><p class="science">과학</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                                <!-- <span class="subject hanja"></span><p class="hanja">한자</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                                <!-- <span class="subject reading"></span><p class="reading">독서</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                                <!-- <span class="subject diary"></span><p class="diary">일기</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                                <!-- <span class="subject etc"></span><p class="etc">기타</p> --> <!-- 퍼블 다른 항목 예시, 확인 후 삭제해주세요. -->
+                                                            </div>
+                                                            <p class="target_time"><img src="../image/icon_targetTime.svg" alt="목표시간">20분</p>
+                                                        </div>
+                                                        <h3 class="text_h3">쎈수학 4-2</h3>
+                                                        <p class="text_p text_p1">25.12.12 - 25.12.19까지</p>
+                                                        <p class="text_p text_p2">월, 수, 금</p>
+                                                        <div class="box_bottom">
+                                                            <p class="text_p text_p3">매일 2쪽 씩</p>
+                                                            <div>
+                                                                <button class="mod_btn" style="background-color: #E4FEFE; color:#11BEBE" data-key="1">수정</button>
+                                                                <button class="del_btn" style="background-color: #FFEFEF; color:#F46969" data-key="1">삭제</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="li_setting" data-key="1">
+                                                        <div class="header_title"><p>반복 PLAN 등록하기</p><img src="../image/icon_close12.svg" alt="팝업 닫기" onclick="settingClose()"></div>
+                                                        <div class="radio-group">
+                                                            <div class="title">수정 범위 선택</div>
+                                                    
+                                                            <label class="radio-item">
+                                                                <input type="radio" name="update-range">
+                                                                <span class="custom-radio"></span>
+                                                                <span class="label-text">앞으로 모든 일정을 수정.</span>
+                                                            </label>
+                                                    
+                                                            <label class="radio-item">
+                                                                <input type="radio" name="update-range">
+                                                                <span class="custom-radio"></span>
+                                                                <span class="label-text">기존은 유지, 새로운 반복 PLAN으로 설정.</span>
+                                                            </label>
+                                                        </div>
+                                                        
+                                                        <div class="dropdown_area">
+                                                            <div class="dropdown_area_left">
+                                                                <p>출처<img src="../image/icon_from.svg" alt="출처"></p>
+                                                                <div class="dropdown" onclick="dropdownToggle(this)">
+                                                                  <button class="dropdown-btn">
+                                                                    <span><img class="icon" src="../image/icon_school.svg" alt="">학교</span>
+                                                                    <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                                  </button>
+                                                                  <div class="dropdown-list">
+                                                                    <div class="dropdown-item school"><img class="icon" src="../image/icon_school.svg" alt="">학교</div>
+                                                                    <div class="dropdown-item academy"><img class="icon" src="../image/icon_academy.svg" alt="">학원</div>
+                                                                    <div class="dropdown-item personal"><img class="icon" src="../image/icon_personal.svg" alt="">개인</div>
+                                                                  </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="dropdown_area_right">
+                                                                <p>과목</p>
+                                                                <div class="dropdown" onclick="dropdownToggle(this)">
+                                                                     <button class="dropdown-btn">
+                                                                       <span><img class="icon" src="../image/icon_math.svg" alt="">수학</span>
+                                                                       <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                                     </button>
+                                                                     <div class="dropdown-list">
+                                                                       <div class="dropdown-item math"><img class="icon" src="../image/icon_math.svg" alt="">수학</div>
+                                                                       <div class="dropdown-item korean"><img class="icon" src="../image/icon_korean.svg" alt="">국어</div>
+                                                                       <div class="dropdown-item english"><img class="icon" src="../image/icon_english.svg" alt="">영어</div>
+                                                                       <div class="dropdown-item society"><img class="icon" src="../image/icon_society.svg" alt="">사회</div>
+                                                                       <div class="dropdown-item science"><img class="icon" src="../image/icon_science.svg" alt="">과학</div>
+                                                                       <div class="dropdown-item hanja"><img class="icon" src="../image/icon_hanja.svg" alt="">한자</div>
+                                                                       <div class="dropdown-item reading"><img class="icon" src="../image/icon_reading.svg" alt="">독서</div>
+                                                                       <div class="dropdown-item diary"><img class="icon" src="../image/icon_diary.svg" alt="">일기</div>
+                                                                       <div class="dropdown-item etc"><img class="icon" src="../image/icon_etc.svg" alt="">기타</div>
+                                                                     </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <p>반복 기간</p>
+                                                        <div class="period_select center">
+                                                          <input type="radio" name="period_Modify" id="week1Modify"><label class="week_1" for="week1Modify"><p>1주일</p></label>
+                                                          <input type="radio" name="period_Modify" id="week2Modify"><label class="week_2" for="week2Modify"><p>2주일</p></label>
+                                                          <input type="radio" name="period_Modify" id="month1Modify"><label class="month_1" for="month1Modify"><p>1개월</p></label>
+                                                          <input type="radio" name="period_Modify" id="month2Modify"><label class="month_2" for="month2Modify"><p>2개월</p></label>
+                                                          <input type="radio" name="period_Modify" id="month3Modify"><label class="month_3" for="month3Modify"><p>3개월</p></label>
+                                                          <input type="radio" name="period_Modify" id="directlyModify" class="active"><label class="direct" for="directlyModify"><p>직접입력</p></label>
+                                                        </div>
+                                                        <div class="direct_area_Modify">
+                                                            <div class="direct_area_left">
+                                                                <p>시작일</p>
+                                                                <div><input class="start_input" type="text" value="25년 12월 12일" maxlength="11" onclick="calendarMdFromToggle()"></div>
+                                                            </div>
+                                                            <div class="direct_area_right">
+                                                                <p>종료일</p>
+                                                                <div><input class="end_input" type="text" value="25년 12월 19일" maxlength="11" onclick="calendarMdToToggle()"></div>
+                                                            </div>
+                                                        </div>
+                                                        <span>*<b> 25-12-12 ~ 25-12-19</b>까지 PLAN이 반복됩니다.</span>
+                                                        <p>반복 요일</p>
+                                                        <div class="day_select">
+                                                          <input type="checkbox" id="monModify"><label for="monModify">월</label>
+                                                          <input type="checkbox" id="tueModify"><label for="tueModify">화</label>
+                                                          <input type="checkbox" id="wedModify"><label for="wedModify">수</label>
+                                                          <input type="checkbox" id="thuModify"><label for="thuModify">목</label>
+                                                          <input type="checkbox" id="friModify"><label for="friModify">금</label>
+                                                          <input type="checkbox" id="satModify"><label for="satModify">토</label>
+                                                          <input type="checkbox" id="sunModify"><label for="sunModify">일</label>
+                                                        </div>
+                                                        <span>*반복되는 요일을 선택하세요.</span>
+                                                        <p>교재/콘텐츠</p>
+                                                        <input class="content_input" type="text" maxlength="20" placeholder="예 : 세븐브릭스">
+                                                        <p>교재 범위</p>
+                                                        <input class="range_input" type="text" maxlength="20" placeholder="예 : 매일 2쪽 씩">
+                                                        <p>예상 시간</p>
+                                                        <div class="dropdown" onclick="dropdownToggle(this)">
+                                                          <button class="dropdown-btn">
+                                                            <span>20분</span>
+                                                            <span class="dropdown-icon"><img src="../image/dropDown.svg" alt="드롭다운"></span>
+                                                          </button>
+                                                          <div class="dropdown-list">
+                                                            <div class="dropdown-item">10분</div>
+                                                            <div class="dropdown-item">20분</div>
+                                                            <div class="dropdown-item">30분</div>
+                                                            <div class="dropdown-item">40분</div>
+                                                            <div class="dropdown-item">50분</div>
+                                                            <div class="dropdown-item">60분</div>
+                                                          </div>
+                                                        </div>
+                                                        <button class="planRepeat_savebtn">반복 PLAN 등록하기</button>
+                                                    </div>
+                                                </li>
                                             </ul>
                                         </div>
                                     </div>
@@ -3013,7 +3151,7 @@
                                                         <p class="text_range">학습범위는 어디까지 정해야하는 것인가 학습범위는 어디까지</p>
                                                         <p class="text_time"><span class="time_limit">20분</span> 동안 집중해서 완료해봐요! 화이팅!<img src="../image/icon_redFire.svg" alt="화이팅 아이콘"></p>
                                                     </div>
-                                                    <button class="plan_complete snack_btn" onclick="snackbarToggle(this)">완료했습니다!</button>
+                                                    <button class="plan_complete snack_btn" onclick="">완료했습니다!</button>
                                                 </div>
                                                 <div class="main_right">
                                                     <div class="timer_option">

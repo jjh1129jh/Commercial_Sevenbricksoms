@@ -199,6 +199,38 @@
         { allowPast: true, showYear: true }
       );
 
+      // T2
+      initCalendar(
+        "#CalendarRgFrom",
+        ".arrow_re_from.prev",
+        ".arrow_re_from.next",
+        { allowPast: true, showYear: true }
+      );
+
+      // T2
+      initCalendar(
+        "#CalendarRgTo",
+        ".arrow_re_to.prev",
+        ".arrow_re_to.next",
+        { allowPast: true, showYear: true }
+      );
+
+      // T2
+      initCalendar(
+        "#CalendarMdFrom",
+        ".arrow_md_from.prev",
+        ".arrow_md_from.next",
+        { allowPast: true, showYear: true }
+      );
+
+      // T2
+      initCalendar(
+        "#CalendarMdTo",
+        ".arrow_md_to.prev",
+        ".arrow_md_to.next",
+        { allowPast: true, showYear: true }
+      );
+
     });
 
 
@@ -293,10 +325,12 @@
     }
     function modifyMod(e) {
         if($(e).hasClass("modifyBtn")){
+            $(".todayPlan-item").addClass("editing")
             $(".modify").show()
             $(".confirmed").hide()
             $(".col-modify").addClass("active")
         }else{
+            $(".todayPlan-item").removeClass("editing")
             $(".modify").hide()
             $(".confirmed").show()
             $(".col-modify").removeClass("active")
@@ -565,6 +599,34 @@
         // 2. 두 번째 그룹
         initRadioGroup('period_Modify', 'directlyModify', '.direct_area_Modify');
     });
+    function calendarReFromToggle() {
+        if($('.calendar_re_from').hasClass("active")){
+            $('.calendar_re_from').removeClass("active")
+        }else{
+            $('.calendar_re_from').addClass("active")
+        }
+    }
+    function calendarReToToggle() {
+        if($('.calendar_re_to').hasClass("active")){
+            $('.calendar_re_to').removeClass("active")
+        }else{
+            $('.calendar_re_to').addClass("active")
+        }
+    }
+    function calendarMdFromToggle() {
+        if($('.calendar_md_from').hasClass("active")){
+            $('.calendar_md_from').removeClass("active")
+        }else{
+            $('.calendar_md_from').addClass("active")
+        }
+    }
+    function calendarMdToToggle() {
+        if($('.calendar_md_to').hasClass("active")){
+            $('.calendar_md_to').removeClass("active")
+        }else{
+            $('.calendar_md_to').addClass("active")
+        }
+    }
 
 
     </script>
@@ -1932,7 +1994,8 @@
                                         </div>
                                         <div class="input_info">
                                             <h4><img src="../image/icon_bulb.svg" alt="주간 스케줄 입력 방법">주간 스케줄 입력 방법</h4>
-                                            <p>마우스로 좌측 원하는 시간을<br>드래그 후 활동 타입을 클릭.<br><br>만약 활동명 입력을 원하면<br>이름(예:세븐학원)을 적으세요.</p>
+                                            <p class="pc">마우스로 좌측 원하는 시간을<br>드래그 후 활동 타입을 클릭.<br><br>만약 활동명 입력을 원하면<br>이름(예:세븐학원)을 적으세요.</p>
+                                            <p class="mb">마우스로 좌측 원하는 시간을 드래그 후 활동 타입을 클릭.<br><br>만약 활동명 입력을 원하면 이름(예:세븐학원)을 적으세요.</p>
                                         </div>
                                         <div class="input_quickly">
                                             <h4><img src="../image/planner_icon_1.svg" alt="학교시간 바로 입력하기">학교시간 자동 입력하기</h4>
@@ -2511,11 +2574,11 @@
                                                 <div class="direct_area">
                                                     <div class="direct_area_left">
                                                         <p>시작일</p>
-                                                        <div><input class="start_input" type="text" value="25년 12월 12일" maxlength="11"><p>부터</p></div>
+                                                        <div><input class="start_input" type="text" value="25년 12월 12일" maxlength="11" onclick="calendarReFromToggle()"><p>부터</p></div>
                                                     </div>
                                                     <div class="direct_area_right">
                                                         <p>종료일</p>
-                                                        <div><input class="end_input" type="text" value="25년 12월 19일" maxlength="11"><p>까지</p></div>
+                                                        <div><input class="end_input" type="text" value="25년 12월 19일" maxlength="11" onclick="calendarReToToggle()"><p>까지</p></div>
 
                                                     </div>
                                                 </div>
@@ -2658,11 +2721,11 @@
                                                         <div class="direct_area_Modify">
                                                             <div class="direct_area_left">
                                                                 <p>시작일</p>
-                                                                <div><input class="start_input" type="text" value="25년 12월 12일" maxlength="11"></div>
+                                                                <div><input class="start_input" type="text" value="25년 12월 12일" maxlength="11" onclick="calendarMdFromToggle()"></div>
                                                             </div>
                                                             <div class="direct_area_right">
                                                                 <p>종료일</p>
-                                                                <div><input class="end_input" type="text" value="25년 12월 19일" maxlength="11"></div>
+                                                                <div><input class="end_input" type="text" value="25년 12월 19일" maxlength="11" onclick="calendarMdToToggle()"></div>
                                                             </div>
                                                         </div>
                                                         <span>*<b> 25-12-12 ~ 25-12-19</b>까지 PLAN이 반복됩니다.</span>
@@ -2796,11 +2859,11 @@
                                                         <div class="direct_area_Modify">
                                                             <div class="direct_area_left">
                                                                 <p>시작일</p>
-                                                                <div><input class="start_input" type="text" value="25년 12월 12일" maxlength="11"></div>
+                                                                <div><input class="start_input" type="text" value="25년 12월 12일" maxlength="11" onclick="calendarMdFromToggle()"></div>
                                                             </div>
                                                             <div class="direct_area_right">
                                                                 <p>종료일</p>
-                                                                <div><input class="end_input" type="text" value="25년 12월 19일" maxlength="11"></div>
+                                                                <div><input class="end_input" type="text" value="25년 12월 19일" maxlength="11" onclick="calendarMdToToggle()"></div>
                                                             </div>
                                                         </div>
                                                         <span>*<b> 25-12-12 ~ 25-12-19</b>까지 PLAN이 반복됩니다.</span>
@@ -2839,6 +2902,37 @@
                                                 </li>
                                             </ul>
                                         </div>
+                                    </div>
+                                    <div class="calendar_re_from">
+                                        <div class="calendar_re_from_header">
+                                            <button class="arrow_re_from prev" type="button"></button>
+                                            <button class="arrow_re_from next" type="button"></button>
+                                        </div>
+                                        <div id="CalendarRgFrom"></div>
+                                    </div>
+
+                                    <div class="calendar_re_to">
+                                        <div class="calendar_re_to_header">
+                                            <button class="arrow_re_to prev" type="button"></button>
+                                            <button class="arrow_re_to next" type="button"></button>
+                                        </div>
+                                        <div id="CalendarRgTo"></div>
+                                    </div>
+
+                                    <div class="calendar_md_from">
+                                        <div class="calendar_md_from_header">
+                                            <button class="arrow_md_from prev" type="button"></button>
+                                            <button class="arrow_md_from next" type="button"></button>
+                                        </div>
+                                        <div id="CalendarMdFrom"></div>
+                                    </div>
+
+                                    <div class="calendar_md_to">
+                                        <div class="calendar_md_to_header">
+                                            <button class="arrow_md_to prev" type="button"></button>
+                                            <button class="arrow_md_to next" type="button"></button>
+                                        </div>
+                                        <div id="CalendarMdTo"></div>
                                     </div>
                                 </div>
                                 <div class="floating_banner in_today_plan active"> <!--plan 한개라도 추가 시 active 클래스 추가 (화면 아래에서 위로 올라옴)-->
@@ -3269,8 +3363,8 @@
                                                     </div>
                                                     <div class="study_result">
                                                         <div class="result_list">
-                                                            <p>• 오늘 PLAN <span>5</span>개 중 <b><span>3</span>개를 완료</b>했어요.</p>
-                                                            <p>• 오늘 루틴이 아주 안정적으로 유지됐어요. 지금과 비슷한 시간대에 계속 PLAN을 잡아주는 것이 좋아 보여요.</p>
+                                                            <p>오늘 PLAN <span>5</span>개 중 <b><span>3</span>개를 완료</b>했어요.</p>
+                                                            <p>오늘 루틴이 아주 안정적으로 유지됐어요. 지금과 비슷한 시간대에 계속 PLAN을 잡아주는 것이 좋아 보여요.</p>
                                                         </div>
                                                         <button class="proud_btn snack_btn active" onclick="snackbarToggle(this)"><img src="../image/icon_smile.svg" alt="부모님께 자랑하기">부모님께 자랑하기</button>
                                                         <button class="praise_btn" onclick="btnChange(this)"><img src="../image/icon_smile.svg" alt="부모님께 자랑하기">오늘도 잘했어요!</button>
@@ -3300,7 +3394,7 @@
                         <!--<button onclick="fn_fullscreenTest()">전체화면</button>-->
                         <div style="text-align:center;">
                             <iframe id="iframe2" src="https://api_app.ycb.dev.mesiltong.com?token="
-                                frameborder="0" scrolling="auto" width="960" height="540"></iframe>
+                                frameborder="0" scrolling="auto"></iframe>
                         </div>
                     </article>
 

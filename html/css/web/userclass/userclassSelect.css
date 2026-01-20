@@ -496,9 +496,6 @@ h1, h2, h3, h4, h5, h6 {
     background-size: 105%;
     background-position-x: -10px;
 }
-.project_wrap .content_section .content_left .left_top_article .today_message .cheering.active{
-
-}
 
 .project_wrap .content_section .content_left .left_bottom_article {
     width:100%;
@@ -520,11 +517,14 @@ h1, h2, h3, h4, h5, h6 {
     display: none;
 }
 
-.project_wrap .content_section .content_left .left_bottom_article .chatInfo{
+.project_wrap .content_section .content_left .left_bottom_article .chatInfo img {width:38px;margin-bottom:12.7px;}
 
+.project_wrap .content_section .content_left .left_bottom_article .chatInfo p {
+    color: #3A3A3A;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 160%;
 }
-
-.project_wrap .content_section .content_left .left_bottom_article .chatInfo img {width:38px;margin-bottom:px;}
 
 .project_wrap .content_section .content_left .left_bottom_article .chat_box {
     width: 100%;
@@ -1889,6 +1889,9 @@ body.dragging * {
     font-weight: 400;
     line-height: 160%; /* 19.2px */
 }
+.project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_info p.mb{
+    display: none;
+}
 
 .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_quickly{
     margin-top:13px;
@@ -2413,10 +2416,6 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .week #scheduleAddPopup .scheduleAdd_popup_box .todo_select label.etc p{color:#DE692D;}
 .project_wrap .content_section .content_right article .tab-content .week #scheduleAddPopup .scheduleAdd_popup_box .todo_select label.sleep p{color:#2350B2;}
 
-.project_wrap .content_section .content_right article .tab-content .week #scheduleAddPopup .scheduleAdd_popup_box .todo_select input:checked + label {
-
-}
-
 .project_wrap .content_section .content_right article .tab-content .week #scheduleAddPopup .scheduleAdd_popup_box .todo_select input:checked + label.school{border:1px solid #009D5B}
 .project_wrap .content_section .content_right article .tab-content .week #scheduleAddPopup .scheduleAdd_popup_box .todo_select input:checked + label.academy{border:1px solid #D82047}
 .project_wrap .content_section .content_right article .tab-content .week #scheduleAddPopup .scheduleAdd_popup_box .todo_select input:checked + label.samhago{border:1px solid #187FA9}
@@ -2733,7 +2732,6 @@ body.dragging * {
 
 .top_calendar_t4 .flatpickr-current-month span.cur-month {
     position: relative;
-
 }
 
 .top_calendar_t4 .flatpickr-weekdays{
@@ -3034,9 +3032,6 @@ body.dragging * {
     letter-spacing: -0.16px;
 }
 
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items{
-}
-
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item{
     width:100%;
     height:105px;
@@ -3330,9 +3325,11 @@ body.dragging * {
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify .closeBtn{background: #FFF5EF;color: #FF7A41}
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify .deleteBtn{background: #FFEFEF;color: #F46969;}
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .review_item .col-modify .deleteBtn{display: none;}
 
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify .review_closeBtn{display: none;}
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .review_item .col-modify .review_closeBtn{display: inline-block;}
+
 
 /* col-modify */
 
@@ -4731,6 +4728,116 @@ body.dragging * {
 .tab_modify .li_setting > .planRepeat_savebtn:hover{
     background: linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%), linear-gradient(195deg, #F2B819 29.92%, #F6E4B3 109.75%), #32CD8B;
 }
+
+/* 등록하기 직접 입력 ~부터 */
+.calendar_re_from{display: none;position: absolute;left:236px;top:110px;padding: 16px;background: #fff;border-radius: 13px;box-shadow: 0 5px 5px rgba(0, 0, 0, 0.1);z-index: 101;}
+.calendar_re_from.active{display: block;}
+.calendar_re_from > .calendar_re_from_header{position: relative;width:100%;height:15px;}
+.calendar_re_from .arrow_re_from {position: absolute;top: 18px;width: 10px;height: 17px;background: none no-repeat center / contain;cursor: pointer;z-index: 2;}
+.calendar_re_from .arrow_re_from.prev {right: 57px;background-image: url("../../../image/icon_backward_gray.svg");}
+.calendar_re_from .arrow_re_from.next {right: 16px;background-image: url("../../../image/icon_forward_gray.svg");}
+.calendar_re_from .arrow_re_from:hover {opacity: 0.6;}
+.calendar_re_from .flatpickr-calendar {width: 100%;border: none;box-shadow: none;}
+.calendar_re_from .flatpickr-months {justify-content: center;margin-bottom: 8px;}
+.calendar_re_from .flatpickr-months .flatpickr-month{height:20px;}
+.calendar_re_from .flatpickr-current-month .numInputWrapper {display: none;}
+.calendar_re_from .flatpickr-current-month {width: 100%;padding: 0;font-size: 16px;font-weight: 600;color: #333;pointer-events: none;position: unset;left: unset;text-align: left;}
+.calendar_re_from .flatpickr-current-month span.cur-month {position: relative;}
+.calendar_re_from .flatpickr-weekdays{margin-bottom:5px;}
+.calendar_re_from .flatpickr-weekdays .flatpickr-weekdaycontainer{gap: 6px;}
+.calendar_re_from .flatpickr-weekdays span {width:40px;color: rgba(60, 60, 67, 0.30);font-size: 14px;font-weight: 600;line-height: 18px; /* 128.571% */letter-spacing: -0.078px;}
+.calendar_re_from .flatpickr-days {width: auto;}
+.calendar_re_from .flatpickr-days .dayContainer {display: grid;grid-template-columns: repeat(7, 1fr);gap: 6px;}
+.calendar_re_from .flatpickr-day {width: 40px;height: 40px;max-width: 40px;border-radius: 50%;font-size: 20px;font-weight: 400;letter-spacing: 0.38px;display: flex;align-items: center;justify-content: center;}
+.calendar_re_from .flatpickr-day:hover {background: #3A3A3A;color: #fff;}
+.calendar_re_from .flatpickr-day.selected,
+.calendar_re_from .flatpickr-day.selected:hover {background: #3A3A3A;color: #fff;border: none;}
+.calendar_re_from .flatpickr-day.record{background: #F1F1F1;color: #B5B5B5;border: none;}
+.calendar_re_from .flatpickr-day.today {border: none;}
+.calendar_re_from .flatpickr-day.today:hover{background: #3A3A3A;}
+.calendar_re_from .flatpickr-day.nextMonthDay {display: none !important;}
+/* 등록하기 직접 입력 ~까지 */
+.calendar_re_to{display: none;position: absolute;left:600px;top:110px;padding: 16px;background: #fff;border-radius: 13px;box-shadow: 0 5px 5px rgba(0, 0, 0, 0.1);z-index: 101;}
+.calendar_re_to.active{display: block;}
+.calendar_re_to > .calendar_re_to_header{position: relative;width:100%;height:15px;}
+.calendar_re_to .arrow_re_to {position: absolute;top: 18px;width: 10px;height: 17px;background: none no-repeat center / contain;cursor: pointer;z-index: 2;}
+.calendar_re_to .arrow_re_to.prev {right: 57px;background-image: url("../../../image/icon_backward_gray.svg");}
+.calendar_re_to .arrow_re_to.next {right: 16px;background-image: url("../../../image/icon_forward_gray.svg");}
+.calendar_re_to .arrow_re_to:hover {opacity: 0.6;}
+.calendar_re_to .flatpickr-calendar {width: 100%;border: none;box-shadow: none;}
+.calendar_re_to .flatpickr-months {justify-content: center;margin-bottom: 8px;}
+.calendar_re_to .flatpickr-months .flatpickr-month{height:20px;}
+.calendar_re_to .flatpickr-current-month .numInputWrapper {display: none;}
+.calendar_re_to .flatpickr-current-month {width: 100%;padding: 0;font-size: 16px;font-weight: 600;color: #333;pointer-events: none;position: unset;left: unset;text-align: left;}
+.calendar_re_to .flatpickr-current-month span.cur-month {position: relative;}
+.calendar_re_to .flatpickr-weekdays{margin-bottom:5px;}
+.calendar_re_to .flatpickr-weekdays .flatpickr-weekdaycontainer{gap: 6px;}
+.calendar_re_to .flatpickr-weekdays span {width:40px;color: rgba(60, 60, 67, 0.30);font-size: 14px;font-weight: 600;line-height: 18px; /* 128.571% */letter-spacing: -0.078px;}
+.calendar_re_to .flatpickr-days {width: auto;}
+.calendar_re_to .flatpickr-days .dayContainer {display: grid;grid-template-columns: repeat(7, 1fr);gap: 6px;}
+.calendar_re_to .flatpickr-day {width: 40px;height: 40px;max-width: 40px;border-radius: 50%;font-size: 20px;font-weight: 400;letter-spacing: 0.38px;display: flex;align-items: center;justify-content: center;}
+.calendar_re_to .flatpickr-day:hover {background: #3A3A3A;color: #fff;}
+.calendar_re_to .flatpickr-day.selected,
+.calendar_re_to .flatpickr-day.selected:hover {background: #3A3A3A;color: #fff;border: none;}
+.calendar_re_to .flatpickr-day.record{background: #F1F1F1;color: #B5B5B5;border: none;}
+.calendar_re_to .flatpickr-day.today {border: none;}
+.calendar_re_to .flatpickr-day.today:hover{background: #3A3A3A;}
+.calendar_re_to .flatpickr-day.nextMonthDay {display: none !important;}
+/* 수정하기 직접 입력 ~부터 */
+.calendar_md_from{display: none;position: fixed;left:602px;top:110px;padding: 16px;background: #fff;border-radius: 13px;box-shadow: 0 5px 5px rgba(0, 0, 0, 0.1);z-index: 101;}
+.calendar_md_from.active{display: block;}
+.calendar_md_from > .calendar_md_from_header{position: relative;width:100%;height:15px;}
+.calendar_md_from .arrow_md_from {position: absolute;top: 18px;width: 10px;height: 17px;background: none no-repeat center / contain;cursor: pointer;z-index: 2;}
+.calendar_md_from .arrow_md_from.prev {right: 57px;background-image: url("../../../image/icon_backward_gray.svg");}
+.calendar_md_from .arrow_md_from.next {right: 16px;background-image: url("../../../image/icon_forward_gray.svg");}
+.calendar_md_from .arrow_md_from:hover {opacity: 0.6;}
+.calendar_md_from .flatpickr-calendar {width: 100%;border: none;box-shadow: none;}
+.calendar_md_from .flatpickr-months {justify-content: center;margin-bottom: 8px;}
+.calendar_md_from .flatpickr-months .flatpickr-month{height:20px;}
+.calendar_md_from .flatpickr-current-month .numInputWrapper {display: none;}
+.calendar_md_from .flatpickr-current-month {width: 100%;padding: 0;font-size: 16px;font-weight: 600;color: #333;pointer-events: none;position: unset;left: unset;text-align: left;}
+.calendar_md_from .flatpickr-current-month span.cur-month {position: relative;}
+.calendar_md_from .flatpickr-weekdays{margin-bottom:5px;}
+.calendar_md_from .flatpickr-weekdays .flatpickr-weekdaycontainer{gap: 6px;}
+.calendar_md_from .flatpickr-weekdays span {width:40px;color: rgba(60, 60, 67, 0.30);font-size: 14px;font-weight: 600;line-height: 18px; /* 128.571% */letter-spacing: -0.078px;}
+.calendar_md_from .flatpickr-days {width: auto;}
+.calendar_md_from .flatpickr-days .dayContainer {display: grid;grid-template-columns: repeat(7, 1fr);gap: 6px;}
+.calendar_md_from .flatpickr-day {width: 40px;height: 40px;max-width: 40px;border-radius: 50%;font-size: 20px;font-weight: 400;letter-spacing: 0.38px;display: flex;align-items: center;justify-content: center;}
+.calendar_md_from .flatpickr-day:hover {background: #3A3A3A;color: #fff;}
+.calendar_md_from .flatpickr-day.selected,
+.calendar_md_from .flatpickr-day.selected:hover {background: #3A3A3A;color: #fff;border: none;}
+.calendar_md_from .flatpickr-day.record{background: #F1F1F1;color: #B5B5B5;border: none;}
+.calendar_md_from .flatpickr-day.today {border: none;}
+.calendar_md_from .flatpickr-day.today:hover{background: #3A3A3A;}
+.calendar_md_from .flatpickr-day.nextMonthDay {display: none !important;}
+/* 수정하기 직접 입력 ~까지 */
+.calendar_md_to{display: none;position: fixed;left:966px;top:110px;padding: 16px;background: #fff;border-radius: 13px;box-shadow: 0 5px 5px rgba(0, 0, 0, 0.1);z-index: 101;}
+.calendar_md_to.active{display: block;}
+.calendar_md_to > .calendar_md_to_header{position: relative;width:100%;height:15px;}
+.calendar_md_to .arrow_md_to {position: absolute;top: 18px;width: 10px;height: 17px;background: none no-repeat center / contain;cursor: pointer;z-index: 2;}
+.calendar_md_to .arrow_md_to.prev {right: 57px;background-image: url("../../../image/icon_backward_gray.svg");}
+.calendar_md_to .arrow_md_to.next {right: 16px;background-image: url("../../../image/icon_forward_gray.svg");}
+.calendar_md_to .arrow_md_to:hover {opacity: 0.6;}
+.calendar_md_to .flatpickr-calendar {width: 100%;border: none;box-shadow: none;}
+.calendar_md_to .flatpickr-months {justify-content: center;margin-bottom: 8px;}
+.calendar_md_to .flatpickr-months .flatpickr-month{height:20px;}
+.calendar_md_to .flatpickr-current-month .numInputWrapper {display: none;}
+.calendar_md_to .flatpickr-current-month {width: 100%;padding: 0;font-size: 16px;font-weight: 600;color: #333;pointer-events: none;position: unset;left: unset;text-align: left;}
+.calendar_md_to .flatpickr-current-month span.cur-month {position: relative;}
+.calendar_md_to .flatpickr-weekdays{margin-bottom:5px;}
+.calendar_md_to .flatpickr-weekdays .flatpickr-weekdaycontainer{gap: 6px;}
+.calendar_md_to .flatpickr-weekdays span {width:40px;color: rgba(60, 60, 67, 0.30);font-size: 14px;font-weight: 600;line-height: 18px; /* 128.571% */letter-spacing: -0.078px;}
+.calendar_md_to .flatpickr-days {width: auto;}
+.calendar_md_to .flatpickr-days .dayContainer {display: grid;grid-template-columns: repeat(7, 1fr);gap: 6px;}
+.calendar_md_to .flatpickr-day {width: 40px;height: 40px;max-width: 40px;border-radius: 50%;font-size: 20px;font-weight: 400;letter-spacing: 0.38px;display: flex;align-items: center;justify-content: center;}
+.calendar_md_to .flatpickr-day:hover {background: #3A3A3A;color: #fff;}
+.calendar_md_to .flatpickr-day.selected,
+.calendar_md_to .flatpickr-day.selected:hover {background: #3A3A3A;color: #fff;border: none;}
+.calendar_md_to .flatpickr-day.record{background: #F1F1F1;color: #B5B5B5;border: none;}
+.calendar_md_to .flatpickr-day.today {border: none;}
+.calendar_md_to .flatpickr-day.today:hover{background: #3A3A3A;}
+.calendar_md_to .flatpickr-day.nextMonthDay {display: none !important;}
+
 /* 반복 플랜 관리하기 팝업 */
 
 /* DO 공부하기 플로팅 배너 */
@@ -5787,7 +5894,6 @@ body.dragging * {
 
 .top_calendar_t2 .flatpickr-current-month span.cur-month {
     position: relative;
-
 }
 
 .top_calendar_t2 .flatpickr-weekdays{
@@ -6110,7 +6216,6 @@ body.dragging * {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
 }
 
 .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_content .con_bottom > span{
@@ -6321,7 +6426,6 @@ body.dragging * {
 
 .check_action_plan_box .flatpickr-current-month span.cur-month {
     position: relative;
-
 }
 
 .check_action_plan_box .flatpickr-weekdays{
@@ -6495,7 +6599,6 @@ body.dragging * {
 
 .check_action_plan_box .save-btn:hover {
     background:linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%), linear-gradient(260deg, #915B41 51.64%, #FFDECE 161.28%);
-
 }
 
 .check_action_plan_box .flatpickr-prev-month,
@@ -6585,6 +6688,16 @@ body.dragging * {
     font-weight: 400;
     line-height: 160%; /* 25.6px */
     letter-spacing: -0.16px;
+    margin-left: 12px;
+    word-break: keep-all;
+    position: relative;
+}
+
+.project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_bottom .bottombox .study_result .result_list p::before {
+    position: absolute;
+    top:-2px;
+    left:-12px;
+    content: '•';
 }
 
 .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_bottom .bottombox .study_result .result_list p b{
@@ -6661,6 +6774,17 @@ body.dragging * {
 }
 /* ----------------------------------------------------------#article2 7BRICKS 탭---------------------------------------------------------- */
 
+/* ----------------------------------------------------------#article3 매일국어 탭---------------------------------------------------------- */
+.project_wrap .content_section .content_right #article3{
+    padding: 45px 4% 10% 4%;
+}
+.project_wrap .content_section .content_right #article3 #iframe{
+    width:100%;
+    max-width: 1920px;
+    aspect-ratio: 1920 / 963;
+}
+/* ----------------------------------------------------------#article3 매일국어 탭---------------------------------------------------------- */
+
 /* 반응형 */
 
 /* qhd 보다 높은 해상도 */
@@ -6697,12 +6821,13 @@ body.dragging * {
     .project_wrap .content_section .content_right article .call div > div{left:25%;}
 }
 
-/* 고해상도 태블릿 */
+/* 맥북 해상도 */
 @media only screen and (max-width:1480px) {
+    /* 좌측 영역 */
+    .project_wrap .content_section .content_left .left_top_article .today_message .message_box{min-height: 200px;}
+    .project_wrap .content_section .content_left .left_top_article .today_message .message_box .message_h4 {font-size: 18px;}
     /* WEEK 주간스케줄 */
-    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info{
-        min-width:210px;
-    }
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info{min-width:210px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .weekly_total{padding: 25px 20px 30px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .weekly_total .todo_box_area .todo_box{padding:12px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_info{padding:20px;}
@@ -6711,65 +6836,323 @@ body.dragging * {
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_heatmap th{font-size: 14px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell{gap: 4px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_cell > p{font-size: 10px;}
-
-    /* WEEK 주간스케줄 */
-
     /* PLAN 만들기 */
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell input{
-        font-size: 14px;
-    }
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-time p{
-        font-size: 14px;
-    }
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell input{font-size: 14px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-time p{font-size: 14px;}
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div span{font-size: 13px;}
-
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div p,
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content input,
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range input,
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content input::placeholder,
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range input::placeholder
-    {
-        font-size: 14px;
-    }
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown .icon {
-        margin-right: 6px;
-        width: 20px;
-    }
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-btn > span{
-        font-size: 14px;
-    }
-
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-list .dropdown-item{
-        font-size: 14px;
-    }
-    .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_modify .todayPlan-ul{
-        max-height: 460px;
-    }
-    /* PLAN 만들기 */
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range input::placeholder{font-size: 14px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown .icon {margin-right: 6px;width: 20px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-btn > span{font-size: 14px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-list .dropdown-item{font-size: 14px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_modify .todayPlan-ul{max-height: 460px;}
     /* DO 공부하기 */
     .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .field{margin-top:32px;}
     .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .text_area .text_range{font-size: 19px;}
     .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .text_area .text_time{margin-top: 16px;}
     .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .plan_complete{margin-top:30px}
     .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .plan_start{margin-top:30px}
-    /* DO 공부하기 */
     /* Check & Action */
     .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_reason .reason_done > div > ul > li,
     .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_reason .reason_undone > div > ul > li{padding: 12px 16px;font-size: 12px;}
     .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_bottom .bottombox .study_result .result_list p{font-size: 14px;}
     .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_bottom .bottombox .study_result .proud_btn{margin-right:4px;}
     .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_bottom .bottombox .study_result .praise_btn{margin-right:4px;}
-    /* Check & Action */
 
     /* ----------------------------------------------------------#article2 7BRICKS 탭---------------------------------------------------------- */
-    .project_wrap .content_section .content_right #article2 #iframe{
-        aspect-ratio: 1920 / 1110;
-    }
+    .project_wrap .content_section .content_right #article2 #iframe{aspect-ratio: 1920 / 1110;}
 }
 
+/* 태블릿 시작 */
+@media only screen and (max-width:1439px) {
+/* 좌측 영역 */
+    .project_wrap .content_section .content_left {width : 290px;}
+    .project_wrap .content_section .content_left .left_top_article .mypage #classTitle {font-size: 22px;}
+    .project_wrap .content_section .content_left .left_top_article .mypage .today_study {padding: 0 10px;margin-top: 10px;}
+    .project_wrap .content_section .content_left .left_top_article .mypage .today_study > p {font-size: 12px;}
+    .project_wrap .content_section .content_left .left_top_article .mypage .today_study .today_study_check {padding: 6px 8px;}
+    .project_wrap .content_section .content_left .left_top_article .mypage .today_study .today_study_check p, .project_wrap .content_section .content_left .left_top_article .mypage .today_study .today_study_check span {font-size: 12px;}
+    .project_wrap .content_section .content_left .left_top_article .screen_box.manager {margin-top: 16px;}
+    .project_wrap .content_section .content_left .left_top_article .screen_box .user {font-size: 12px;}
+    .project_wrap .content_section .content_left .left_top_article .screen_box.manager.active::after {border: 5px solid #915B41;}
+    .project_wrap .content_section .content_left .left_top_article .screen_box.student.active::after {border: 5px solid #F2B819;}
+    .project_wrap .content_section .content_left .left_top_article .waiting_info {height: 340px;padding: 30px 28px 30px;}
+    .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_top > h3 {font-size: 18px;margin-top: 10px;}
+    .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > p{font-size: 15px;}
+    .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > ul {margin-top: 10px;}
+    .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > ul > .operating .promise_time {font-size: 14px;}
 
-@media only screen and (max-width:1024px) {
-    .project_wrap .content_section .content_left {
-        height: calc(100vh - 80px);
+    .project_wrap .content_section .content_left .left_bottom_article {padding: 24px;}
+    .project_wrap .content_section .content_left .left_bottom_article .chatInfo img {margin-bottom: 8px;}
+    .project_wrap .content_section .content_left .left_bottom_article .chatInfo p {font-size: 12px;}
+    
+/* 우측 영역 */
+    .project_wrap .content_section .content_right {margin-left: 290px;}
+    .project_wrap .content_section .content_right article {padding: 4% 6%;}
+    .project_wrap .content_section .content_right article .right_btn_box {right:1.5%;top:75%;}
+    .project_wrap .content_section .content_right article .call:hover{margin-top:0;width: 59px;height:59px;transform: translateY(0) scale(1.00);}
+    .project_wrap .content_section .content_right article .call.active,
+    .project_wrap .content_section .content_right article .call.active:hover{margin-top:0;}
+    .project_wrap .content_section .content_right article .call > div {opacity: 0 !important;}
+    .project_wrap .content_section .content_right article .call > div > div{left:unset;transform: unset;background-image: url("../../../image/callBalloon_right.svg");right:-6px;}
+    .project_wrap .content_section .content_right article .scrollTop.active:hover {width: 59px;height: 59px;box-shadow: unset;}
+/* WEEK 주간스케줄 */
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_wrapper {padding: 26px 20px;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_heatmap th {height:32px;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info {min-width: 188px;}
+/* PLAN 만들기 */
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-list_header > div {display: none;}
+    /* 플랜박스 */
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item {
+        display: grid;
+        grid-template-columns: 6% 10% 10% 10% 10% 7% 3% 10% 14% 14% 6%;
+        grid-template-rows: 50% 50%;
+        padding: 20px 30px;
+        height: 144px;
+        min-height: 130px;
+        align-items: center;
+    }
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-drag {grid-column: 1;grid-row: 1 / 3;align-self: center;height: 100%;display: flex;align-items: center;}
+/* ---------------------------------- 플랜 확정상태 ---------------------------------- */
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-source {grid-column: 2;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-subject {grid-column: 3;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time {grid-column: 4;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-review {grid-column: 9;grid-row: 1;display: flex;justify-content: flex-end;margin-right:1%;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify {grid-column: 10;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-check {grid-column: 11;grid-row: 1;display: flex;justify-content: flex-end;width:unset;min-width: unset;}
+/* ---------- 두 번째 줄 ---------- */
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content {grid-column: 2 / 12;grid-row: 2;margin-right:unset;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range {display: none;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div {flex-direction: row;align-items: center;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div p {font-size: 16px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div span {font-size: 14px;}
+/* ---------------------------------- 플랜 수정상태 ---------------------------------- */
+/* ---------- 첫 번째 줄 ---------- */
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-source {grid-column: 2/4;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-subject {grid-column: 4/6;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-time {grid-column: 6/9;}
+/* ---------- 두 번째 줄 ---------- */
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-content {grid-column: 2 / 7;margin-right:5px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-range {grid-column: 7 / 12;grid-row: 2;display: block;margin-right:unset;margin-left:5px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-content input,
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-range input {margin-top:10px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown{width: calc(100% - 10px);}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify {opacity: 1 !important;}
+
+/* DO 공부하기 */
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main {height:400px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left {flex: 1;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .field {margin-top: 24px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .text_area .text_range {font-size: 16px;width: 90%;word-break: keep-all;line-height: 160%;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .text_area .text_time{font-size: 14px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .text_area .text_time img{width:12px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .plan_complete {margin-top: 24px;width:unset;height:unset;padding:20px 30px;font-size: 16px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_right {border-radius: 80px;width: unset;height: unset;gap: 30px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_right .timer_option > .time {font-size: 50px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_right .timer_option > .reset {padding: 10px 24px;font-size: 14px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_right .timer-wrapper {width: 170px;height: 170px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_right .inner-circle {inset: 24px;}
+    /* 플랜박스 */
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item {
+        display: grid;
+        grid-template-columns: 6% 11.75% 11.75% 23.5% 10% 17% 20%;
+        grid-template-rows: 50% 50%;
+        padding: 20px 30px;
+        height: 144px;
+        min-height: 130px;
+        align-items: center;
+    }
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_drag    {grid-column: 1;grid-row: 1 / 3;align-self: center;height: 100%;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_source  {grid-column: 2;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_subject {grid-column: 3;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_content {grid-column: 2 / 8;grid-row: 2;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_content div {flex-direction: row;align-items: center;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_content div p {font-size: 16px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_next    {grid-column: 6;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_time    {grid-column: 7;grid-row: 1;}
+/* Check & Action */
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_content .con_bottom > p {font-size: 14px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_content .con_bottom > p img {margin-right: 6px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_reason .reason_done{
+        display: grid;
+        grid-template-columns: 70% 30%;
+        grid-template-rows: 50% 50%;
+        gap : unset;
+    }
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_reason .reason_done .difficulty{grid-column: 1 / 2;grid-row: 1;margin-bottom:16px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_reason .reason_done .attention{grid-column: 1;grid-row: 2;margin-top:10px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_reason .reason_done .btn_cell{grid-column: 2;grid-row: 2;margin-top:10px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_bottom .bottombox {padding: 54px 38px 46px 46px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_bottom .bottombox .study_result .proud_btn {width: 190px;height: 50px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_bottom .bottombox .study_result .praise_btn {width: 190px;height: 50px;}
+
+}   
+@media only screen and (max-width:1280px) {
+    .project_wrap .content_section .content_left {width: 260px;}
+    .project_wrap .content_section .content_right {margin-left: 260px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item {grid-template-columns: 6% 9% 9% 9% 9% 11% 0% 7% 17% 17% 6%;}
+}
+
+/* 커스텀 해상도 1 */
+@media only screen and (max-width:1150px) {
+/* 좌측 영역 */
+    .project_wrap .content_section .content_left {padding: 24px 20px 20px;height: calc(100vh - 60px);margin-top: 60px;}
+    .project_wrap .content_section .content_left .left_top_article .mypage #classSubTitle {font-size: 12px;}
+    .project_wrap .content_section .content_left .left_top_article .mypage #classTitle {font-size: 18px;}
+    .project_wrap .content_section .content_left .left_top_article .shareBtn {height: 44px;}
+    .project_wrap .content_section .content_left .left_top_article .shareBtn .p1 {font-size: 12px;margin-left: 6px;}
+    .project_wrap .content_section .content_left .left_top_article .shareBtn.active.share_mod .p2 {font-size: 12px;margin-left: 6px;}
+    .project_wrap .content_section .content_left .left_top_article .shareBtn.active span {width:18px;height:18px;}
+
+/* 우측 영역 */
+    .project_wrap .content_section .content_right {margin-top: 60px;}
+    .project_wrap .content_section .content_right article {padding: 4% 8%;}
+    .project_wrap .content_section .content_right article .right_btn_box {top: 68%;}
+    .project_wrap .content_section .content_right article .right_btn_box #quickNav {padding: 8px 4px;gap: 4px;border-radius: 24px;}
+    .project_wrap .content_section .content_right article .vacancy_btn {width: 48px;height: 48px;border-radius: 20px;}
+    .project_wrap .content_section .content_right article .call{width: 48px;height: 48px;border-radius: 20px;}
+    .project_wrap .content_section .content_right article .call:hover{width: 48px;height:48px;}
+    .project_wrap .content_section .content_right article .call.active,
+    .project_wrap .content_section .content_right article .call.active:hover{margin-top:unset;width:48px;height:48px;border-radius: 20px;}
+    .project_wrap .content_section .content_right article .call:hover div{opacity: 1;}
+    .project_wrap .content_section .content_right article .scrollTop {width:48px;height:48px;border-radius: 20px;}
+    .project_wrap .content_section .content_right article .scrollTop.active:hover {width: 48px;height: 48px;}
+/* WEEK 주간스케줄 */
+    .project_wrap .content_section .content_right article .tab-content .week .table_box_top .table_box_top_info .infoTitle img {width:28px !important;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box_top .table_box_top_info .infoTitle h2 {font-size: 24px;margin-left: 8px;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box_top .table_box_top_info > p {font-size: 16px;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box {flex-direction: column-reverse;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info {width:100%;max-width: unset;display: block;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .weekly_total {width:100%;padding: 25px 20px 25px;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .weekly_total .todo_box_area {display: grid;grid-template-columns: repeat(4, 1fr);}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .weekly_total .todo_box_area .todo_box .total_time {letter-spacing: -0.4px;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_info {margin-top:20px;width:72%;float: right;height: 110px;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_info p.pc{display: none;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_info p.mb{display: block;line-height: 100%;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_quickly {margin-top:20px;width:26%;float: left;height: 110px;justify-content: center;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_quickly > div {transform: scaleX(-1);right:unset;left:-22px;}
+    .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .input_quickly > div > p {transform: scaleX(-1);}
+/* PLAN 만들기 */ 
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_top .todayPlan_top_info .infoTitle img {width:28px !important;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_top .todayPlan_top_info .infoTitle h2 {font-size: 24px;margin-left: 8px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea {
+        display: grid;
+        grid-template-columns: 25% 25% 25% 25%;
+        grid-template-rows: 50% 50%;
+        align-items: unset;
+        justify-content: unset;
+        gap: 20px 0;
+    }
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell1{margin-right:10px;min-width:unset;grid-column: 1;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell2{margin-right:5px;min-width:unset;grid-column: 2;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell3{min-width:unset;grid-column: 1 / 3;grid-row: 2;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell4{min-width:unset;grid-column: 3 / 5;grid-row: 2;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell5{margin-left:5px;margin-right:10px;min-width:unset;grid-column: 3;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell6{min-width:unset;grid-column: 4;grid-row: 1;}
+
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell3 {margin-right: 5px}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell4 {margin-left: 5px}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item {
+        grid-template-columns: 6% 9% 9% 9% 9% 11% 0% 7% 14% 20% 6%;
+    }
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-source {grid-column: 2 / 3;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-subject {grid-column: 4 / 6;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time {grid-column:  6;grid-row: 1;}
+/* DO 공부하기 */
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_top .do_study_top_info .infoTitle img {width:28px !important;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_top .do_study_top_info .infoTitle h2 {font-size: 24px;margin-left: 8px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_top .do_study_top_info > p {font-size: 16px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box {margin-top: 30px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main {height: unset;flex-direction: column;align-items: unset;gap:30px;padding: 40px 60px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left {
+        flex : unset;
+        display: grid;
+        grid-template-columns: 20% 30% 20% 30%;
+        grid-template-rows: 20% 80%;
+    }
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .currently {grid-column: 1;grid-row: 1;align-self: start;justify-self: start;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .field {grid-column: 4;grid-row: 1;margin-top:unset;justify-content: flex-end;align-self: start;justify-self: end;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .text_area {grid-column: 1 / 4;grid-row: 2;margin-top:unset;align-self: start;justify-self: start;margin-top:10px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .text_area .text_range {margin-top:12px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .text_area .text_time {margin-top:12px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_left .plan_complete {grid-column: 4;grid-row: 2;margin-top:unset;align-self: end;justify-self: end;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_main .main_right {justify-content: center;align-items: center;gap: 60px;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item {
+        grid-template-columns: 10% 16% 16% 2% 26% 30%;
+        height: 130px;
+    }
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_drag {grid-column: 1;grid-row: 1 / 3;align-self: center;height: 100%;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_source {grid-column: 2;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_subject {grid-column: 3;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_next {grid-column: 5;grid-row: 1;justify-content: flex-end !important;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_time {grid-column: 6;grid-row: 1;justify-content: center;}
+    .project_wrap .content_section .content_right article .tab-content .do_study .do_study_container .do_study_list .do_study_plan_box .do_study_plan_bottom .do_study_item .col_content {grid-column: 2 / 7;grid-row: 2;}
+/* Check & Action */
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_top .check_action_top_info .infoTitle img {width:28px !important;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_top .check_action_top_info .infoTitle h2 {font-size: 24px;margin-left: 8px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_top .check_action_top_info > p {font-size: 16px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_content {padding-bottom: 24px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_content .con_top{margin-bottom:20px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_content .con_bottom {
+        display: grid;
+        grid-template-columns: 35% 35% 30%;
+        grid-template-rows: 50% 50%;
+    }
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_content .con_bottom > span {grid-column: 1 / 4;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_content .con_bottom .manual_done {grid-column: 1;grid-row: 2;margin-top:20px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_content .con_bottom .auto_done {grid-column: 2;grid-row: 2;margin-top:20px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_content .con_bottom .undone {grid-column: 1 / 4;grid-row: 2;margin-top:20px;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_reason .reason_done,
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_reason .reason_undone{gap:unset;}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_main .check_action_item .check_reason .reason_undone > div > ul {display: grid;grid-template-columns: repeat(2, 1fr);}
+    .project_wrap .content_section .content_right article .tab-content .check_action .check_action_container .check_action_list .check_action_plan_box .check_action_plan_bottom .bottombox .study_result {align-items: flex-start;flex-direction: column;gap: 20px;}
+}
+
+/* 커스텀 해상도 2 */
+@media only screen and (max-width:1099px) {
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item {
+        grid-template-columns: 10% 15% 15% 15% 5% 10% 2% 10% 10% 8%;
+        grid-template-rows: 50% 50%;
+    }
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item.editing {
+        grid-template-rows: 33.4% 33.3% 33.3%;
+        height: 196px;
+        padding:10px 30px;
+    }
+
+/* ---------------------------------- 플랜 확정상태 ---------------------------------- */
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-drag {grid-column: 1;grid-row: 1 / 3;align-self: center;height: 100%;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-source {grid-column: 2;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-subject {grid-column: 3;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time {grid-column: 4;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-review {grid-column: 5 / 8;grid-row: 1;display: flex;justify-content: center;margin-right:1%;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify {grid-column: 8 / 9;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-check {grid-column: 10;grid-row: 1;display: flex;justify-content: flex-end;width:unset;min-width: unset;}
+    /* ---------- 두 번째 줄 ---------- */
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content {grid-column: 2 / 10;grid-row: 2;margin-right:unset;}
+/* ---------------------------------- 플랜 수정상태 ---------------------------------- */
+/* ---------- 첫 번째 줄 ---------- */
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-drag {grid-column: 1;grid-row: 1 / 4;align-self: center;height: 100%;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-source {grid-column: 2 / 5;grid-row: 1;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-subject {grid-column: 2 / 5;grid-row: 2;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-time {grid-column: 5 / 11;grid-row: 2;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-time .dropdown {
+        width: 100%;
+    }
+/* ---------- 두 번째 줄 ---------- */
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-content {grid-column: 2 / 5;grid-row: 3;margin-right: 10px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-range {grid-column: 5 / 11;grid-row: 3;margin-left: unset;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-content input,
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-range input {margin-top:0;}
+/* ---------- 세 번째 줄 ---------- */
+}
+
+/* 아이패드 미니 */
+@media only screen and (max-width:1024px) and (min-height:650px) {
+    .project_wrap .content_section .content_right article .right_btn_box{
+        top:76%;
     }
 }

@@ -43,6 +43,7 @@
               ,IFNULL(SP.PRICE_MONTH, '')           AS "priceMonth"
               ,IFNULL(SP.DISCOUNT_PRICE, '')        AS "discountPrice"
               ,IFNULL(SP.DISCOUNT_PRICE_MONTH, '')  AS "discountPriceMonth"
+              ,IFNULL(SP.DISCOUNT_PERCENT, '')      AS "discountPercent"
               ,IFNULL(SP.MONTH_COUNT, '')           AS "monthCount"
               ,SP.AMOUNT                            AS "amount"
               ,SP.MONTH_COUNT                       AS "monthCount"

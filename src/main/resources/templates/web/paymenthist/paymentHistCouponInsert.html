@@ -258,6 +258,7 @@ function fn_selectListProductCoupon(){
 function fn_selectPolicy2(){
 
 	let formData = new FormData();
+    formData.append("searchType", "samhago");
 
 	$.ajax({
 		url: encodeURI('/webpolicy/selectPolicy2.do'),

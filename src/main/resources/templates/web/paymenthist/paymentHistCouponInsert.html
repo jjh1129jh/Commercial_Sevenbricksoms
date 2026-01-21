@@ -308,7 +308,7 @@
      ****************************************************************************/
     function fn_insertPaymentHistCoupon(){
 
-        let sbProductId = $("[name=product]:checked").val();
+        let sbProductId = $('input[name=package]:checked').val();
         let paymentType = $("[name=paymentType]:checked").val();
         let checkedPolicy = new Array();
         let policyCheck = true;

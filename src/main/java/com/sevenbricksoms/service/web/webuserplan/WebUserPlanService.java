@@ -18,4 +18,6 @@ public interface WebUserPlanService {
     HashMap<String, Object> insertReviewPlan(HashMap<String, Object> paramMap) throws Exception;
 
     HashMap<String, Object> selectPlanStats(HashMap<String, Object> paramMap) throws Exception;
+
+    HashMap<String, Object> insertRepeatPlan(HashMap<String, Object> paramMap) throws Exception;
 }

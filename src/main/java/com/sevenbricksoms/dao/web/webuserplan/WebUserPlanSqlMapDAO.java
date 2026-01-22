@@ -201,4 +201,18 @@ public class WebUserPlanSqlMapDAO extends SqlSessionDaoSupport {
         log.debug("WebUserPlanSqlMapDAO selectPlanStats END");
         return getSqlSession().selectOne(sqlId, paramMap);
     }
+
+    /**
+     * 플래너 - 반복 플랜 등록
+     *
+     * @param paramMap
+     * @throws DataAccessException
+     */
+    public void insertPlanRepeat(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO insertPlanRepeat START");
+        String sqlId = "WebUserPlan.insertPlanRepeat";
+        log.debug("WebUserPlanSqlMapDAO insertPlanRepeat END");
+        getSqlSession().insert(sqlId, paramMap);
+    }
 }

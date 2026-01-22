@@ -14,7 +14,7 @@
     display: flex;
     position: fixed;
     width:100%;
-    z-index: 1001; /*현재 헤더/좌측구역 제외하고 가장 높은 z-index는 페이지 내부팝업 1000*/
+    z-index: 1001; /* 2번째로 큰 z-index (좌측, 상단) */
 }
 .project_wrap .header_section .header_logo{
     width:368px;
@@ -322,16 +322,58 @@
 
 /* 반응형 */
 
+/* qhd 보다 높은 해상도 */
+@media only screen and (min-width:2561px){}
+
+/* 고해상도 */
+@media only screen and (min-width: 1921px) {}
+
+/* 커스텀 해상도 1 */
+@media only screen and (max-width: 1900px) {}
+
 /* 커스텀 해상도 2 */
 @media only screen and (max-width: 1600px) {
-    .project_wrap .header_section .header_logo{width:310px;}
+.project_wrap .header_section .header_logo{width:310px;}
 }
 
-/* 고해상도 태블릿 */
+/* 맥북 해상도 */
 @media only screen and (max-width:1480px) {
     .project_wrap .header_section .header_content .header_right > span{font-size: 12px;}
 }
 
-@media only screen and (max-width:1280px) {
+/* 태블릿 시작 */
+@media only screen and (max-width:1439px) {
+    .project_wrap .header_section .header_logo {width:290px;}
+}
 
-  }
+/* 저해상도 태블릿 */
+@media only screen and (max-width:1280px) {
+    .project_wrap .header_section .header_logo {width: 260px;}
+    .project_wrap .header_section .header_logo img {width: 110px;}
+    .project_wrap .header_section .header_content .header_right > span{display: none;}
+    .project_wrap .header_section {height: 60px;}
+    .project_wrap .header_section .header_content .header_right .check_out_btn {height:34px;}
+    .project_wrap .header_section .header_content .header_right .check_out_btn p {font-size: 14px;}
+    .project_wrap .header_section .header_content .header_right .check_out_btn span {width:18px;height:18px;margin-right: 4px;}
+    .project_wrap .header_section .header_content .header_right .payment_out_btn {height:34px;}
+    .project_wrap .header_section .header_content .header_right .payment_out_btn p {font-size: 14px;}
+    .project_wrap .header_section .header_content .header_right .payment_out_btn span {width:18px;height:18px;margin-right: 4px;}
+    .project_wrap .header_section .header_content .header_right .setting_btn {height:34px;}
+    .project_wrap .header_section .header_content .header_right .setting_btn p {font-size: 14px;}
+    .project_wrap .header_section .header_content .header_right .setting_btn span {width:18px;height:18px;margin-right: 4px;}
+}
+
+/* 태블릿 커스텀 해상도 1 */
+@media only screen and (max-width:1150px) {}
+
+/* 태블릿 커스텀 해상도 2 */
+@media only screen and (max-width:1099px) {}
+
+/* 아이패드 미니 */
+@media only screen and (max-width:1024px) and (min-height:650px) {
+    .nav-tabs > li > a {padding:10px;}
+    .project_wrap .header_section .header_content .header_left .BtnArticle1 img{width:unset;max-width: unset;height:32px;}
+    .project_wrap .header_section .header_content .header_left .BtnArticle2 img{width:unset;max-width: unset;height:32px;}
+    .project_wrap .header_section .header_content .header_left .BtnArticle3 img{width:unset;max-width: unset;height:32px;}
+    .project_wrap .header_section .header_content .header_left .BtnArticle4 img{width:unset;max-width: unset;height:32px;}
+}

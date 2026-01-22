@@ -6,6 +6,8 @@ $(function() {
             INSERT: '/webuserplan/insertPlan.do',
             UPDATE: '/webuserplan/updatePlan.do',
             DELETE: '/webuserplan/deletePlan.do',
+            INSERT_REPEAT: '/webuserplan/insertRepeatPlan.do',
+            UPDATE_REPEAT: '/webuserplan/updateRepeatPlan.do',
             SORT: '/webuserplan/sortOrder.do',
             CATEGORY_OPT: '/webcategoryitem/selectListCategoryItemOption.do'
         }
@@ -18,7 +20,12 @@ $(function() {
         categorySubjectList: [],
 
         $container: $('#article1 .tab-pane.active'),
-        $listContainer: null
+        $listContainer: null,
+
+        // [반복 플랜]
+        $selectedRepeatTab: null, // 선택된 탭
+        targetInput: null, // 현재 선택된 날짜 인풋 요소
+        mainCalendar: null // 캘린더 인스턴스
     };
 
     // API Handler
@@ -96,7 +103,17 @@ $(function() {
                         </div>
                     </div>
                     <div class="todayPlan_top_info">
-                        <div class="infoTitle"><img style="width:30px;" src="/image/icon_plan.svg" alt="오늘 plan 만들기"><h2>오늘 PLAN 만들기</h2></div>
+                        <div class="infoTitle">
+                            <img style="width:30px;" src="/image/icon_plan.svg" alt="오늘 plan 만들기">
+                            <h2>오늘 PLAN 만들기</h2>
+                        </div>
+                        <div class="repeat_area">
+                            <div class="repeat_info">
+                                <img src="/image/planner_icon_3.svg" alt="작은로고">
+                                <p><b>매주 반복되는 PLAN</b>이 있나요?<br>이곳에서 간편하게 등록해요.</p>
+                            </div>
+                            <button class="repeat_btn"><img src="/image/icon_repeat.svg" alt="반복">반복 PLAN 관리</button>
+                        </div>
                     </div>
                 </div>
                 <div class="todayPlan_container">
@@ -117,6 +134,221 @@ $(function() {
                         </div>
                         <ul class="todayPlan-items"></ul>
                     </section>
+                </div>
+                <div id="planRepeatPopup" class="plan_repeat_popup">
+                    <div class="planRepeat_popup_box">
+                        <div class="header_title">
+                            <div>
+                                <img src="/image/icon_repeat.svg" alt="반복">
+                                <p>반복 PLAN 등록하기</p>
+                            </div>
+                            <img class="repeat_close_btn" src="/image/icon_close.svg" alt="팝업 닫기">
+                        </div>
+                        <div class="tab_area">
+                            <div class="tab tab1 active"><span></span><p>등록하기</p></div>
+                            <div class="tab tab2"><span></span><p>수정하기</p></div>
+                        </div>
+                        <div class="tab_register active">
+                            <div class="scroll_box">
+                                <div class="dropdown_area">
+                                    <div class="dropdown_area_left">
+                                        <p>출처<img src="/image/icon_from.svg" alt="출처"></p>
+                                        <div class="dropdown">
+                                            <button class="dropdown-btn">
+                                                <span><img class="icon" src="/image/icon_school.svg" alt="">학교</span>
+                                                <span class="dropdown-icon"><img src="/image/dropDown.svg" alt="드롭다운"></span>
+                                            </button>
+                                            <div class="dropdown-list">
+                                                ${TEMPLATES.dropdownItems(STATE.categoryOriginList)}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="dropdown_area_right">
+                                        <p>과목</p>
+                                        <div class="dropdown">
+                                             <button class="dropdown-btn">
+                                               <span><img class="icon" src="/image/icon_math.svg" alt="">수학</span>
+                                               <span class="dropdown-icon"><img src="/image/dropDown.svg" alt="드롭다운"></span>
+                                             </button>
+                                             <div class="dropdown-list">
+                                                ${TEMPLATES.dropdownItems(STATE.categorySubjectList)}
+                                             </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p>반복 기간</p>
+                                <div class="period_select center">
+                                  <input type="radio" name="period" id="week1"><label class="week_1" for="week1"><p>1주일</p></label>
+                                  <input type="radio" name="period" id="week2"><label class="week_2" for="week2"><p>2주일</p></label>
+                                  <input type="radio" name="period" id="month1"><label class="month_1" for="month1"><p>1개월</p></label>
+                                  <input type="radio" name="period" id="month2"><label class="month_2" for="month2"><p>2개월</p></label>
+                                  <input type="radio" name="period" id="month3"><label class="month_3" for="month3"><p>3개월</p></label>
+                                  <input type="radio" name="period" id="directly"><label class="direct" for="directly"><p>직접입력</p></label>
+                                </div>
+                                <div class="direct_area active">
+                                    <div class="direct_area_left">
+                                        <p>시작일</p>
+                                        <div><input class="start_input" type="text"><p>부터</p></div>
+                                    </div>
+                                    <div class="direct_area_right">
+                                        <p>종료일</p>
+                                        <div><input class="end_input" type="text"><p>까지</p></div>
+                                    </div>
+                                </div>
+                                <span class="sync_statement"></span>
+                                <p>반복 요일</p>
+                                <div class="day_select">
+                                  <input type="checkbox" id="mon2" value="1"><label for="mon2">월</label>
+                                  <input type="checkbox" id="tue2" value="2"><label for="tue2">화</label>
+                                  <input type="checkbox" id="wed2" value="3"><label for="wed2">수</label>
+                                  <input type="checkbox" id="thu2" value="4"><label for="thu2">목</label>
+                                  <input type="checkbox" id="fri2" value="5"><label for="fri2">금</label>
+                                  <input type="checkbox" id="sat2" value="6"><label for="sat2">토</label>
+                                  <input type="checkbox" id="sun2" value="7"><label for="sun2">일</label>
+                                </div>
+                                <span>*반복되는 요일을 선택하세요.</span>
+                                <p>교재/콘텐츠</p>
+                                <input class="content_input" name="repeatContentName" type="text" maxlength="20" placeholder="예 : 세븐브릭스">
+                                <p>학습 범위</p>
+                                <input class="range_input" name="repeatStudyRange" type="text" maxlength="20" placeholder="예 : 매일 2쪽 씩">
+                                <p>예상 시간</p>
+                                <div class="dropdown">
+                                  <button class="dropdown-btn" name="repeatExpectedTime" data-value="20">
+                                    <span>20분</span>
+                                    <span class="dropdown-icon"><img src="/image/dropDown.svg" alt="드롭다운"></span>
+                                  </button>
+                                  <div class="dropdown-list">
+                                    ${TEMPLATES.dropdownItems(null, 'time')}
+                                  </div>
+                                </div>
+                            </div>
+                            <button class="planRepeat_savebtn">반복 PLAN 등록하기</button>
+                        </div>
+                        <div class="tab_modify">
+                            <div class="tab_modify_empty_box">
+                                <img src="/image/icon_add_object.svg" alt="반복 PLAN이 없어요!">
+                                <h3>반복 PLAN이 없어요!</h3>
+                                <p>반복되는 일정이 있다면 등록하세요!</p>
+                            </div>
+                            <ul class="todayPlan-ul">
+                            
+                                <li class="todayPlan-li" data-key="0">
+                                    <div class="li_box">
+                                        <div class="box_top">
+                                            <div>
+                                                <span class="source school"></span><p class="school">학교</p>
+                                                <span class="subject math"></span><p class="math">수학</p>
+                                            </div>
+                                            <p class="target_time"><img src="/image/icon_targetTime.svg" alt="목표시간">20분</p>
+                                        </div>
+                                        <h3 class="text_h3">쎈수학 4-2</h3>
+                                        <p class="text_p text_p1">25.12.12 - 25.12.19까지</p>
+                                        <p class="text_p text_p2">월, 수, 금</p>
+                                        <div class="box_bottom">
+                                            <p class="text_p text_p3">매일 2쪽 씩</p>
+                                            <div>
+                                                <button class="mod_btn" style="background-color: #E4FEFE; color:#11BEBE" data-key="0">수정</button>
+                                                <button class="del_btn" style="background-color: #FFEFEF; color:#F46969" data-key="0">삭제</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="li_setting" data-key="0">
+                                        <div class="header_title"><p>반복 PLAN 등록하기</p><img src="/image/icon_close12.svg" alt="팝업 닫기" onclick="settingClose()"></div>
+                                        <div class="radio-group">
+                                            <div class="title">수정 범위 선택</div>
+                                    
+                                            <label class="radio-item">
+                                                <input type="radio" name="update-range">
+                                                <span class="custom-radio"></span>
+                                                <span class="label-text">앞으로 모든 일정을 수정.</span>
+                                            </label>
+                                    
+                                            <label class="radio-item">
+                                                <input type="radio" name="update-range">
+                                                <span class="custom-radio"></span>
+                                                <span class="label-text">기존은 유지, 새로운 반복 PLAN으로 설정.</span>
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="dropdown_area">
+                                            <div class="dropdown_area_left">
+                                                <p>출처<img src="/image/icon_from.svg" alt="출처"></p>
+                                                <div class="dropdown">
+                                                    <button class="dropdown-btn">
+                                                        <span><img class="icon" src="/image/icon_school.svg" alt="">학교</span>
+                                                        <span class="dropdown-icon"><img src="/image/dropDown.svg" alt="드롭다운"></span>
+                                                    </button>
+                                                    <div class="dropdown-list">
+                                                        ${TEMPLATES.dropdownItems(STATE.categoryOriginList)}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="dropdown_area_right">
+                                                <p>과목</p>
+                                                <div class="dropdown">
+                                                     <button class="dropdown-btn">
+                                                       <span><img class="icon" src="/image/icon_math.svg" alt="">수학</span>
+                                                       <span class="dropdown-icon"><img src="/image/dropDown.svg" alt="드롭다운"></span>
+                                                     </button>
+                                                     <div class="dropdown-list">
+                                                        ${TEMPLATES.dropdownItems(STATE.categorySubjectList)}
+                                                     </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p>반복 기간</p>
+                                        <div class="period_select center">
+                                          <input type="radio" name="period_Modify" id="directlyModify" class="active"><label class="direct" for="directlyModify"><p>직접입력</p></label>
+                                        </div>
+                                        <div class="direct_area_Modify">
+                                            <div class="direct_area_left">
+                                                <p>시작일</p>
+                                                <div><input class="start_input" type="text"></div>
+                                            </div>
+                                            <div class="direct_area_right">
+                                                <p>종료일</p>
+                                                <div><input class="end_input" type="text"></div>
+                                            </div>
+                                        </div>
+                                        <span class="sync_statement"></span>
+                                        <p>반복 요일</p>
+                                        <div class="day_select">
+                                          <input type="checkbox" id="monModify" value="1"><label for="monModify">월</label>
+                                          <input type="checkbox" id="tueModify" value="2"><label for="tueModify">화</label>
+                                          <input type="checkbox" id="wedModify" value="3"><label for="wedModify">수</label>
+                                          <input type="checkbox" id="thuModify" value="4"><label for="thuModify">목</label>
+                                          <input type="checkbox" id="friModify" value="5"><label for="friModify">금</label>
+                                          <input type="checkbox" id="satModify" value="6"><label for="satModify">토</label>
+                                          <input type="checkbox" id="sunModify" value="7"><label for="sunModify">일</label>
+                                        </div>
+                                        <span>*반복되는 요일을 선택하세요.</span>
+                                        <p>교재/콘텐츠</p>
+                                        <input class="content_input" name="repeatContentName" type="text" maxlength="20" placeholder="예 : 세븐브릭스">
+                                        <p>학습 범위</p>
+                                        <input class="range_input" name="repeatStudyRange" type="text" maxlength="20" placeholder="예 : 매일 2쪽 씩">
+                                        <p>예상 시간</p>
+                                        <div class="dropdown">
+                                          <button class="dropdown-btn" name="repeatExpectedTime" data-value="20">
+                                            <span>20분</span>
+                                            <span class="dropdown-icon"><img src="/image/dropDown.svg" alt="드롭다운"></span>
+                                          </button>
+                                          <div class="dropdown-list">
+                                            ${TEMPLATES.dropdownItems(null, 'time')}
+                                          </div>
+                                        </div>
+                                        <button class="planRepeat_savebtn">반복 PLAN 등록하기</button>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="calendar_re_from">
+                        <div class="calendar_re_from_header">
+                            <button class="arrow_re_from prev" type="button"></button>
+                            <button class="arrow_re_from next" type="button"></button>
+                        </div>
+                        <div id="CalendarRgFrom"></div>
+                    </div>
                 </div>
                 <div class="floating_banner in_today_plan">
                     <div>
@@ -277,6 +509,9 @@ $(function() {
 
             // 이벤트 바인딩
             this.event();
+
+            // [반복 플랜] 이벤트 바인딩
+            this.repeatEvents();
 
             // 데이터 조회
             await this.loadPlanList();
@@ -514,9 +749,15 @@ $(function() {
 
         // 유효성 검사
         validationCheck: function(formData) {
+            let startDate = "";
+            let endDate = "";
+            let repeatDays = [];
+
             for (let [key, value] of formData.entries()) {
+                const val = value ? value.toString().trim() : "";
+                
                 if (key === 'contentName') {
-                    if (!fn_emptyCheck(value.trim())) {
+                    if (!fn_emptyCheck(val)) {
                         modalEvent.warning('', '교재/콘텐츠를 입력해주세요.');
                         return false;
                     }
@@ -527,7 +768,7 @@ $(function() {
                 }
 
                 if (key === 'studyRange') {
-                    if (!fn_emptyCheck(value.trim())) {
+                    if (!fn_emptyCheck(val)) {
                         modalEvent.warning('', '학습범위를 입력해주세요.');
                         return false;
                     }
@@ -536,9 +777,224 @@ $(function() {
                         return false;
                     }
                 }
+
+                if (key === 'periodType') {
+                    if (!fn_emptyCheck(val)) {
+                        modalEvent.warning('', '반복 기간을 선택해주세요.');
+                        return false;
+                    }
+                }
+
+                if (key === 'repeatDays') {
+                    if (!fn_emptyCheck(val)) {
+                        modalEvent.warning('', '반복 요일을 선택해주세요.');
+                        return false;
+                    } else {
+                        repeatDays = val.split(',').map(Number); // [1, 3, 5] 형태로 변환
+                    }
+                }
+
+                // 반복 시작/종료일
+                if (key === 'startDate') {
+                    if (!fn_emptyCheck(val)) {
+                        modalEvent.warning('', '시작일을 선택해주세요.');
+                        return false;
+                    } else {
+                        startDate = val;
+                    }
+                }
+
+                if (key === 'endDate') {
+                    if (!fn_emptyCheck(val)) {
+                        modalEvent.warning('', '종료일을 선택해주세요.');
+                        return false;
+                    } else {
+                        endDate = val;
+                    }
+                }
+            }
+
+            // [반복 플랜] 날짜 정밀 검증
+            if (fn_emptyCheck(startDate) && fn_emptyCheck(endDate)) {
+                const startDateObj = new Date(startDate);
+                const endDateObj = new Date(endDate);
+
+                // 종료일이 시작일보다 빠른지 체크
+                if (startDateObj > endDateObj) {
+                    modalEvent.warning('', '종료일은 시작일보다 빠를 수 없습니다.');
+                    return false;
+                }
+
+                // 선택한 기간 내에 해당 요일이 존재하는지 체크
+                let hasValidDay = false;
+                let tempDate = new Date(startDateObj);
+                while (tempDate <= endDateObj) {
+                    if (repeatDays.includes(tempDate.getDay())) {
+                        hasValidDay = true;
+                        break;
+                    }
+                    tempDate.setDate(tempDate.getDate() + 1);
+                }
+
+                if (!hasValidDay) {
+                    modalEvent.warning('', '선택하신 기간 내에 해당 요일이 존재하지 않습니다.');
+                    return false;
+                }
+
             }
 
             return true;
+        },
+
+        // [반복 플랜] 캘린더 초기화
+        initFlatpickr: function() {
+            let self = this;
+            if (STATE.mainCalendar) {
+                STATE.mainCalendar.destroy();
+            }
+
+            let maxDate = new Date();
+            maxDate.setMonth(maxDate.getMonth() + 6);
+
+            STATE.mainCalendar = flatpickr("#CalendarRgFrom", {
+                locale: "ko",
+                dateFormat: "Y-m-d",
+                inline: true,
+                monthSelectorType: "static", // 퍼블리싱 매칭
+                prevArrow: "",
+                nextArrow: "",
+                minDate: 'today',
+                maxDate: maxDate, // 오늘로부터 6개월 이후 선택 불가
+                onChange: function(selectedDates, dateStr) {
+                    if (STATE.targetInput) {
+                        STATE.targetInput.val(dateStr);
+                        $('.calendar_re_from').removeClass('active');
+
+                        self.syncStatement(STATE.$selectedRepeatTab);
+                    }
+                }
+            });
+        },
+
+        // [반복 플랜] 캘린더 영역 하단 문구
+        syncStatement: function($container) {
+            if (!$container || !$container.length) {
+                return;
+            }
+
+            let start = $container.find('.start_input').val();
+            let end = $container.find('.end_input').val();
+
+            // 값이 둘 다 있을 때
+            if (start && end) {
+                $container.find('span.sync_statement').html(`*<b>${start} ~ ${end}</b> 까지 PLAN이 반복됩니다.`);
+            } else {
+                $container.find('span.sync_statement').html('');
+            }
+        },
+
+        // [반복 플랜] 날짜 자동 계산 (1주일, 1개월 등 버튼 클릭용)
+        calculateRepeatDate: function(type) {
+            let start = new Date();
+            let end = new Date();
+
+            switch (type) {
+                case 'week1' : end.setDate(start.getDate() + 7); break;
+                case 'week2' : end.setDate(start.getDate() + 14); break;
+                case 'month1' : end.setMonth(start.getMonth() + 1); break;
+                case 'month2' : end.setMonth(start.getMonth() + 2); break;
+                case 'month3' : end.setMonth(start.getMonth() + 3); break;
+            }
+
+            const formatDate = (d) => d.toISOString().split('T')[0];
+
+            let startStr = formatDate(start);
+            let endStr = formatDate(end);
+
+            STATE.$selectedRepeatTab.find('.start_input').val(startStr);
+            STATE.$selectedRepeatTab.find('.end_input').val(endStr);
+
+            // 캘린더 인스턴스 동기화
+            if (STATE.mainCalendar) {
+                STATE.mainCalendar.setDate([startStr, endStr]);
+            }
+
+            this.syncStatement(STATE.$selectedRepeatTab);
+        },
+
+        // [반복 플랜] 드롭다운 선택 초기화
+        revertRepeatChanges: function($popup) {
+            // 출처
+            const firstOrigin = STATE.categoryOriginList[0];
+            if (firstOrigin) {
+                const $btn = $popup.find('.dropdown_area_left .dropdown-btn');
+                $btn.find('span:first-child').html(`
+                    <img class="icon" src="/image/icon_${firstOrigin.categoryItemRemark}.svg" alt="">${firstOrigin.categoryItemName}
+                `);
+                $btn.attr('data-value', firstOrigin.categoryItemCode);
+            }
+
+            // 과목
+            const firstSubject = STATE.categorySubjectList[0];
+            if (firstSubject) {
+                const $btn = $popup.find('.dropdown_area_right .dropdown-btn');
+                $btn.find('span:first-child').html(`
+                    <img class="icon" src="/image/icon_${firstSubject.categoryItemRemark}.svg" alt="">${firstSubject.categoryItemName}
+                `);
+                $btn.attr('data-value', firstSubject.categoryItemCode);
+            }
+        },
+
+        // [반복 플랜] 저장
+        saveRepeatPlan: async function() {
+            const type = STATE.$selectedRepeatTab.hasClass('tab_register') ? 'INSERT' : 'UPDATE';
+
+            const planOriginCode = STATE.$selectedRepeatTab.find('.dropdown_area_left .dropdown-btn').attr('data-value');
+            const planSubjectCode = STATE.$selectedRepeatTab.find('.dropdown_area_right .dropdown-btn').attr('data-value');
+            const contentName = STATE.$selectedRepeatTab.find('input[name=repeatContentName]').val();
+            const studyRange = STATE.$selectedRepeatTab.find('input[name=repeatStudyRange]').val();
+
+            const periodType = STATE.$selectedRepeatTab.find('input[name="period"]:checked').attr('id'); // 반복기간
+            const startDate = STATE.$selectedRepeatTab.find('.start_input').val(); // 시작일
+            const endDate = STATE.$selectedRepeatTab.find('.end_input').val(); // 종료일
+            const expectedTime = STATE.$selectedRepeatTab.find('button[name=repeatExpectedTime]').attr('data-value');
+
+            // 반복 요일 배열
+            let repeatDays = [];
+            STATE.$selectedRepeatTab.find('.day_select input[type="checkbox"]:checked').each(function() {
+                repeatDays.push($(this).val());
+            });
+
+            let formData = new FormData();
+            formData.append('type', type); // INSERT or UPDATE
+            formData.append('planOriginCode', planOriginCode);
+            formData.append('planSubjectCode', planSubjectCode);
+            formData.append('periodType', periodType);
+            formData.append('startDate', startDate);
+            formData.append('endDate', endDate);
+            formData.append('repeatDays', repeatDays.join(',')); // 콤마로 구분
+            formData.append('contentName', contentName);
+            formData.append('studyRange', studyRange);
+            formData.append('expectedTime', expectedTime);
+
+            console.log("type > ", type);
+            for (let pair of formData.entries()) {
+                console.log(pair[0] + ' > ' + pair[1]);
+            }
+            console.log("repeatDays", repeatDays);
+
+            if (this.validationCheck(formData)) {
+                const url = type === 'INSERT' ? CONFIG.URL.INSERT_REPEAT : CONFIG.URL.UPDATE_REPEAT;
+                let res = await API.request(url, formData);
+                if (res.msgCode === '0') {
+                    // 입력폼 초기화 및 리스트 갱신
+                    STATE.$container.find('#planRepeatPopup').removeClass('active');
+                    STATE.$selectedRepeatTab = null;
+                    modalEvent.success('', res.msgDesc, async function() {
+                        await MakingPlan.loadPlanList();
+                    });
+                }
+            }
         },
 
         event: function() {
@@ -611,7 +1067,153 @@ $(function() {
             STATE.$container.on('click.todayPlan', '.do_study_move', function() {
                 doStudyInit();
             });
-        }
+
+            // 반복 플랜 팝업 제어
+            STATE.$container.on('click.todayPlan', '.repeat_btn, .repeat_close_btn', function() {
+                let $popup = STATE.$container.find('#planRepeatPopup');
+
+                if (!$popup.hasClass('active')) {
+                    // 초기 탭 등록하기
+                    STATE.$selectedRepeatTab = $('.tab_register');
+
+                    // 캘린더 초기화
+                    self.initFlatpickr();
+
+                    // 모든 인풋 및 체크박스 비우기
+                    $popup.find('input[type="text"]').val('');
+                    $popup.find('input[type="checkbox"]').prop('checked', false);
+                    $popup.find('input[name="period"]').prop('checked', false);
+                    $popup.find('.direct_area').removeClass('active');
+
+                    // 드롭다운 선택값 초기화
+                    self.revertRepeatChanges($popup);
+
+                    // 캘린더 영역 하단 문구 초기화
+                    self.syncStatement($popup.find('.tab_register'));
+                    self.syncStatement($popup.find('.tab_modify'));
+                }
+
+                $popup.toggleClass('active');
+            });
+        },
+
+        // [반복 플랜]
+        repeatEvents: function() {
+            let self = this;
+
+            STATE.$container.off('.repeatPlan');
+
+            // 등록/수정하기 탭 전환
+            STATE.$container.on('click.repeatPlan', '#planRepeatPopup .tab', function() {
+                let $tab = $(this);
+                $tab.addClass('active').siblings().removeClass('active');
+
+                if ($tab.hasClass('tab1')) {
+                    $('.tab_register').addClass('active');
+                    $('.tab_modify').removeClass('active');
+                    STATE.$selectedRepeatTab = $('.tab_register');
+                } else {
+                    $('.tab_register').removeClass('active');
+                    $('.tab_modify').addClass('active');
+                    STATE.$selectedRepeatTab = $('.tab_modify');
+                }
+                // 탭 전환 시 열려있는 캘린더 닫기
+                $('.calendar_re_from').removeClass('active');
+            });
+
+            // 드롭다운
+            STATE.$container.on('click.repeatPlan', '#planRepeatPopup .dropdown-btn', function(e) {
+                e.stopPropagation();
+                let $dropdown = $(this).closest('.dropdown');
+                $('.dropdown').not($dropdown).removeClass('active');
+                $dropdown.toggleClass('active');
+            });
+
+            // 드롭다운 선택
+            STATE.$container.on('click.repeatPlan', '#planRepeatPopup .dropdown-item', function(e) {
+                e.stopPropagation();
+                let $item = $(this);
+                let $dropdown = $item.closest('.dropdown');
+
+                // 버튼의 첫 번째 span 교체
+                $dropdown.find('.dropdown-btn span:first-child').html($item.html());
+
+                // 값 저장
+                $dropdown.find('.dropdown-btn').attr('data-value', $item.data('value'));
+                $dropdown.removeClass('active');
+            });
+
+            // 반복 기간 선택
+            STATE.$container.on('change.repeatPlan', 'input[name="period"]', function() {
+                let id = $(this).attr('id');
+                if (id === 'directly') {
+                    $('.direct_area').addClass('active');
+                } else {
+                    $('.direct_area').removeClass('active');
+                    self.calculateRepeatDate(id);
+                }
+            });
+
+            // 캘린더 호출
+            STATE.$container.on('click.repeatPlan', '.start_input, .end_input', function() {
+                STATE.targetInput = $(this);
+                const $calendar = $('.calendar_re_from');
+
+                // 위치 정보
+                const btnOffset = $(this).offset();
+                const inputHeight = $(this).outerHeight();
+
+                // 위치 계산
+                let targetTop = btnOffset.top + inputHeight + 5;
+                let targetLeft = btnOffset.left;
+
+                $calendar.css({
+                    'position': 'fixed',
+                    'top': targetTop + 'px',
+                    'left': targetLeft + 'px',
+                    'z-index': 2000,
+                    'margin': 0
+                });
+
+                // 기존 값이 있다면 해당 날짜로 캘린더 이동
+                if ($(this).val()) {
+                    STATE.mainCalendar.setDate($(this).val());
+                }
+
+                $calendar.addClass('active');
+            });
+
+            // 캘린더 이전달 이동
+            STATE.$container.on('click.repeatPlan', '.arrow_re_from.prev', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (STATE.mainCalendar) {
+                    STATE.mainCalendar.changeMonth(-1);
+                }
+            });
+
+            // 캘린더 다음달 이동
+            STATE.$container.on('click.repeatPlan', '.arrow_re_from.next', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (STATE.mainCalendar) {
+                    STATE.mainCalendar.changeMonth(1);
+                }
+            });
+
+            // 반복 플랜 저장
+            STATE.$container.on('click.repeatPlan', '.planRepeat_savebtn', async function() {
+                await self.saveRepeatPlan();
+            });
+
+            // 외부 클릭 시 드롭다운 및 팝업 닫기
+            $(document).off('click.repeatPlanClose').on('click.repeatPlanClose', function(e) {
+                if (!$(e.target).closest('#planRepeatPopup .dropdown, .calendar_re_from, .start_input, .end_input').length) {
+                    $('.dropdown').removeClass('active');
+                    $('.calendar_re_from').removeClass('active');
+                }
+            });
+        },
     };
 
     window.makingPlanInit = function() {

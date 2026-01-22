@@ -3225,9 +3225,38 @@ body.dragging * {
     font-weight: 700;
     line-height: 100%; /* 16px */
     letter-spacing: -0.16px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
 }
 
-.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div span{
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div p > .repeat_badge {
+    display: none;
+}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .repeat_item .col-content div p > .repeat_badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap:6px;
+    border-radius: 999px;
+    background: rgba(242, 184, 25, 0.10);
+    padding: 4px 8px;
+    margin-right:8px;
+}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .repeat_item .col-content div p > .repeat_badge > img {
+    width:14px;
+}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .repeat_item .col-content div p > .repeat_badge > span {
+    color: #F2B819;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 100%;
+}
+
+.project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div > span{
     color: #8A8A8A;
     font-size: 16px;
     font-weight: 400;
@@ -6837,7 +6866,7 @@ body.dragging * {
     /* PLAN 만들기 */
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell input{font-size: 14px;}
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .todayPlan-items .todayPlan-item .col-time p{font-size: 14px;}
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div span{font-size: 13px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div > span{font-size: 13px;}
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div p,
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content input,
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range input,
@@ -6932,7 +6961,7 @@ body.dragging * {
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-range {display: none;}
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div {flex-direction: row;align-items: center;}
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div p {font-size: 16px;}
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div span {font-size: 14px;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content div > span {font-size: 14px;}
 /* ---------------------------------- 플랜 수정상태 ---------------------------------- */
     /* ---------- 첫 번째 줄 ---------- */
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .editing .col-source {grid-column: 2/4;}
@@ -7122,7 +7151,7 @@ body.dragging * {
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-modify {grid-column: 8 / 9;grid-row: 1;}
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-check {grid-column: 10;grid-row: 1;display: flex;justify-content: flex-end;width:unset;min-width: unset;}
     /* ---------- 두 번째 줄 ---------- */
-    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content {grid-column: 2 / 10;grid-row: 2;margin-right:unset;}
+    .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-content {grid-column: 2 / 11;grid-row: 2;margin-right:unset;}
 /* ---------------------------------- 플랜 수정상태 ---------------------------------- */
     /* ---------- 첫 번째 줄 ---------- */
     .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .col-drag {grid-column: 1;grid-row: 1 / 4;align-self: center;height: 100%;}

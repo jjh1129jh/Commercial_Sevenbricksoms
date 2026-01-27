@@ -392,10 +392,11 @@ $(function() {
         listItem: (row) => {
             let isDone = row.completeYn === 'Y';
             let isReview = fn_emptyCheck(row.reviewChatPlanId);
+            let isRepeat = fn_emptyCheck(row.chatPlanRepeatId);
             let disabled = isDone ? 'disabled' : ''; // 완료된 항목 드래그 불가 처리
 
             return `
-            <li class="todayPlan-item ${isReview ? 'review_item' : ''}" data-id="${row.chatPlanId}" ${disabled}>
+            <li class="todayPlan-item ${isRepeat ? 'repeat_item' : isReview ? 'review_item' : ''}" data-id="${row.chatPlanId}" ${disabled}>
                 <div class="col col-drag"><span class="drag-handle"><img src="/image/icon_move_dot.svg" alt="이동"></span></div>
                 
                 <div class="col col-source">
@@ -424,7 +425,13 @@ $(function() {
                 
                 <div class="col col-content">
                     <div class="confirmed">
-                        <p class="confirmed-content">${row.contentName}</p><span class="confirmed-range">${row.studyRange}</span>
+                        <p class="confirmed-content">
+                            ${isRepeat ? '<span class="repeat_badge"><img src="/image/icon_repeat_active.svg" alt="반복"><span>반복</span></span>' : ''}
+                            ${row.contentName}
+                        </p>
+                        <span class="confirmed-range">
+                            ${row.studyRange}
+                        </span>
                     </div>
                     <input class="modify" name="modContentName" type="text" value="${row.contentName}" placeholder="교재/콘텐츠 수정" maxlength="30"/>
                 </div>
@@ -453,8 +460,14 @@ $(function() {
                 </div>
                 
                 <div class="col col-modify">
-                    <div class="confirmed"><button class="modifyBtn">수정</button><button class="deleteBtn">삭제</button></div>
-                    <div class="modify"><button class="saveBtn">저장</button><button class="closeBtn">취소</button></div>
+                    <div class="confirmed">
+                        <button class="modifyBtn">수정</button>
+                        ${isRepeat ? '' : '<button class="deleteBtn">삭제</button>'}
+                    </div>
+                    <div class="modify">
+                        <button class="saveBtn">저장</button>
+                        <button class="closeBtn">취소</button>
+                    </div>
                 </div>
                 
                 <div class="col col-check">

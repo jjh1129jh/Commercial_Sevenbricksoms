@@ -24,6 +24,7 @@
 		    , CP.FEEDBACK_FOCUS_CODE                    AS feedbackFocusCode
 		    , CP.INCOMPLETE_REASON_CODE                 AS incompleteReasonCode
             , CP.REVIEW_CHAT_PLAN_ID                    AS reviewChatPlanId
+            , CP.CHAT_PLAN_REPEAT_ID                    AS chatPlanRepeatId
             , DATE_FORMAT(CP3.PLAN_DATE, '%Y-%m-%d')    AS parentPlanDate
             , CASE WHEN CP2.CHAT_PLAN_ID IS NOT NULL
                    THEN 'Y' ELSE 'N' END                AS hasReviewPlan

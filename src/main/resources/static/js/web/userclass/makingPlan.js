@@ -1346,11 +1346,11 @@ $(function() {
                 STATE.mainCalendar.set('maxDate', maxDate);
 
                 // 캘린더 위치 및 노출
-                const btnOffset = STATE.targetInput.offset();
+                const rect = STATE.targetInput[0].getBoundingClientRect();
                 $('.calendar_re_from').css({
                     'position': 'fixed',
-                    'top': (btnOffset.top + STATE.targetInput.outerHeight() + 5) + 'px',
-                    'left': btnOffset.left + 'px',
+                    'top': (rect.top + $(STATE.targetInput).outerHeight() + 5) + 'px',
+                    'left': rect.left + 'px',
                     'z-index': 2000
                 }).addClass('active');
 

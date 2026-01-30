@@ -4767,12 +4767,12 @@ body.dragging * {
 }
 
 /* 등록하기 직접 입력 ~부터 */
-.calendar_re_from{display: none;position: absolute;left:236px;top:110px;padding: 16px;background: #fff;border-radius: 13px;box-shadow: 0 5px 5px rgba(0, 0, 0, 0.1);z-index: 101;}
+.calendar_re_from{display: none;position: absolute;left:236px;top:110px;padding: 2px 12px 12px 12px; background: #fff;border-radius: 13px;box-shadow: 0 5px 5px rgba(0, 0, 0, 0.1);z-index: 101;}
 .calendar_re_from.active{display: block;}
 .calendar_re_from > .calendar_re_from_header{position: relative;width:100%;height:15px;}
 .calendar_re_from .arrow_re_from {position: absolute;top: 18px;width: 10px;height: 17px;background: none no-repeat center / contain;cursor: pointer;z-index: 2;}
-.calendar_re_from .arrow_re_from.prev {right: 57px;background-image: url("../../../image/icon_backward_gray.svg");}
-.calendar_re_from .arrow_re_from.next {right: 16px;background-image: url("../../../image/icon_forward_gray.svg");}
+.calendar_re_from .arrow_re_from.prev {right: 57px; height: 15px; background-image: url("../../../image/icon_backward_gray.svg");}
+.calendar_re_from .arrow_re_from.next {right: 16px; height: 15px; background-image: url("../../../image/icon_forward_gray.svg");}
 .calendar_re_from .arrow_re_from:hover {opacity: 0.6;}
 .calendar_re_from .flatpickr-calendar {width: 100%;border: none;box-shadow: none;}
 .calendar_re_from .flatpickr-months {justify-content: center;margin-bottom: 8px;}
@@ -4780,12 +4780,12 @@ body.dragging * {
 .calendar_re_from .flatpickr-current-month .numInputWrapper {display: none;}
 .calendar_re_from .flatpickr-current-month {width: 100%;padding: 0;font-size: 16px;font-weight: 600;color: #333;pointer-events: none;position: unset;left: unset;text-align: left;}
 .calendar_re_from .flatpickr-current-month span.cur-month {position: relative;}
-.calendar_re_from .flatpickr-weekdays{margin-bottom:5px;}
-.calendar_re_from .flatpickr-weekdays .flatpickr-weekdaycontainer{gap: 6px;}
-.calendar_re_from .flatpickr-weekdays span {width:40px;color: rgba(60, 60, 67, 0.30);font-size: 14px;font-weight: 600;line-height: 18px; /* 128.571% */letter-spacing: -0.078px;}
+.calendar_re_from .flatpickr-weekdays{}
+.calendar_re_from .flatpickr-weekdays .flatpickr-weekdaycontainer{}
+.calendar_re_from .flatpickr-weekdays span {width:20px;color: rgba(60, 60, 67, 0.30);font-size: 14px;font-weight: 600;line-height: 18px; /* 128.571% */letter-spacing: -0.078px;}
 .calendar_re_from .flatpickr-days {width: auto;}
-.calendar_re_from .flatpickr-days .dayContainer {display: grid;grid-template-columns: repeat(7, 1fr);gap: 6px;}
-.calendar_re_from .flatpickr-day {width: 40px;height: 40px;max-width: 40px;border-radius: 50%;font-size: 20px;font-weight: 400;letter-spacing: 0.38px;display: flex;align-items: center;justify-content: center;}
+.calendar_re_from .flatpickr-days .dayContainer {display: grid;grid-template-columns: repeat(7, 1fr);width: 280.875px;max-width: 280.875px;min-width: 280.875px;}
+.calendar_re_from .flatpickr-day {width: 40px;height: 40px;border-radius: 50%;font-size: 15px;font-weight: 400;letter-spacing: 0.38px;display: flex;align-items: center;justify-content: center;}
 .calendar_re_from .flatpickr-day:hover {background: #3A3A3A;color: #fff;}
 .calendar_re_from .flatpickr-day.selected,
 .calendar_re_from .flatpickr-day.selected:hover {background: #3A3A3A;color: #fff;border: none;}

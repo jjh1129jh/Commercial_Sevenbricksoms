@@ -575,6 +575,10 @@ $(function() {
             let minDate = new Date(parts[0], parts[1] - 1, parts[2]);
             minDate.setDate(minDate.getDate() + 1);
 
+            // 최대 날짜 설정 (6개월)
+            let maxDate = new Date();
+            maxDate.setMonth(maxDate.getMonth() + 6);
+
             // 만약 전달받은 initDate가 있다면 그것을 사용하고, 없으면 minDate를 사용
             let defaultDate = initDate ? initDate : minDate;
 
@@ -583,6 +587,7 @@ $(function() {
                 inline: true,
                 defaultDate: defaultDate, // 주입된 날짜 세팅
                 minDate: minDate,         // 선택 가능한 최소 날짜는 유지
+                maxDate: maxDate,
                 monthSelectorType: "static",
                 prevArrow: "",
                 nextArrow: "",
@@ -801,8 +806,18 @@ $(function() {
                         const d = parseInt(dateParts[2]); // 일
                         const dayOfWeek = fn_getDayName(formattedDate); // 요일
 
-                        let successMsg = `${m}월 ${d}일(${dayOfWeek})에 ${goalTime}분 동안\n집중하기로 했어요. 그때까지 푹 쉬고 만나요!`;
-                        modalEvent.success('복습 목표 설정 완료!', successMsg, null, '네, 알겠어요!');
+                        let successTitle;
+                        let successMsg;
+
+                        if (STATE.currentTab === 'N') { // 미완료 탭
+                            successTitle = `학습 플랜 예약 완료!`;
+                            successMsg = `${m}월 ${d}일(${dayOfWeek})에 오늘 미완료 학습을\n반드시 완료해주세요.`
+                        } else { // 완료 탭.
+                            successTitle = `복습 목표 설정 완료!`;
+                            successMsg = `${m}월 ${d}일(${dayOfWeek})에 ${goalTime}분 동안\n집중하기로 했어요.\n그때까지 푹 쉬고 만나요!`;
+                        }
+
+                        modalEvent.success(successTitle, successMsg, null, '네, 알겠어요!');
 
                         // 리스트 로드
                         await self.loadPlanList(false);

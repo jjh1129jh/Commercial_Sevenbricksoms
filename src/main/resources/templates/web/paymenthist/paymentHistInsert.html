@@ -193,7 +193,7 @@ function fn_selectListProduct(){
 
 						listHTML += `
 						    <label class="package_card" for="package${i}">
-                                <input type="radio" id="package${i}" name="package" value="${data.rows[i].sbProductId}">
+                                <input type="radio" id="package${i}" name="package" value="${data.rows[i].sbProductId}" ${i == 0 ? 'checked' : ''}>
                                 ${idDiscount ? `<div class="package_badge_discount">${data.rows[i].discountPercent}%<br>OFF</div>` : ''}
                                 <div class="package_content">
                                     <div class="package_header">

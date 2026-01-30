@@ -594,7 +594,7 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
                         if (checkMessageListMap == null || checkMessageListMap.isEmpty()) { // 오늘 기준 학습 1차 종료 알림 중복 방지
 
                             // 템플릿 조회
-                            String templateCode = "026010000929";
+                            String templateCode = "026010002186";
                             paramMap.put("templateCode", templateCode);
                             List<Map<String, Object>> templateListMap = webKakaoTemplateSqlMapDAO.selectKakaoTemplate(paramMap);
                             String kakaoContent = String.valueOf(templateListMap.get(0).get("content"));
@@ -722,7 +722,7 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
                             if (checkMessageReListMap == null || checkMessageReListMap.isEmpty()) { // 오늘 기준 학습 2차 종료 알림 중복 방지
 
                                 // 템플릿 조회
-                                String templateCode = "026010002186";
+                                String templateCode = "026010000929";
                                 paramMap.put("templateCode", templateCode);
                                 List<Map<String, Object>> templateListMap = webKakaoTemplateSqlMapDAO.selectKakaoTemplate(paramMap);
                                 String kakaoContent = String.valueOf(templateListMap.get(0).get("content"));

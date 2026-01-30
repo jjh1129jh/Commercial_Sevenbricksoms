@@ -19,6 +19,7 @@
 		      ,IFNULL(SUBSTRING(SU.ENGLISH_LEVEL_NAME, 4), '')       AS "englishLevelName"
 		      ,SU.LOGIN_ID                                           AS "loginId"
 		      ,SU.NAME                                               AS "userName"
+		      ,SU.PARENT_NAME                                        AS "parentName"
 		      ,SU.PARENT_PHONE_NUMBER                                AS "parentPhoneNumber"
 		      ,SU.NOTIFICATION_TALK_YN                               AS "notificationTalkYn"
 		  FROM SB_USER AS SU

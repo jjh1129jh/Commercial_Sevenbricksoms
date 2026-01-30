@@ -55,6 +55,9 @@
 let orgSeconds = 0;
 let studyTimeInterval;
 
+// 플랜 완료 개수 별 학습 종료 알림톡 구분
+let globalPlanCompleteCount = 0;
+
 function fn_studyTimeInterval(){
 	let hours, minutes;
 
@@ -91,6 +94,8 @@ function fn_userLogoutIntro() {
             }
 
             const { totalCount = 0, doneCount = 0, feedBackCount = 0 } = data.result;
+
+            globalPlanCompleteCount = doneCount;
 
             if (totalCount === 0 || (totalCount === doneCount && doneCount === feedBackCount)) {
                 // 플랜이 없거나, 모든 과정을 완료했을 때
@@ -175,6 +180,7 @@ function fn_userLogoutAccept() {
     let formData = new FormData();
     formData.append("chatClassDetailId", chatClassDetailId);
     formData.append("chatSessionId", chatSessionId);
+    formData.append("planCompleteCount", globalPlanCompleteCount);
 
     $.ajax({
         url: encodeURI('/webclassuserrelation/updateClassUserRelation.do'),

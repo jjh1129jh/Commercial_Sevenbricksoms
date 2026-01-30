@@ -3789,6 +3789,7 @@ body.dragging * {
     font-weight: 400;
     line-height: 52px;
     padding:0 16px;
+    cursor: pointer;
 }
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_register .scroll_box .direct_area_left > div > p{
     position: absolute;
@@ -3828,6 +3829,7 @@ body.dragging * {
     font-weight: 400;
     line-height: 52px;
     padding:0 16px;
+    cursor: pointer;
 }
 .project_wrap .content_section .content_right article .tab-content .today-plan #planRepeatPopup .planRepeat_popup_box .tab_register .scroll_box .direct_area_right > div > p{
     position: absolute;
@@ -4563,6 +4565,11 @@ body.dragging * {
     font-weight: 400;
     line-height: 52px;
     padding:0 16px;
+    cursor: pointer;
+}
+.tab_modify .li_setting .direct_area_left .start_input[disabled]{
+    color: #E0E0E0;
+    cursor: default;
 }
 .tab_modify .li_setting .direct_area_right{
     width:calc(50% - 7px);
@@ -4589,6 +4596,7 @@ body.dragging * {
     font-weight: 400;
     line-height: 52px;
     padding:0 16px;
+    cursor: pointer;
 }
 .tab_modify .li_setting .day_select {
     display: flex;

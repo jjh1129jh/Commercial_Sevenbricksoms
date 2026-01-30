@@ -19,5 +19,9 @@ public interface WebUserPlanService {
 
     HashMap<String, Object> selectPlanStats(HashMap<String, Object> paramMap) throws Exception;
 
+    HashMap<String, Object> selectRepeatPlanList(HashMap<String, Object> paramMap) throws Exception;
+
     HashMap<String, Object> insertRepeatPlan(HashMap<String, Object> paramMap) throws Exception;
+
+    HashMap<String, Object> updateRepeatPlan(HashMap<String, Object> paramMap) throws Exception;
 }

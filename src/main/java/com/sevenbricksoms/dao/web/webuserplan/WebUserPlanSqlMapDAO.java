@@ -39,21 +39,6 @@ public class WebUserPlanSqlMapDAO extends SqlSessionDaoSupport {
         return getSqlSession().selectList(sqlId, paramMap);
     }
 
-    /**
-     * 플래너 - 플랜 조회 (One)
-     *
-     * @param paramMap
-     * @return
-     * @throws DataAccessException
-     */
-    public Map<String, Object> selectPlan(HashMap<String, Object> paramMap)
-            throws DataAccessException {
-        log.debug("WebUserPlanSqlMapDAO selectPlan START");
-        String sqlId = "WebUserPlan.selectPlan";
-        log.debug("WebUserPlanSqlMapDAO selectPlan END");
-        return getSqlSession().selectOne(sqlId, paramMap);
-    }
-
     public int selectMaxOrder(HashMap<String, Object> paramMap)
             throws DataAccessException {
         log.debug("WebUserPlanSqlMapDAO selectMaxOrder START");
@@ -74,6 +59,20 @@ public class WebUserPlanSqlMapDAO extends SqlSessionDaoSupport {
         String sqlId = "WebUserPlan.insertPlan";
         log.debug("WebUserPlanSqlMapDAO insertPlan END");
         getSqlSession().insert(sqlId, paramMap);
+    }
+
+    /**
+     * 플래너 - 플랜 등록(배치)
+     *
+     * @param planList
+     * @throws DataAccessException
+     */
+    public void insertPlanBatch(List<Map<String, Object>> planList)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO insertPlanBatch START");
+        String sqlId = "WebUserPlan.insertPlanBatch";
+        log.debug("WebUserPlanSqlMapDAO insertPlanBatch END");
+        getSqlSession().update(sqlId, planList);
     }
 
     /**
@@ -203,6 +202,21 @@ public class WebUserPlanSqlMapDAO extends SqlSessionDaoSupport {
     }
 
     /**
+     * 플래너 - 반복 플랜 리스트 조회 (List)
+     *
+     * @param paramMap
+     * @return
+     * @throws DataAccessException
+     */
+    public List<Map<String, Object>> selectRepeatPlanList(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO selectRepeatPlanList START");
+        String sqlId = "WebUserPlan.selectRepeatPlanList";
+        log.debug("WebUserPlanSqlMapDAO selectRepeatPlanList END");
+        return getSqlSession().selectList(sqlId, paramMap);
+    }
+
+    /**
      * 플래너 - 반복 플랜 등록
      *
      * @param paramMap
@@ -215,4 +229,19 @@ public class WebUserPlanSqlMapDAO extends SqlSessionDaoSupport {
         log.debug("WebUserPlanSqlMapDAO insertPlanRepeat END");
         getSqlSession().insert(sqlId, paramMap);
     }
+
+    /**
+     * 플래너 - 반복 플랜 업데이트
+     *
+     * @param paramMap
+     * @throws DataAccessException
+     */
+    public void updatePlanRepeat(HashMap<String, Object> paramMap)
+            throws DataAccessException {
+        log.debug("WebUserPlanSqlMapDAO updatePlanRepeat START");
+        String sqlId = "WebUserPlan.updatePlanRepeat";
+        log.debug("WebUserPlanSqlMapDAO updatePlanRepeat END");
+        getSqlSession().update(sqlId, paramMap);
+    }
+
 }

@@ -99,52 +99,81 @@
         )
     </insert>
 
+    <insert id="insertPlanBatch" parameterType="java.util.List">
+        INSERT INTO CHAT_PLAN (
+            CHAT_PLAN_ID
+            , SB_USER_ID
+            , PLAN_DATE
+            , ORDER_NUMBER
+            , PLAN_ORIGIN_CODE
+            , PLAN_SUBJECT_CODE
+            , CONTENT_NAME
+            , STUDY_RANGE
+            , EXPECTED_TIME
+            , COMPLETE_YN
+            , COMPLETED_TIME
+            , CHAT_PLAN_REPEAT_ID
+            , CUD_FLAG
+            , USE_YN
+            , REG_ID
+            , REG_DATE
+            , MOD_ID
+            , MOD_DATE
+            , T_ID
+            , T_DATE
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                CONCAT(#{item.chatPlanId},LPAD((SELECT NEXTVAL(CHAT_PLAN_SEQ)), 10, 0))
+                , #{item.sbUserId}
+                , #{item.planDate}
+                , #{item.orderNumber}
+                , #{item.planOriginCode}
+                , #{item.planSubjectCode}
+                , #{item.contentName}
+                , #{item.studyRange}
+                , #{item.expectedTime}
+                , 'N'
+                , 0
+                , #{item.chatPlanRepeatId}
+                , 'C'
+                , 'Y'
+                , #{item.regId}
+                , NOW()
+                , #{item.modId}
+                , NOW()
+                , #{item.tId}
+                , #{item.tDate}
+            )
+        </foreach>
+    </insert>
+
     <update id="updatePlan" parameterType="hashmap">
         UPDATE CHAT_PLAN
         SET CUD_FLAG = #{cudFlag}
             , MOD_ID = #{modId}
             , MOD_DATE = NOW()
-        <if test="planOriginCode != null and planOriginCode != ''">
-            , PLAN_ORIGIN_CODE = #{planOriginCode}
-        </if>
-        <if test="planSubjectCode != null and planSubjectCode != ''">
-            , PLAN_SUBJECT_CODE = #{planSubjectCode}
-        </if>
-        <if test="contentName != null">
-            , CONTENT_NAME = #{contentName}
-        </if>
-        <if test="studyRange != null">
-            , STUDY_RANGE = #{studyRange}
-        </if>
-        <if test="expectedTime != null and expectedTime != ''">
-            , EXPECTED_TIME = #{expectedTime}
-        </if>
+        <if test="planOriginCode != null and planOriginCode != ''">             , PLAN_ORIGIN_CODE = #{planOriginCode}</if>
+        <if test="planSubjectCode != null and planSubjectCode != ''">           , PLAN_SUBJECT_CODE = #{planSubjectCode}</if>
+        <if test="contentName != null">                                         , CONTENT_NAME = #{contentName}</if>
+        <if test="studyRange != null">                                          , STUDY_RANGE = #{studyRange}</if>
+        <if test="expectedTime != null and expectedTime != ''">                 , EXPECTED_TIME = #{expectedTime}</if>
+        <if test="completedTime != null and completedTime != ''">                , COMPLETED_TIME = #{completedTime}</if>
+        <if test="completedType != null and completedType != ''">                , COMPLETED_TYPE = #{completedType}</if>
+        <if test="feedbackStudyCode != null and feedbackStudyCode != ''">        , FEEDBACK_STUDY_CODE = #{feedbackStudyCode}</if>
+        <if test="feedbackFocusCode != null and feedbackFocusCode != ''">        , FEEDBACK_FOCUS_CODE = #{feedbackFocusCode}</if>
+        <if test="incompleteReasonCode != null and incompleteReasonCode != ''">  , INCOMPLETE_REASON_CODE = #{incompleteReasonCode}</if>
+        <if test="useYn != null and useYn != ''">                                , USE_YN = #{useYn}</if>
+        <if test="repeatDelete eq 'Y'.toString()">                               , CHAT_PLAN_REPEAT_ID = NULL</if>
         <if test="completeYn != null and completeYn != ''">
             , COMPLETE_YN = #{completeYn}
-            <if test="completeYn eq 'Y'.toString()">
-                , COMPLETED_DATE = NOW()
-            </if>
-        </if>
-        <if test="completedTime != null and completedTime != ''">
-            , COMPLETED_TIME = #{completedTime}
-        </if>
-        <if test="completedType != null and completedType != ''">
-            , COMPLETED_TYPE = #{completedType}
-        </if>
-        <if test="feedbackStudyCode != null and feedbackStudyCode != ''">
-            , FEEDBACK_STUDY_CODE = #{feedbackStudyCode}
-        </if>
-        <if test="feedbackFocusCode != null and feedbackFocusCode != ''">
-            , FEEDBACK_FOCUS_CODE = #{feedbackFocusCode}
-        </if>
-        <if test="incompleteReasonCode != null and incompleteReasonCode != ''">
-            , INCOMPLETE_REASON_CODE = #{incompleteReasonCode}
-        </if>
-        <if test="useYn != null and useYn != ''">
-            , USE_YN = #{useYn}
+            <if test="completeYn eq 'Y'.toString()">, COMPLETED_DATE = NOW()</if>
         </if>
         WHERE SB_USER_ID = #{sbUserId}
-        AND CHAT_PLAN_ID = #{chatPlanId}
+        <if test="chatPlanId != null and chatPlanId != ''">                        AND CHAT_PLAN_ID = #{chatPlanId}</if>
+        <if test="chatPlanRepeatId != null and chatPlanRepeatId != ''">            AND CHAT_PLAN_REPEAT_ID = #{chatPlanRepeatId}</if>
+        <if test="minimumDate != null and minimumDate != ''">                      AND PLAN_DATE &gt;= #{minimumDate}</if>
+        <if test="maximumDate != null and maximumDate != ''">                      AND PLAN_DATE &lt; #{maximumDate}</if>
     </update>
 
     <update id="updateOrder" parameterType="hashmap">
@@ -313,6 +342,32 @@
           AND PLAN_DATE = #{searchDate}
     </select>
 
+    <select id="selectRepeatPlanList" parameterType="hashmap" resultType="hashmap">
+        SELECT
+            CPR.CHAT_PLAN_REPEAT_ID                         AS chatPlanRepeatId
+            , CPR.SB_USER_ID                                AS sbUserId
+            , CPR.PLAN_ORIGIN_CODE                          AS planOriginCode
+            , CPR.PLAN_SUBJECT_CODE                         AS planSubjectCode
+            , SCI1.NAME                                     AS planOriginName
+            , SCI2.NAME                                     AS planSubjectName
+            , SCI1.REMARK                                   AS planOriginRemark
+            , SCI2.REMARK                                   AS planSubjectRemark
+            , CPR.CONTENT_NAME                              AS contentName
+            , CPR.STUDY_RANGE                               AS studyRange
+            , CPR.EXPECTED_TIME                             AS expectedTime
+            , CPR.PERIOD_TYPE                               AS periodType
+            , CPR.REPEAT_DAYS                               AS repeatDays
+            , DATE_FORMAT(CPR.START_DATE, '%Y-%m-%d')       AS startDate
+            , DATE_FORMAT(CPR.END_DATE, '%Y-%m-%d')         AS endDate
+        FROM CHAT_PLAN_REPEAT CPR
+        LEFT JOIN SB_CATEGORY_ITEM SCI1 ON SCI1.CODE = CPR.PLAN_ORIGIN_CODE
+        LEFT JOIN SB_CATEGORY_ITEM SCI2 ON SCI2.CODE = CPR.PLAN_SUBJECT_CODE
+        WHERE CPR.USE_YN = 'Y'
+        AND CPR.END_DATE &gt;= CURDATE()
+        AND CPR.SB_USER_ID = #{sbUserId}
+        ORDER BY CPR.REG_DATE DESC
+    </select>
+
     <insert id="insertPlanRepeat" parameterType="hashmap">
         <selectKey resultType="string" keyProperty="chatPlanRepeatId" order="BEFORE">
             SELECT CONCAT(#{chatPlanRepeatIdParts},LPAD((SELECT NEXTVAL(CHAT_PLAN_REPEAT_SEQ)), 9, 0))
@@ -359,5 +414,24 @@
             , #{tDate}
         )
     </insert>
+
+    <update id="updatePlanRepeat" parameterType="hashmap">
+        UPDATE CHAT_PLAN_REPEAT
+        SET CUD_FLAG = #{cudFlag}
+        , MOD_ID = #{modId}
+        , MOD_DATE = NOW()
+        <if test="planOriginCode != null and planOriginCode != ''">        , PLAN_ORIGIN_CODE = #{planOriginCode}</if>
+        <if test="planSubjectCode != null and planSubjectCode != ''">      , PLAN_SUBJECT_CODE = #{planSubjectCode}</if>
+        <if test="contentName != null and contentName != ''">              , CONTENT_NAME = #{contentName}</if>
+        <if test="studyRange != null and studyRange != ''">                , STUDY_RANGE = #{studyRange}</if>
+        <if test="expectedTime != null and expectedTime != ''">            , EXPECTED_TIME = #{expectedTime}</if>
+        <if test="periodType != null and periodType != ''">                , PERIOD_TYPE = #{periodType}</if>
+        <if test="repeatDays != null and repeatDays != ''">                , REPEAT_DAYS = #{repeatDays}</if>
+        <if test="startDate != null and startDate != ''">                  , START_DATE = #{startDate}</if>
+        <if test="endDate != null and endDate != ''">                      , END_DATE = #{endDate}</if>
+        <if test="useYn != null and useYn != ''">                          , USE_YN = #{useYn}</if>
+        WHERE SB_USER_ID = #{sbUserId}
+        AND CHAT_PLAN_REPEAT_ID = #{chatPlanRepeatId}
+    </update>
 
 </mapper>

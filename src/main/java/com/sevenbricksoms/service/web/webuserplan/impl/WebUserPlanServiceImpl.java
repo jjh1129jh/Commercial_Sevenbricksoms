@@ -22,10 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Arrays;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -733,6 +730,48 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
     }
 
     /**
+     * 플래너 - 반복 플랜 리스트 조회
+     * @param paramMap
+     * @return
+     * @throws Exception
+     */
+    @Override
+    @Transactional(rollbackFor={Exception.class}, propagation = Propagation.REQUIRES_NEW)
+    public HashMap<String,Object> selectRepeatPlanList(HashMap<String, Object> paramMap) throws Exception {
+
+        log.debug("WebUserPlanServiceImpl selectRepeatPlanList START");
+
+        HashMap<String, Object> map = new HashMap<String, Object>();
+
+        try {
+            boolean check = true;
+
+            String sbUserId = (String) paramMap.get("sbUserId");
+            String searchDate = (String) paramMap.get("searchDate");
+
+            if (StringUtils.isEmpty(sbUserId)) {
+                check = false;
+                map.put("msgCode", Constants.FAIL);
+                map.put("msgDesc", "사용자 정보가 없습니다.");
+            }
+
+            if (check) {
+                List<Map<String, Object>> planList = webUserPlanSqlMapDAO.selectRepeatPlanList(paramMap);
+
+                map.put("msgCode", Constants.OK);
+                map.put("rows", planList);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
+        }
+
+        log.debug("WebUserPlanServiceImpl selectRepeatPlanList END");
+        return map;
+    }
+
+    /**
      * 플래너 - 반복 플랜 등록
      * @param paramMap
      * @return
@@ -749,75 +788,29 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
         try {
             boolean check = true;
 
-            String sbUserId = (String) paramMap.get("sbUserId");
-            String planOriginCode = (String) paramMap.get("planOriginCode");
-            String planSubjectCode = (String) paramMap.get("planSubjectCode");
-            String periodType = (String) paramMap.get("periodType");
             String startDate = (String) paramMap.get("startDate");
             String endDate = (String) paramMap.get("endDate");
             String repeatDays = (String) paramMap.get("repeatDays");
-            String contentName = (String) paramMap.get("contentName");
-            String studyRange = (String) paramMap.get("studyRange");
-            String expectedTime = (String) paramMap.get("expectedTime");
 
-            if (StringUtils.isEmpty(sbUserId)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "사용자 정보가 없습니다.");
-            }
+            Map<String, String> requiredFields = new LinkedHashMap<>(); // 순서 보장
+            requiredFields.put("sbUserId", "사용자 정보가 없습니다.");
+            requiredFields.put("planOriginCode", "출처 정보가 없습니다.");
+            requiredFields.put("planSubjectCode", "과목 정보가 없습니다.");
+            requiredFields.put("periodType", "반복 기간 정보가 없습니다.");
+            requiredFields.put("startDate", "시작일 정보가 없습니다.");
+            requiredFields.put("endDate", "종료일 정보가 없습니다.");
+            requiredFields.put("repeatDays", "반복 요일 정보가 없습니다.");
+            requiredFields.put("contentName", "콘텐츠 정보가 없습니다.");
+            requiredFields.put("studyRange", "학습 범위 정보가 없습니다.");
+            requiredFields.put("expectedTime", "예상 시간 정보가 없습니다.");
 
-            if (StringUtils.isEmpty(planOriginCode)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "출처 정보가 없습니다.");
-            }
-
-            if (StringUtils.isEmpty(planSubjectCode)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "과목 정보가 없습니다.");
-            }
-
-            if (StringUtils.isEmpty(periodType)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "반복 기간 정보가 없습니다.");
-            }
-
-            if (StringUtils.isEmpty(startDate)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "시작일 정보가 없습니다.");
-            }
-
-            if (StringUtils.isEmpty(endDate)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "종료일 정보가 없습니다.");
-            }
-
-            if (StringUtils.isEmpty(repeatDays)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "반복 요일 정보가 없습니다.");
-            }
-
-            if (StringUtils.isEmpty(contentName)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "교재/콘텐츠 정보가 없습니다.");
-            }
-
-            if (StringUtils.isEmpty(studyRange)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "학습 범위 정보가 없습니다.");
-            }
-
-            if (StringUtils.isEmpty(expectedTime)) {
-                check = false;
-                map.put("msgCode", Constants.FAIL);
-                map.put("msgDesc", "예상 시간 정보가 없습니다.");
+            for (String key : requiredFields.keySet()) {
+                if (StringUtils.isEmpty((String) paramMap.get(key))) {
+                    map.put("msgCode", Constants.FAIL);
+                    map.put("msgDesc", requiredFields.get(key));
+                    check = false;
+                    break;
+                }
             }
 
             if (check) {
@@ -843,31 +836,12 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
                 paramMap.put("chatPlanRepeatIdParts", chatPlanRepeatIdParts);
 
                 webUserPlanSqlMapDAO.insertPlanRepeat(paramMap);
-                // selectKey를 통해 paramMap에 chatPlanRepeatId가 담김
+                // selectKey return chatPlanRepeatId
 
-                // 날짜 루프 및 개별 플랜 등록
-                LocalDate date = startLocalDate;
-                while (!date.isAfter(endLocalDate)) {
-                    int currentDayOfWeek = date.getDayOfWeek().getValue();
+                List<Map<String, Object>> planList = generatePlanList(startLocalDate, endLocalDate, selectedDays, paramMap);
 
-                    if (selectedDays.contains(currentDayOfWeek)) {
-                        HashMap<String, Object> planMap = new HashMap<String, Object>(paramMap);
-                        String chatPlanId = ("CP").concat(String.valueOf(System.currentTimeMillis()));
-
-                        planMap.put("planDate", date.format(formatter));
-                        planMap.put("chatPlanId", chatPlanId);
-                        planMap.put("orderNumber",  webUserPlanSqlMapDAO.selectMaxOrder(planMap));
-
-                        // 개별 플랜 저장
-                        webUserPlanSqlMapDAO.insertPlan(planMap);
-
-                        // ID 중복 방지 지연
-                        try {
-                            Thread.sleep(1);
-                        } catch (InterruptedException e) {}
-                    }
-
-                    date = date.plusDays(1);
+                if (!planList.isEmpty()) {
+                    webUserPlanSqlMapDAO.insertPlanBatch(planList);
                 }
 
                 map.put("msgCode", Constants.OK);
@@ -882,6 +856,215 @@ public class WebUserPlanServiceImpl implements WebUserPlanService {
 
         log.debug("WebUserPlanServiceImpl insertRepeatPlan END");
         return map;
+    }
+
+    /**
+     * 플래너 - 반복 플랜 업데이트
+     * @param paramMap
+     * @return
+     * @throws Exception
+     */
+    @Override
+    @Transactional(rollbackFor={Exception.class}, propagation = Propagation.REQUIRES_NEW)
+    public HashMap<String,Object> updateRepeatPlan(HashMap<String, Object> paramMap) throws Exception {
+
+        log.debug("WebUserPlanServiceImpl updateRepeatPlan START");
+
+        HashMap<String, Object> map = new HashMap<String, Object>();
+
+        try {
+            boolean check = true;
+
+            String sbUserId = (String) paramMap.get("sbUserId");
+            String chatPlanRepeatId = (String) paramMap.get("chatPlanRepeatId");
+            String updateOption = (String) paramMap.get("updateOption");
+            String startDate = (String) paramMap.get("startDate");
+            String endDate = (String) paramMap.get("endDate");
+            String repeatDays = (String) paramMap.get("repeatDays");
+
+            Map<String, String> requiredFields = new LinkedHashMap<>(); // 순서 보장
+            requiredFields.put("sbUserId", "사용자 정보가 없습니다.");
+            requiredFields.put("chatPlanRepeatId", "반복 플랜 식별자 정보가 없습니다.");
+
+            if (!"DELETE".equals(updateOption)) { // 업데이트만 해당
+                requiredFields.put("updateOption", "수정 범위 정보가 없습니다.");
+                requiredFields.put("planOriginCode", "출처 정보가 없습니다.");
+                requiredFields.put("planSubjectCode", "과목 정보가 없습니다.");
+                requiredFields.put("startDate", "시작일 정보가 없습니다.");
+                requiredFields.put("endDate", "종료일 정보가 없습니다.");
+                requiredFields.put("repeatDays", "반복 요일 정보가 없습니다.");
+                requiredFields.put("contentName", "콘텐츠 정보가 없습니다.");
+                requiredFields.put("studyRange", "학습 범위 정보가 없습니다.");
+                requiredFields.put("expectedTime", "예상 시간 정보가 없습니다.");
+            }
+
+            for (String key : requiredFields.keySet()) {
+                if (StringUtils.isEmpty((String) paramMap.get(key))) {
+                    map.put("msgCode", Constants.FAIL);
+                    map.put("msgDesc", requiredFields.get(key));
+                    check = false;
+                    break;
+                }
+            }
+
+            if (check) {
+                LocalDate tomorrow = LocalDate.now().plusDays(1);
+
+                if ("DELETE".equals(updateOption)) { // 반복 플랜 삭제
+                    // 기존 플랜 삭제 (오늘 이후)
+                    HashMap<String, Object> delMap = new HashMap<>();
+                    delMap.put("sbUserId", sbUserId);
+                    delMap.put("modId", sbUserId);
+                    delMap.put("cudFlag", "D");
+                    delMap.put("chatPlanRepeatId", chatPlanRepeatId);
+                    delMap.put("minimumDate", tomorrow.toString());
+                    delMap.put("useYn", "N");
+                    webUserPlanSqlMapDAO.updatePlan(delMap);
+
+                    // 기존 플랜 반복 플랜 식별자 제거 (오늘 이전)
+                    HashMap<String, Object> updateMap = new HashMap<>();
+                    updateMap.put("sbUserId", sbUserId);
+                    updateMap.put("modId", sbUserId);
+                    updateMap.put("cudFlag", "U");
+                    updateMap.put("chatPlanRepeatId", chatPlanRepeatId);
+                    updateMap.put("repeatDelete", "Y");
+                    updateMap.put("maximumDate", tomorrow.toString());
+                    webUserPlanSqlMapDAO.updatePlan(updateMap);
+
+                    // 반복 플랜 업데이트
+                    paramMap.put("cudFlag", "D");
+                    paramMap.put("useYn", "N");
+                    webUserPlanSqlMapDAO.updatePlanRepeat(paramMap);
+
+                    map.put("msgDesc", "삭제 되었습니다.");
+
+                } else {
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+                    LocalDate startLocalDate = LocalDate.parse(startDate, formatter);
+                    LocalDate endLocalDate = LocalDate.parse(endDate, formatter);
+                    SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                    String tId = String.valueOf(System.currentTimeMillis());
+                    String tDate = simpleDateFormat.format(Long.parseLong(tId));
+
+                    paramMap.put("tId", tId);
+                    paramMap.put("tDate", tDate);
+
+                    // 반복 요일
+                    List<Integer> selectedDays = Arrays.stream(repeatDays.split(","))
+                            .map(String::trim)
+                            .map(Integer::parseInt)
+                            .collect(Collectors.toList());
+
+                    if ("OPTION1".equals(updateOption)) { // OPTION1 : 내일부터 새 규칙 적용
+                        // 기존 플랜 삭제 (오늘 이후)
+                        HashMap<String, Object> delMap = new HashMap<>();
+                        delMap.put("sbUserId", sbUserId);
+                        delMap.put("modId", sbUserId);
+                        delMap.put("cudFlag", "D");
+                        delMap.put("chatPlanRepeatId", chatPlanRepeatId);
+                        delMap.put("minimumDate", tomorrow.toString());
+                        delMap.put("useYn", "N");
+                        webUserPlanSqlMapDAO.updatePlan(delMap);
+
+                        // 반복 플랜 업데이트
+                        webUserPlanSqlMapDAO.updatePlanRepeat(paramMap);
+
+                        List<Map<String, Object>> planList = generatePlanList(tomorrow, endLocalDate, selectedDays, paramMap);
+
+                        if (!planList.isEmpty()) {
+                            webUserPlanSqlMapDAO.insertPlanBatch(planList);
+                        }
+
+                    } else if ("OPTION2".equals(updateOption)) { // OPTION2 : 시작일 하루 뒤부터 새 규칙 적용
+                        /*String chatPlanRepeatIdParts = ("CPR").concat(String.valueOf(System.currentTimeMillis()));
+
+                        // 새 시작일 이후의 기존 플랜들 삭제
+                        HashMap<String, Object> delMap = new HashMap<>();
+                        delMap.put("sbUserId", sbUserId);
+                        delMap.put("modId", sbUserId);
+                        delMap.put("cudFlag", "D");
+                        delMap.put("chatPlanRepeatId", chatPlanRepeatId);
+                        delMap.put("minimumDate", startLocalDate.plusDays(1).toString());
+                        delMap.put("useYn", "N");
+                        webUserPlanSqlMapDAO.updatePlan(delMap);
+
+                        // 기존 반복 플랜 종료일을 새 시작일
+                        HashMap<String, Object> oldMap = new HashMap<>();
+                        oldMap.put("sbUserId", sbUserId);
+                        oldMap.put("modId", sbUserId);
+                        oldMap.put("cudFlag", "U");
+                        oldMap.put("chatPlanRepeatId", chatPlanRepeatId);
+                        oldMap.put("endDate", startLocalDate.toString());
+
+                        // 반복 플랜 업데이트
+                        webUserPlanSqlMapDAO.updatePlanRepeat(oldMap);
+
+                        // 신규 반복 플랜 등록
+                        paramMap.put("chatPlanRepeatIdParts", chatPlanRepeatIdParts);
+                        webUserPlanSqlMapDAO.insertPlanRepeat(paramMap);
+                        // selectKey return chatPlanRepeatId
+
+                        List<Map<String, Object>> planList = generatePlanList(startLocalDate, endLocalDate, selectedDays, paramMap);
+
+                        if (!planList.isEmpty()) {
+                            webUserPlanSqlMapDAO.insertPlanBatch(planList);
+                        }*/
+                        map.put("msgDesc", "수정 범위를 변경할 수 없습니다.");
+                        map.put("msgCode", Constants.FAIL);
+                    }
+
+                    map.put("msgDesc", "수정 되었습니다.");
+                }
+
+                map.put("msgCode", Constants.OK);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
+        }
+
+        log.debug("WebUserPlanServiceImpl updateRepeatPlan END");
+        return map;
+    }
+
+    /**
+     * 날짜 루프 및 개별 플랜 등록
+     * @param startDate
+     * @param endDate
+     * @param selectedDays
+     * @param paramMap
+     * @return
+     * @throws Exception
+     */
+    private List<Map<String, Object>> generatePlanList(
+            LocalDate startDate
+            , LocalDate endDate
+            , List<Integer> selectedDays
+            , Map<String, Object> paramMap) throws Exception {
+
+        List<Map<String, Object>> planList = new ArrayList<>();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate date = startDate;
+
+        while (!date.isAfter(endDate)) {
+            int currentDayOfWeek = date.getDayOfWeek().getValue();
+
+            if (selectedDays.contains(currentDayOfWeek)) {
+                HashMap<String, Object> planMap = new HashMap<String, Object>(paramMap);
+                String chatPlanId = ("CP").concat(String.valueOf(System.currentTimeMillis()));
+
+                planMap.put("planDate", date.format(formatter));
+                planMap.put("chatPlanId", chatPlanId);
+                planMap.put("orderNumber",  webUserPlanSqlMapDAO.selectMaxOrder(planMap));
+
+                planList.add(planMap);
+            }
+
+            date = date.plusDays(1);
+        }
+
+        return planList;
     }
 
 }

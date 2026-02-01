@@ -25,6 +25,7 @@ class UserClassroom {
             isRoomJoined: false,
             isWebRTCReady: false,
             managerId: '',
+            isChatting: false,
 
             // 재시도 카운터 분리
             retryCount: 0,          // 재생(Play) 재시도 횟수
@@ -542,6 +543,8 @@ class UserClassroom {
     }
 
     joinOneToOneChat(roomId) {
+        this.state.isChatting = true;
+
         this.state.oneChatRoomId = roomId;
         $('#chattingOneRoomId').val(roomId);
         $('#oneChattingList').empty();
@@ -583,6 +586,8 @@ class UserClassroom {
     }
 
     closeOneToOneChatUI() {
+        this.state.isChatting = false;
+
         this.controlVideoVolume('mute', 'remoteVideo');
         this.controlMic('mute');
         $('.chat_box').removeClass('chat_start').hide();
@@ -798,6 +803,10 @@ class UserClassroom {
     }
 
     updateClassTalkButton(isTeacherIn) {
+        if (this.state.isChatting) {
+            return;
+        }
+
         const isTalkVisible = $('#classTalkBtn').is(':visible');
 
         if (isTeacherIn) {

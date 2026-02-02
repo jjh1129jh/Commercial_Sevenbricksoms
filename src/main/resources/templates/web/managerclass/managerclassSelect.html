@@ -252,9 +252,9 @@
                     <table class="attendance-table">
                         <thead>
                         <tr>
-                            <th>일자</th>
-                            <th>입/퇴실 기록</th>
-                            <th>총 학습 시간</th>
+                            <th style="text-align: center;">일자</th>
+                            <th style="text-align: center;">입/퇴실 기록</th>
+                            <th style="text-align: center;">총 학습 시간</th>
                         </tr>
                         </thead>
                         <tbody class="attendance-table-body"></tbody>
@@ -579,6 +579,27 @@
                                 let isReview = fn_emptyCheck(data.rows[i].reviewChatPlanId);
                                 let isRepeat = fn_emptyCheck(data.rows[i].chatPlanRepeatId);
 
+                                // 시간 포맷
+                                const totalSeconds = parseInt(data.rows[i].completedTime || 0);
+                                const h = Math.floor(totalSeconds / 3600);
+                                const m = Math.floor((totalSeconds % 3600) / 60);
+                                const s = totalSeconds % 60;
+
+                                let displayTime = '';
+                                if (h > 0) {
+                                    displayTime += `${h}시간 `;
+                                }
+                                if (m > 0) {
+                                    displayTime += `${m}분 `;
+                                }
+                                if (s > 0) {
+                                    displayTime += `${s}초`;
+                                }
+
+                                if (totalSeconds === 0) {
+                                    displayTime = '0초';
+                                }
+
                                 $item.append(`
                                 <div class="todo-card shadow-sm ${isDoStudyTimer ? 'highlight' : ''}">
                                     <div class="todo-grid text-slate-700">
@@ -593,7 +614,9 @@
                                                     : '<span class="bg-slate-100 text-slate-400 px-2 py-0.5 rounded text-[11px] font-bold">미완료</span>'
                                             }
                                         </div>
-                                        <div class="time-text">${data.rows[i].completedDate || '-'}</div>
+                                        <div class="time-text">
+                                            ${data.rows[i].completedType === 'P' ? 'PLAN 만들기' : displayTime}
+                                        </div>
                                         <div class="text-center text-amber-600 font-bold data-text">${data.rows[i].expectedTime}분</div>
                                     </div>
                                     <div class="detail-panel">

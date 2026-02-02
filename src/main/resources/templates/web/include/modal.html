@@ -99,6 +99,7 @@ function fn_setTodoComplete(targetId){
     infoModalHTML += '<div class="modal fade todo_completion in" id="'+targetId+'" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="" style="z-index: 1040; display: block;">'
     infoModalHTML += '    <div class="modal-dialog">'
     infoModalHTML += '        <div class="modal-content">'
+    infoModalHTML += '           <p class="todo_completion_close"></p>'
     infoModalHTML += '            <div class="modal-body">'
     infoModalHTML += '                <img src="/image/icon_today_Complete.svg" alt="PLAN 100% 달성">'
     infoModalHTML += '                    <h3 class="title">대단해요!<br>오늘의 PLAN 100% 달성했어요.</h3>'
@@ -563,6 +564,11 @@ var modalEvent = {
                     }
                 }
             }
+        });
+
+        // 모달 이벤트
+        $("#" + targetId + " .todo_completion_close").click(function (e) {
+            modalEvent.close();
         });
     },
     showOff: function (name, time, rate, callback) {

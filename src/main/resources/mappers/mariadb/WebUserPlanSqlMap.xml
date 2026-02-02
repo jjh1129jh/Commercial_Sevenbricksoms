@@ -15,6 +15,7 @@
             , SCI2.REMARK                               AS planSubjectRemark
 		    , CP.CONTENT_NAME                           AS contentName
 		    , CP.STUDY_RANGE                            AS studyRange
+		    , CP.DO_STUDY_TIMER_YN                      AS doStudyTimerYn
 		    , CP.EXPECTED_TIME                          AS expectedTime
 		    , CP.COMPLETE_YN                            AS completeYn
 		    , CP.COMPLETED_TIME                         AS completedTime
@@ -165,6 +166,7 @@
         <if test="incompleteReasonCode != null and incompleteReasonCode != ''">  , INCOMPLETE_REASON_CODE = #{incompleteReasonCode}</if>
         <if test="useYn != null and useYn != ''">                                , USE_YN = #{useYn}</if>
         <if test="repeatDelete eq 'Y'.toString()">                               , CHAT_PLAN_REPEAT_ID = NULL</if>
+        <if test="doStudyTimerYn != null and doStudyTimerYn != ''">              , DO_STUDY_TIMER_YN = #{doStudyTimerYn}</if>
         <if test="completeYn != null and completeYn != ''">
             , COMPLETE_YN = #{completeYn}
             <if test="completeYn eq 'Y'.toString()">, COMPLETED_DATE = NOW()</if>

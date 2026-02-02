@@ -426,6 +426,7 @@ $(function() {
             let formData = API.toFormData({
                 chatPlanId: id,
                 completeYn: 'Y',
+                doStudyTimerYn: 'N',
                 completedTime: completedTime,
                 completedType: 'D'
             });
@@ -451,6 +452,19 @@ $(function() {
                     // 아직 할 일이 남았을 때만 하단 플로팅 배너 노출
                     this.showBottomBanner();
                 }
+            }
+        },
+
+        updateDoStudyTimer: function(id, yn) {
+            let formData = API.toFormData({
+                chatPlanId: id,
+                doStudyTimerYn: yn,
+            });
+
+            let res = API.request(CONFIG.URL.UPDATE, formData);
+
+            if (res.msgCode === '0') {
+                console.log('updateDoStudyTimer res', res.msgCode)
             }
         },
 
@@ -510,23 +524,30 @@ $(function() {
                 $('.pause').show();
 
                 DO_STUDY_TIMER.start(planId, targetMin);
+
+                self.updateDoStudyTimer(planId, 'Y');
             });
 
             STATE.$container.on('click.doStudy', '.timer-wrapper', function() {
+                let planId = $('.plan_complete').data('id');
+
                 // 타이머가 작동 중이면 pause 아니면 start
                 if (DO_STUDY_TIMER.isRunning) {
                     $('.start').show();
                     $('.pause').hide();
 
                     DO_STUDY_TIMER.pause();
+
+                    self.updateDoStudyTimer(planId, 'N');
                 } else {
                     $('.start').hide();
                     $('.pause').show();
 
-                    let planId = $('.plan_complete').data('id');
                     let targetMin = parseInt($('.time_limit').text()) || 0;
 
                     DO_STUDY_TIMER.start(planId, targetMin);
+
+                    self.updateDoStudyTimer(planId, 'Y');
                 }
             });
 

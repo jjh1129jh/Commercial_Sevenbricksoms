@@ -133,6 +133,54 @@
 .memo .modal-dialog .modal-content .modal-footer .button_box button.save_btn { color:#fff; background:#1E869F; }
 .memo .modal-dialog .modal-content .modal-footer .button_box button.close_btn { margin-left:10px; color:#1E869F; border:1px solid #1E869F; background:none; }
 
+.todo-list { display: none; }
+.todo-list.active { display: block; }
+.todo-list .modal-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; pointer-events: none; background-color: transparent; }
+.todo-list .common-modal { position: absolute; width: 650px; height: 600px; max-height: 85vh; min-width: 580px; min-height: 400px; background: white; border-radius: 20px; box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.2); pointer-events: auto; border: 1px solid #e2e8f0; display: flex; flex-direction: column; resize: both; overflow: hidden; }
+.todo-list .modal-header { padding: 0 20px; cursor: grab; background-color: #ffffff; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; user-select: none; flex-shrink: 0; }
+.todo-list .modal-header:active { cursor: grabbing; }
+.todo-list .tab-list { list-style: none; padding: 0; margin: 0; display: flex; gap: 4px; }
+.todo-list .tab-item { padding: 18px 14px; font-size: 15px; font-weight: 700; color: #94a3b8; cursor: pointer; position: relative; transition: all 0.2s ease; }
+.todo-list .tab-item.active { color: #f59e0b; }
+.todo-list .tab-item.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 4px; background-color: #f59e0b; border-radius: 4px 4px 0 0; }
+.todo-list .modal-body { padding: 20px; overflow-y: auto; flex-grow: 1; background-color: #fff; }
+.todo-list .modal-body::-webkit-scrollbar { width: 6px; }
+.todo-list .modal-body::-webkit-scrollbar-track { background: transparent; }
+.todo-list .modal-body::-webkit-scrollbar-thumb { background-color: #e2e8f0; border-radius: 10px; }
+.todo-list .modal-body::-webkit-scrollbar-thumb:hover { background-color: #cbd5e1; }
+.todo-list .tab-content { display: none; }
+.todo-list .tab-content.active { display: block; }
+.todo-list .todo-card { background-color: #fff; border: 1px solid #f1f5f9; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+.todo-list .todo-card.highlight { border-left: 5px solid #19B4F5 !important; }
+.todo-list .card-complete { border-left: 5px solid #32CD8B !important; }
+.todo-list .card-incomplete { border-left: 5px solid #FF7272 !important; }
+.todo-list .todo-grid { display: grid; grid-template-columns: 30px 45px 55px 1fr 85px 65px; gap: 12px; align-items: center; }
+.todo-list .col-minor { font-size: 13px; color: #94a3b8; text-align: center; font-weight: 500; }
+.todo-list .data-text { font-size: 14px; }
+.todo-list .time-text { font-size: 13px; color: #64748b; font-weight: 600; text-align: center; }
+.todo-list .sub-math {color:#1E95D4}
+.todo-list .sub-korean {color:#32CD8B}
+.todo-list .sub-english {color:#FF7272}
+.todo-list .sub-society {color:#C19A6B}
+.todo-list .sub-science {color:#11BEBE}
+.todo-list .sub-hanja {color:#E88DDC}
+.todo-list .sub-reading {color:#9B7EBD}
+.todo-list .sub-diary {color:#FFD93D}
+.todo-list .sub-etc {color:#96A6A7}
+.todo-list .src-academy { color: #A16C52; }
+.todo-list .src-personal { color: #F2B819; }
+.todo-list .src-school { color: #32CD8B; }
+.todo-list .label-badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; flex-shrink: 0; margin-right: 4px; }
+.todo-list .label-review { background-color: rgba(145, 91, 65, 0.08); color: #915B41; }
+.todo-list .label-repeat { background-color: rgba(242, 184, 25, 0.08); color: #F2B819; }
+.todo-list .label-progress { background-color: rgba(25, 180, 245, 0.08); color: #19B4F5; }
+.todo-list .detail-panel { background: #f8fafc; border-radius: 10px; padding: 12px 16px; margin-top: 10px; }
+.todo-list .detail-title { font-size: 12px; font-weight: 600; color: #94a3b8; margin-bottom: 6px; display: block; }
+.todo-list .detail-content { font-size: 14px; font-weight: 600; color: #334155; }
+.todo-list .attendance-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.todo-list .attendance-table th { background-color: #f8fafc; color: #64748b; font-weight: 700; padding: 14px; border-bottom: 2px solid #e2e8f0; position: sticky; top: -1px; z-index: 10; }
+.todo-list .attendance-table td { padding: 14px 10px; border-bottom: 1px solid #f1f5f9; text-align: center; }
+.todo-list .memo-textarea { width: 100%; height: 350px; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; background-color: #fffdf5; font-size: 15px; line-height: 1.7; resize: none; outline: none; color: #334155; }
 
 /* 학습내역 */
 .learning_list { transition: all 0.2s ease-in-out 0s; }

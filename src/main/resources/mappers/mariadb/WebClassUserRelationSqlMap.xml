@@ -87,47 +87,28 @@
 	</select>
 
 	<select id="selectListClassUserRelationUserHist" parameterType="hashmap" resultType="hashmap">
-		SELECT CCUR.WRITE_DATE                             AS "writeDate"
-			  ,DATE_FORMAT(CCUR.MIN_START_DATE, '%H:%i')   AS "minStartDate"
-			  ,DATE_FORMAT(CCUR.MAX_END_DATE, '%H:%i')     AS "maxEndDate"
-			  ,DATE_FORMAT(CCUR.TOTAL_STUDY_TIME, '%H:%i') AS "totalStudyTime"
-			  ,CAST(@RNUM:=@RNUM + 1 AS CHAR)              AS "rowNum"
-		  FROM (
-		      	SELECT CCUR.WRITE_DATE                   AS WRITE_DATE
-					  ,MIN(CCUR.START_DATE)              AS MIN_START_DATE
-					  ,CCUR.MAX_END_DATE                 AS MAX_END_DATE
-					  ,SEC_TO_TIME(SUM(CCUR.STUDY_TIME)) AS TOTAL_STUDY_TIME
-				  FROM (
-						SELECT CCUR.WRITE_DATE                                       AS WRITE_DATE
-							  ,CCUR.START_DATE                                       AS START_DATE
-							  ,CCUR.END_DATE                                         AS END_DATE
-							  ,CCUR.MAX_END_DATE                                     AS MAX_END_DATE
-							  ,TIME_TO_SEC(TIMEDIFF(CCUR.END_DATE, CCUR.START_DATE)) AS STUDY_TIME
-						  FROM (
-								SELECT CCUR.WRITE_DATE                  AS WRITE_DATE
-									  ,CCUR.START_DATE                  AS START_DATE
-									  ,IFNULL(CCUR.END_DATE, NOW())     AS END_DATE
-									  ,IFNULL((SELECT CCUR2.END_DATE
-												 FROM CHAT_CLASS_USER_RELATION AS CCUR2
-												WHERE CCUR2.USE_YN = 'Y'
-												  AND CCUR2.SB_USER_ID = #{sbUserId}
-												  AND DATE_FORMAT(CCUR2.WRITE_DATE, '%Y-%m-%d') = CCUR.WRITE_DATE
-											 ORDER BY CCUR2.WRITE_DATE DESC
-												LIMIT 0, 1), NOW())     AS MAX_END_DATE
-								  FROM (
-										SELECT DATE_FORMAT(CCUR.WRITE_DATE, '%Y-%m-%d')    AS WRITE_DATE
-											  ,CCUR.START_DATE                             AS START_DATE
-											  ,CCUR.END_DATE                               AS END_DATE
-										  FROM CHAT_CLASS_USER_RELATION AS CCUR
-										 WHERE CCUR.USE_YN = 'Y'
-										   AND CCUR.SB_USER_ID = #{sbUserId}
-								  ) AS CCUR
-						  ) AS CCUR
-				  ) AS CCUR, (SELECT @RNUM:=0) R
-			  GROUP BY CCUR.WRITE_DATE
-		  ) AS CCUR
-	  ORDER BY CCUR.WRITE_DATE DESC
-		 LIMIT 0, 20
+        SELECT
+            CCUR.regDate,
+            CCUR.minStartDate,
+            CCUR.maxEndDate,
+            FLOOR(CCUR.totalSeconds / 60) AS totalStudyTime
+        FROM (
+                 SELECT
+                     DATE_FORMAT(REG_DATE, '%Y-%m-%d') AS regDate,
+                     DATE_FORMAT(MIN(START_DATE), '%H:%i') AS minStartDate,
+                     IFNULL(DATE_FORMAT(MAX(END_DATE), '%H:%i'), '-') AS maxEndDate,
+                     SUM(CASE
+                             WHEN END_DATE IS NOT NULL
+                                 THEN TIME_TO_SEC(TIMEDIFF(END_DATE, START_DATE))
+                             ELSE 0
+                         END) AS totalSeconds
+                 FROM CHAT_CLASS_USER_RELATION
+                 WHERE USE_YN = 'Y'
+                   AND SB_USER_ID = #{sbUserId}
+                 GROUP BY DATE_FORMAT(WRITE_DATE, '%Y-%m-%d')
+             ) CCUR
+        ORDER BY CCUR.regDate DESC
+            LIMIT 0, 20
 	</select>
 
 	<select id="selectListClassUserRelationBatch" parameterType="hashmap" resultType="hashmap">

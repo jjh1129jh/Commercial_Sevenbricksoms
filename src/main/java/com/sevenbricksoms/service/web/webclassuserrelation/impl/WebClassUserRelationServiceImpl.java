@@ -561,6 +561,16 @@ public class WebClassUserRelationServiceImpl implements WebClassUserRelationServ
 				webClassUserRelationSqlMapDAO.updateClassUserRelation(paramMap);
 				map.put("chatClassUserRelationId", paramMap.get("chatClassUserRelationId"));
 
+                // 전체 플랜 Do Study 타이머 진행 중 컬럼 종료 처리
+                HashMap<String, Object> planUpdateMap = new HashMap<String, Object>();
+                planUpdateMap.put("sbUserId", paramMap.get("sbUserId"));
+                planUpdateMap.put("modId", paramMap.get("sbUserId"));
+                planUpdateMap.put("cudFlag", "U");
+                planUpdateMap.put("doStudyTimerYn", "N");
+
+                webUserPlanSqlMapDAO.updatePlan(planUpdateMap);
+
+
                 // 학습 종료 알림톡
                 int planCompleteCount = Integer.parseInt(String.valueOf(paramMap.get("planCompleteCount")));
 

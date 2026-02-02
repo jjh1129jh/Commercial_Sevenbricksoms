@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/css/web/managerHeader_style.css?v1.2">
 <link rel="stylesheet" href="/css/web/managerclass/managerclassSelect.css?v1.2">
 <link rel="stylesheet" href="/css/web/managerclass/managerclassSelect_style.css?v1.8">
-<link rel="stylesheet" href="/css/web/managerclass/managerclassSelectModal.css?v1.9">
+<link rel="stylesheet" href="/css/web/managerclass/managerclassSelectModal.css?v2.0">
 <link rel="stylesheet" href="/css/web/managerclass/managerclassSelectModal_style.css?v1.0">
 <link rel="stylesheet" href="/js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.css">
 </th:block>
@@ -17,6 +17,7 @@
 <script src="/js/web/jquery.twbsPagination.js" type="text/javascript"></script>
 <script src="/js/web/sockjs-client-1.5.1.min.js"></script>
 <script src="/js/web/stomp-2.3.3.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
 </th:block>
 
 <th:block layout:fragment="layout_content">
@@ -193,6 +194,88 @@
 </th:block>
 
 <th:block layout:fragment="layout_content_modal">
+
+<div class="todo-list">
+    <div class="modal-overlay">
+        <div id="commonModal" class="common-modal">
+
+            <div class="modal-header" id="modalHandle">
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 bg-amber-400 rounded-full shadow-sm"></div>
+                    <div class="font-bold text-slate-700" id="userName"></div>
+                    <ul class="tab-list">
+                        <li class="tab-item active" data-index="1">할일목록</li>
+                        <!--<li class="tab-item" data-index="2">Check & Action</li>-->
+                        <li class="tab-item" data-index="3">입퇴실 내역</li>
+                        <li class="tab-item" data-index="4">메모장</li>
+                    </ul>
+                </div>
+                <button onclick="fn_todoListModalClose();" class="text-slate-300 hover:text-slate-600 transition-all p-2">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <!-- [1] 할일 목록 탭 -->
+                <div id="todo" class="tab-content tab-content-1 active">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <p class="text-[14px] text-slate-400 mt-0.5">학습 진행 상태를 한눈에 확인하세요.</p>
+                        </div>
+                        <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+                            <button onclick="fn_selectNextPrevDate('-1')" class="p-1.5 text-slate-400"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                            <input type="text" id="todoDate" class="datetimepicker w-[110px] bg-transparent border-none text-[14px] font-bold text-slate-700 text-center focus:ring-0 cursor-pointer" readonly>
+                            <button onclick="fn_selectNextPrevDate('1')" class="p-1.5 text-slate-400"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                        </div>
+                    </div>
+
+                    <div class="todo-grid px-2 mb-3 font-bold text-slate-400 text-[11px] uppercase tracking-wider text-center border-b pb-2">
+                        <div>순서</div>
+                        <div>출처</div>
+                        <div>과목</div>
+                        <div>여부</div>
+                        <div>완료시간</div>
+                        <div>목표</div>
+                    </div>
+
+                    <div class="todo-item space-y-4 pb-4"></div>
+                </div>
+
+                <!-- [3] 입퇴실 내역 -->
+                <div id="attendance" class="tab-content tab-content-3">
+                    <div class="mb-5">
+                        <p class="text-[14px] text-slate-400 mt-0.5">접속 일시 및 총 학습시간을 확인합니다.</p>
+                    </div>
+                    <table class="attendance-table">
+                        <thead>
+                        <tr>
+                            <th>일자</th>
+                            <th>입/퇴실 기록</th>
+                            <th>총 학습 시간</th>
+                        </tr>
+                        </thead>
+                        <tbody class="attendance-table-body"></tbody>
+                    </table>
+                </div>
+
+                <!-- [4] 메모장 -->
+                <div id="memo" class="tab-content tab-content-4">
+                    <div class="flex justify-between items-start mb-5">
+                        <div>
+                            <p class="text-[14px] text-slate-400 mt-0.5">학생에 대한 특이사항을 기록해 주세요.</p>
+                        </div>
+                        <button onclick="fn_updateMemo();" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2.5 rounded-full font-bold text-[14px] shadow-lg transition-all active:scale-95">메모 저장</button>
+                    </div>
+                    <textarea class="memo-textarea shadow-inner" placeholder="내용을 입력하세요..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- 접속인원, 퇴실인원 -->
 <div class="modal connect_student fade" id="classUserRelationModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">
     <div class="modal-dialog">
@@ -220,108 +303,6 @@
                         <tbody id="classUserRelationListModal1">
                         </tbody>
                     </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- 학습내역 -->
-<div class="modal learning_list fade" id="userTodoModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <button class="close_btn" data-dismiss="modal"><img src="/image/close.svg" alt="close"/></button>
-                <!-- Nav tabs -->
-                <div class="tab_panel" role="tabpanel">
-                    <div class="nav_box">
-                        <ul class="nav nav-tabs" role="tablist">
-                            <li role="presentation" class="first active">
-                                <a class="active" href="#todo" aria-controls="todo" role="tab" data-toggle="tab" onclick="fn_selectListTodoUser()">
-                                    <p>할일목록</p>
-                                </a>
-                            </li>
-                            <li role="presentation">
-                                <a href="#details" aria-controls="details" role="tab" data-toggle="tab" onclick="fn_selectListClassUserRelationUserHist()">
-                                    <p>입퇴실 내역</p>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-body">
-                <div class="tab-content">
-                    <div role="tabpanel" class="tab-pane active" id="todo">
-                        <div class="table_box_top">
-                            <div class="calendar_box">
-                                <button class="prev_btn" onclick="fn_selectNextPrevDate('-1')"><img src="/image/arrow_black.svg" alt="이전"></button>
-                                <div class="date_box">
-                                    <img src="/image/calendar.svg">
-                                    <input type="text" class="date_picker" id="todoDate">
-                                    <!--<input type="date" class="date_picker" id="hidden_todoDate" onchange="javascript:fn_selectDateTime('todoDate', this.value);" style="display:none">
-                                    <p class="warning" id="userCareerStartDateEssential0" style="display:none;"></p>-->
-                                </div>
-                                <button class="next_btn" onclick="fn_selectNextPrevDate('1')"><img src="/image/arrow_black.svg" alt="이전"></button>
-                            </div>
-                        </div>
-                        <div class="table_box">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th style="width: 25%;">교재/콘텐츠</th>
-                                        <th style="width: 25%;">학습범위</th>
-                                        <th style="width: 10%;">완료여부</th>
-                                        <th style="width: 15%;">시간</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="todoList"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div role="tabpanel" class="tab-pane" id="details">
-                        <div class="table_box">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>순서</th>
-                                        <th>일자</th>
-                                        <th>입/퇴실</th>
-                                        <th>학습시간</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="classUserRelationUserHistList">
-                                    <tr>
-                                        <td>01</td>
-                                        <td>2021.01.01</td>
-                                        <td>12:0 ~ 18:00</td>
-                                        <td>01:55</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- 메모장 -->
-<div class="modal memo fade" id="memoModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <p>메모장</p>
-            </div>
-            <div class="modal-body">
-                <textarea id="memoContent" placeholder="내용을 입력하세요."></textarea>
-            </div>
-            <div class="modal-footer">
-                <div class="button_box">
-                    <button class="save_btn" onclick="fn_updateMemo()">저장</button>
-                    <button class="close_btn" data-dismiss="modal">닫기</button>
                 </div>
             </div>
         </div>
@@ -406,6 +387,8 @@
         $(function(){
             $("#classTitle").text(classTitle);
 
+            makeModalDraggable("commonModal", "modalHandle");
+
             // 10초 마다 호출
             /*let timer = setTimeout(function tick () {
                 fn_selectListClassUserRelationTotalCount("Y")
@@ -414,8 +397,8 @@
             }, 10000)*/
 
 
-            $("#userTodoModal #todoDate").val(fn_getToDate());
-            $("#userTodoModal #todoDate").datetimepicker({
+            $(".todo-list #todoDate").val(fn_getToDate());
+            $(".todo-list #todoDate").datetimepicker({
                 allowInputToggle: true,
                 format: 'YYYY-MM-DD',
             }).on("dp.change", function(e){
@@ -423,19 +406,92 @@
                 if("Y" == changeYn){
                     fn_selectListTodoUser();
                 }
-                // console.log(e.oldDate.format("YYYY-MM-DD"));
-                // console.log(e.date.format("YYYY-MM-DD"));
-
                 changeYn = "Y";
             });
 
+            $('.todo-list .tab-item').off('click').on('click', function(){
+                let tabIndex = $(this).data('index');
+
+                $('.todo-list .tab-item').removeClass('active');
+                $(this).addClass('active');
+
+                $('.todo-list .tab-content').removeClass('active');
+                $(`.todo-list .tab-content-${tabIndex}`).addClass('active');
+
+                if (tabIndex === 1) {
+                    fn_selectListTodoUserIntro();
+                } else if (tabIndex === 3) {
+                    fn_selectListClassUserRelationUserHist();
+                } else if (tabIndex === 4) {
+                    fn_selectMemo();
+                }
+            });
+
         });
+
+        // 학습내역 커스텀 모달 이벤트
+        function makeModalDraggable(modalId, handleId) {
+            const modal = document.getElementById(modalId);
+            const handle = document.getElementById(handleId);
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+
+            handle.onmousedown = function(e) {
+                if (e.target.closest('.tab-item') || e.target.closest('button')) return;
+                e = e || window.event; e.preventDefault();
+                pos3 = e.clientX; pos4 = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            };
+
+            function elementDrag(e) {
+                e = e || window.event;
+                e.preventDefault();
+
+                // 마우스 이동량 계산
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+
+                // 모달이 이동할 새로운 위치 계산
+                let newTop = modal.offsetTop - pos2;
+                let newLeft = modal.offsetLeft - pos1;
+
+                // 브라우저 창 크기(Viewport) 계산
+                const windowWidth = window.innerWidth;
+                const windowHeight = window.innerHeight;
+
+                // 모달의 크기 계산
+                const modalWidth = modal.offsetWidth;
+                const modalHeight = modal.offsetHeight;
+
+                // 경계 제한 (상하좌우)
+                // 위(Top) 제한
+                if (newTop < 0) newTop = 0;
+                // 왼쪽(Left) 제한
+                if (newLeft < 0) newLeft = 0;
+                // 아래(Bottom) 제한: 창 높이 - 모달 높이
+                if (newTop + modalHeight > windowHeight) newTop = windowHeight - modalHeight;
+                // 오른쪽(Right) 제한: 창 너비 - 모달 너비
+                if (newLeft + modalWidth > windowWidth) newLeft = windowWidth - modalWidth;
+
+                // 위치 적용
+                modal.style.top = newTop + "px";
+                modal.style.left = newLeft + "px";
+                modal.style.margin = "0";
+                modal.style.transform = "none"; // transform이 있으면 좌표가 꼬이므로 제거
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null; document.onmousemove = null;
+            }
+        }
 
         /****************************************************************************
         * 다음날, 전날 구하기
         ****************************************************************************/
         function fn_selectNextPrevDate(param){
-            let nowDate = $("#userTodoModal #todoDate").val();
+            let nowDate = $(".todo-list #todoDate").val();
             let tempDate = new Date(nowDate);
             tempDate.setDate(tempDate.getDate() + parseInt(param));
 
@@ -445,7 +501,7 @@
 
             let date = fn_formatToDate(year, 4)+"-"+fn_formatToDate(month, 2)+"-"+fn_formatToDate(day, 2);
 
-            $("#userTodoModal #todoDate").val(date);
+            $(".todo-list #todoDate").val(date);
 
             fn_selectListTodoUser();
 
@@ -453,36 +509,48 @@
         }
 
         /****************************************************************************
-        * 학생 오늘할일(학습내역) 리스트 조회 이동
+        * 학생 학습내역 팝업
         ****************************************************************************/
-        function fn_selectListTodoUserIntro(param){
+        function fn_selectListTodoUserIntro(param, param2){
+            // 탭 초기화
+            $('.todo-list .tab-item').removeClass('active');
+            $('.todo-list .tab-item[data-index="1"]').addClass('active');
 
-            $("#selectSbUserId").val(param);
-            $("#userTodoModal #todoDate").val(fn_getToDate());
+            // 콘텐츠 초기화
+            $('.todo-list .tab-content').removeClass('active');
+            $('.todo-list .tab-content-1').addClass('active');
+
+            if (fn_emptyCheck(param)) {
+                $("#selectSbUserId").val(param);
+            }
+
+            if (fn_emptyCheck(param2)) {
+                $(".todo-list #userName").html(param2 + ' 학생');
+            }
+
+            $(".todo-list #todoDate").val(fn_getToDate());
 
             fn_selectListTodoUser();
+        }
+
+        /****************************************************************************
+        * 학생 학습내역 팝업 닫기
+        ****************************************************************************/
+        function fn_todoListModalClose(){
+
+            $(".todo-list .todo-item").empty();
+            $(".todo-list .attendance-table-body").empty();
+            $(".todo-list .memo-textarea").text('');
+
+            $('.todo-list').removeClass('active');
         }
 
         /****************************************************************************
         * 학생 오늘할일(학습내역) 리스트 조회
         ****************************************************************************/
         function fn_selectListTodoUser(){
-
             let sbUserId = $("#selectSbUserId").val();
-            let searchDate = $("#userTodoModal #todoDate").val();
-
-            if(true != fn_emptyCheck(sbUserId)){
-                modalEvent.warning("", "사용자 정보가 없습니다.");
-
-                return;
-            }
-
-            if(true != fn_emptyCheck(searchDate)){
-                modalEvent.warning("", "날짜 정보가 없습니다.");
-
-                return;
-            }
-
+            let searchDate = $(".todo-list #todoDate").val();
             let formData = new FormData();
             formData.append("sbUserId", sbUserId);
             formData.append("searchDate", searchDate);
@@ -498,32 +566,57 @@
                 success: function(data){
                     if(data.msgCode=='0') {
 
-                        if(0<data.rows.length){
-                            let listHTML = '';
-                            for(let i=0; i<data.rows.length; i++) {
-                                listHTML += `
-                                    <tr>
-                                        <td>${data.rows[i].contentName}</td>
-                                        <td>${data.rows[i].studyRange}</td>
-                                        <td>${data.rows[i].completeYn === 'Y' ? '완료' : '미완료'}</td>
-                                        <td>${data.rows[i].completeYn === 'Y' ? data.rows[i].completedDate : '-'}</td>
-                                    </tr>
-                                `;
-                            }
+                        let $item = $('.todo-list .todo-item');
 
-                            $("#userTodoModal #todoList").empty().html(listHTML).trigger("create");
-                        }else{
-                            $("#userTodoModal #todoList").empty();
+                        $item.empty();
+
+                        if (0 < data.rows.length) {
+                            let today = fn_getToDate();
+
+                            for (let i = 0; i < data.rows.length; i++) {
+                                let isDoStudyTimer = (searchDate === today && i === 0 && fn_emptyCheck(data.rows[i].doStudyTimerYn) && data.rows[i].doStudyTimerYn === 'Y');
+                                let isDone = data.rows[i].completeYn === 'Y';
+                                let isReview = fn_emptyCheck(data.rows[i].reviewChatPlanId);
+                                let isRepeat = fn_emptyCheck(data.rows[i].chatPlanRepeatId);
+
+                                $item.append(`
+                                <div class="todo-card shadow-sm ${isDoStudyTimer ? 'highlight' : ''}">
+                                    <div class="todo-grid text-slate-700">
+                                        <div class="col-minor font-bold text-slate-400">${i+1}</div>
+                                        <div class="col-minor font-bold src-${data.rows[i].planOriginRemark}">${data.rows[i].planOriginName}</div>
+                                        <div class="col-minor font-bold sub-${data.rows[i].planSubjectRemark}">${data.rows[i].planSubjectName}</div>
+                                        <div class="text-center">
+                                            ${isDoStudyTimer
+                                                ? '<span class="label-badge label-progress">진행중</span>'
+                                                : isDone
+                                                    ? '<span class="bg-green-100 text-green-600 px-2 py-0.5 rounded text-[11px] font-bold">완료</span>'
+                                                    : '<span class="bg-slate-100 text-slate-400 px-2 py-0.5 rounded text-[11px] font-bold">미완료</span>'
+                                            }
+                                        </div>
+                                        <div class="time-text">${data.rows[i].completedDate || '-'}</div>
+                                        <div class="text-center text-amber-600 font-bold data-text">${data.rows[i].expectedTime}분</div>
+                                    </div>
+                                    <div class="detail-panel">
+                                        <span class="detail-title">교재 및 학습범위</span>
+                                        <div class="flex items-center gap-2">
+                                            ${isReview ? `<span class="label-badge label-review">${data.rows[i].parentPlanDate} 복습</span>` : ''}
+                                            ${isRepeat ? '<span class="label-badge label-repeat">반복</span>' : ''}
+                                            <span class="detail-content truncate">${data.rows[i].contentName} : ${data.rows[i].studyRange}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `);
+                            }
                         }
 
-                        $("#userTodoModal").modal({keyboard:false, backdrop:'static'});
+                        $('.todo-list').addClass('active');
 
                     } else {
-                        modalEvent.danger("등록 오류", data.msgDesc);
+                        console.log(data.msgDesc);
                     }
                 },
-                error: function (xhr, status, error) {
-                    modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                error: function (e) {
+                    console.log(e);
                 },
                 beforeSend: function (xhr) {
                     xhr.setRequestHeader("token", sessionStorage.getItem("token"));
@@ -533,6 +626,10 @@
                 complete:function(){
                     // 로딩닫기
                     $(".loading-image-layer").hide();
+
+                    setTimeout(function() {
+                        $('.todo-list .modal-body').scrollTop(0);
+                    }, 50);
                 }
             });
         }
@@ -541,15 +638,7 @@
         * 학생 입퇴실 내역 리스트 조회
         ****************************************************************************/
         function fn_selectListClassUserRelationUserHist(){
-
             let sbUserId = $("#selectSbUserId").val();
-
-            if(true != fn_emptyCheck(sbUserId)){
-                modalEvent.warning("", "사용자 정보가 없습니다.");
-
-                return;
-            }
-
             let formData = new FormData();
             formData.append("sbUserId", sbUserId);
 
@@ -564,28 +653,30 @@
                 success: function(data){
                     if(data.msgCode=='0') {
 
-                        if(0<data.rows.length){
-                            let listHTML = '';
-                            for(let i=0; i<data.rows.length; i++) {
-                                listHTML += '<tr>';
-                                listHTML += '    <td>'+data.rows[i].rowNum+'</td>';
-                                listHTML += '    <td>'+data.rows[i].writeDate+'</td>';
-                                listHTML += '    <td>'+data.rows[i].minStartDate+' ~ '+data.rows[i].maxEndDate+'</td>';
-                                listHTML += '    <td>'+data.rows[i].totalStudyTime+'</td>';
-                                listHTML += '</tr>';
-                            }
+                        let $body = $('.todo-list .attendance-table-body');
 
-                            $("#userTodoModal #classUserRelationUserHistList").empty().html(listHTML).trigger("create");
-                        }else{
-                            $("#userTodoModal #classUserRelationUserHistList").empty();
+                        $body.empty();
+
+                        if (0 < data.rows.length) {
+                            for (let i = 0; i < data.rows.length; i++) {
+                                $body.append(`
+                                    <tr>
+                                        <td class="font-bold text-slate-600">${data.rows[i].regDate}</td>
+                                        <td class="text-slate-700">
+                                            <span class="text-blue-500 font-bold">입실</span> ${data.rows[i].minStartDate} <span class="mx-2 text-slate-300">|</span> <span class="text-red-400 font-bold">퇴실</span> ${data.rows[i].maxEndDate}
+                                        </td>
+                                        <td class="font-bold text-slate-900">${data.rows[i].totalStudyTime}분</td>
+                                    </tr>
+                                `);
+                            }
                         }
 
                     } else {
-                        modalEvent.danger("등록 오류", data.msgDesc);
+                        console.log(data.msgDesc);
                     }
                 },
-                error: function (xhr, status, error) {
-                    modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                error: function (e) {
+                    console.log(e);
                 },
                 beforeSend: function (xhr) {
                     xhr.setRequestHeader("token", sessionStorage.getItem("token"));
@@ -595,35 +686,19 @@
                 complete:function(){
                     // 로딩닫기
                     $(".loading-image-layer").hide();
+
+                    setTimeout(function() {
+                        $('.todo-list .modal-body').scrollTop(0);
+                    }, 50);
                 }
             });
         }
 
         /****************************************************************************
-        * 메모 저장 이동
-        ****************************************************************************/
-        function fn_updateMemoIntro(param){
-
-            // 초기화
-            $("#selectSbUserId").val(param);
-            $("#memoModal #memoContent").val("");
-
-            fn_selectMemo("Y");
-        }
-
-        /****************************************************************************
         * 메모 조회
         ****************************************************************************/
-        function fn_selectMemo(showYn){
-
+        function fn_selectMemo(){
             let sbUserId = $("#selectSbUserId").val();
-
-            if(true != fn_emptyCheck(sbUserId)){
-                modalEvent.warning("", "사용자 정보가 없습니다.");
-
-                return;
-            }
-
             let formData = new FormData();
             formData.append("sbUserId", sbUserId);
 
@@ -638,21 +713,20 @@
                 success: function(data){
                     if(data.msgCode=='0') {
 
-                        if(0<data.rows.length){
+                        let $textarea = $('.todo-list .memo-textarea');
 
-                            $("#memoModal #memoContent").val(data.rows[0].memo);
-                        }
+                        $textarea.val('');
 
-                        if("Y" == showYn){
-                            $("#memoModal").modal({keyboard:false, backdrop:'static'})
+                        if(0 < data.rows.length) {
+                            $textarea.val(data.rows[0].memo);
                         }
 
                     } else {
-                        modalEvent.danger("등록 오류", data.msgDesc);
+                        console.log(data.msgDesc);
                     }
                 },
-                error: function (xhr, status, error) {
-                    modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                error: function (e) {
+                    console.log(e);
                 },
                 beforeSend: function (xhr) {
                     xhr.setRequestHeader("token", sessionStorage.getItem("token"));
@@ -662,6 +736,10 @@
                 complete:function(){
                     // 로딩닫기
                     $(".loading-image-layer").hide();
+
+                    setTimeout(function() {
+                        $('.todo-list .modal-body').scrollTop(0);
+                    }, 50);
                 }
             });
         }
@@ -670,22 +748,10 @@
         * 메모 저장 이동
         ****************************************************************************/
         function fn_updateMemo(){
+            let $textarea = $('.todo-list .memo-textarea');
 
             let sbUserId = $("#selectSbUserId").val();
-            let memo = $("#memoModal #memoContent").val();
-
-            if(true != fn_emptyCheck(sbUserId)){
-                modalEvent.warning("", "사용자 정보가 없습니다.");
-
-                return;
-            }
-
-            if(true != fn_emptyCheck(memo)){
-                modalEvent.warning("", "메모 정보가 없습니다.");
-
-                return;
-            }
-
+            let memo = $textarea.val();
             let formData = new FormData();
             formData.append("sbUserId", sbUserId);
             formData.append("memo", memo);
@@ -700,16 +766,13 @@
                 async: true,
                 success: function(data){
                     if(data.msgCode=='0'){
-
-                        modalEvent.success("", data.msgDesc, function(){
-                            fn_selectMemo("N");
-                        });
+                        fn_selectMemo();
                     }else{
-                        modalEvent.danger("등록 오류", data.msgDesc);
+                        console.log(data.msgDesc);
                     }
                 },
-                error : function(xhr, status, error) {
-                    modalEvent.danger("등록 오류", "등록 중 오류가 발생하였습니다. 잠시후 다시시도하십시오.");
+                error : function(e) {
+                    console.log(e);
                 },
                 beforeSend:function(xhr){
                     xhr.setRequestHeader("token", sessionStorage.getItem("token"));
@@ -719,6 +782,10 @@
                 complete:function(){
                     // 로딩닫기
                     $(".loading-image-layer").hide();
+
+                    setTimeout(function() {
+                        $('.todo-list .modal-body').scrollTop(0);
+                    }, 50);
                 }
             });
 
@@ -732,7 +799,7 @@
         });
 
 
-        </script>
+    </script>
 
         <!------------------ webRTC ------------------>
     <script type="module" src="/js/web/webrtc/adapter-latest.js"></script>

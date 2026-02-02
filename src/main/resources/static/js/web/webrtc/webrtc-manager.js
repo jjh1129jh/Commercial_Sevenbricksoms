@@ -50,7 +50,7 @@ class ManagerClassroom {
             this.bindEvents();
         } catch (e) {
             console.error('[오류] 초기화 중 문제 발생:', e);
-            modalEvent.danger('입장 오류', '수업 입장에 실패했습니다.');
+            console.error('입장 오류', '수업 입장에 실패했습니다.');
         }
     }
 
@@ -292,8 +292,7 @@ class ManagerClassroom {
                 if (this.state.isRoomJoined) this.adaptor.publish(this.state.managerId);
             }, WEBRTC_CONSTANTS.PUBLISH_DELAY_MS);
         } else {
-            console.error("방송 송출에 반복적으로 실패했습니다.");
-            modalEvent.danger('송출 오류', '방송 송출에 실패했습니다. 네트워크 상태를 확인해주세요.');
+            console.error('송출 오류', '방송 송출에 실패했습니다. 네트워크 상태를 확인해주세요.');
         }
     }
 
@@ -424,7 +423,7 @@ class ManagerClassroom {
                     }));
                 }
             },
-            error: (xhr) => modalEvent.danger('조회 오류', '정상적으로 수행되지 않았습니다.'),
+            error: (xhr) => console.error('조회 오류', '정상적으로 수행되지 않았습니다.'),
             beforeSend: (xhr) => {
                 xhr.setRequestHeader('token', sessionStorage.getItem('token'));
                 $('.loading-image-layer').show();
@@ -522,7 +521,7 @@ class ManagerClassroom {
         const content = $('#chattingOneContent').val();
         const receiveId = $('#sbUserIdOne').val();
         if (!roomId || !this.state.managerId || !content || !receiveId) {
-            modalEvent.warning('', '정보가 부족합니다.');
+            console.error('정보가 부족합니다.');
             return;
         }
         const messageData = JSON.stringify({
@@ -633,9 +632,8 @@ class ManagerClassroom {
                                     <input type="hidden" id="englishLevelName_${userId}" value="${rows[i].englishLevelName}">
                                 </div>
                                 <div class="btn_box">
-                                    <button onClick="fn_selectListTodoUserIntro('${userId}')">학습내역</button>
+                                    <button onClick="fn_selectListTodoUserIntro('${userId}', '${rows[i].userName}')">학습내역</button>
                                     <button class="chatting-one" data-userid="${userId}" data-username="${rows[i].userName}" data-chatsessionid="${rows[i].chatSessionId}">상담하기</button>
-                                    <button onClick="fn_updateMemoIntro('${userId}')">메모장</button>
                                 </div>
                             </li>
                         `;
@@ -710,7 +708,7 @@ class ManagerClassroom {
     insertClassManagerRelation() {
         return new Promise((resolve, reject) => {
             if (!this.state.chatClassId || !this.state.chatClassDetailId) {
-                modalEvent.warning('', '수업 교실 정보가 없습니다.');
+                console.error('수업 교실 정보가 없습니다.');
                 return reject();
             }
             const formData = new FormData();
@@ -731,12 +729,12 @@ class ManagerClassroom {
                         this.updateManagerInfo(data);
                         resolve(data);
                     } else {
-                        modalEvent.danger('등록 오류', data.msgDesc);
+                        console.error('등록 오류', data.msgDesc);
                         reject(data.msgDesc);
                     }
                 },
                 error: () => {
-                    modalEvent.danger('등록 오류', '등록 중 오류가 발생하였습니다.');
+                    console.error('등록 오류', '등록 중 오류가 발생하였습니다.');
                     reject('Ajax Error');
                 }
             });
@@ -969,7 +967,7 @@ class ManagerClassroom {
                     $('#classUserRelationModal').modal({keyboard: false, backdrop: 'static'});
                 }
             },
-            error: (xhr) => modalEvent.danger('조회 오류', '정상적으로 수행되지 않았습니다.'),
+            error: (xhr) => console.error('조회 오류', '정상적으로 수행되지 않았습니다.'),
             beforeSend: (xhr) => {
                 xhr.setRequestHeader('token', sessionStorage.getItem('token'));
                 $('.loading-image-layer').show();

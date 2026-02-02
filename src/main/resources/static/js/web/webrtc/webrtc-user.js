@@ -278,8 +278,8 @@ class UserClassroom {
                 if (this.state.isRoomJoined) this.adaptor.publish(this.state.userId);
             }, WEBRTC_CONSTANTS.PUBLISH_DELAY_MS);
         } else {
-            console.error("방송 송출에 반복적으로 실패했습니다.");
-            modalEvent.danger('송출 오류', '방송 송출에 실패했습니다. 네트워크 상태를 확인해주세요.');
+            console.error("방송 송출에 반복적으로 실패했습니다. 네트워크 상태를 확인해주세요.");
+            //modalEvent.danger('송출 오류', '방송 송출에 실패했습니다. 네트워크 상태를 확인해주세요.');
         }
     }
 
@@ -413,7 +413,7 @@ class UserClassroom {
                         this.updateUserInfo(data);
                         resolve(data);
                     } else {
-                        modalEvent.danger('등록 오류', data.msgDesc);
+                        //modalEvent.danger('등록 오류', data.msgDesc);
                         reject(data.msgDesc);
                     }
                 },

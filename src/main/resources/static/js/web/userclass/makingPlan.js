@@ -70,7 +70,7 @@ $(function() {
         // 드롭다운 아이템 생성
         dropdownItems: (list, type) => {
             if (type === 'time') {
-                return [10, 20, 30, 40, 50, 60].map(t =>
+                return [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120].map(t =>
                     `<div class="dropdown-item" data-value="${t}">${t}분</div>`
                 ).join('');
             }

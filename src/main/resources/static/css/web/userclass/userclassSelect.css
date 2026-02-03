@@ -2923,6 +2923,8 @@ body.dragging * {
     visibility: visible;
     animation: bounceIn 0.4s cubic-bezier(0.5, 0.3, 0.3, 1);
     height:unset;
+    max-height: 200px;
+    overflow-y: auto;
 }
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .cellArea .cell .dropdown-list .dropdown-item {
     padding: 8px 10px;
@@ -3136,6 +3138,8 @@ body.dragging * {
     visibility: visible;
     animation: bounceIn 0.4s cubic-bezier(0.5, 0.3, 0.3, 1);
     height:unset;
+    max-height: 200px;
+    overflow-y: auto;
 }
 .project_wrap .content_section .content_right article .tab-content .today-plan .todayPlan_container .todayPlan-list .dropdown-list .dropdown-item {
     padding: 13px;

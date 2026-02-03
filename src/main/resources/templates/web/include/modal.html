@@ -355,6 +355,8 @@ var modalEvent = {
             $("#modalBox").children().remove();
         });
         $("#modalBox .modal").modal("hide");
+
+        $('.modal-backdrop').remove();
     },
     success: function (tit, msg, callback, btnText) {
         //alert 팝업

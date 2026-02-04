@@ -529,96 +529,107 @@ h1, h2, h3, h4, h5, h6 {
 .project_wrap .content_section .content_left .left_bottom_article .chat_box {
     width: 100%;
     height: 100%;
-    padding: 0 20px 36px;
     position: absolute;
     left: 0;
-    bottom: 0;
+    top: 0;
+    background: #fff;
     border-radius: 0 0 8px 8px;
-    background: #fff;
-    /* display: flex;
-    flex-direction: column;
-    justify-content: flex-end; */
     display: none;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box {
+.project_wrap .content_section .content_left .left_bottom_article .chat_box.chat_start {
+    display: flex !important;
+}
+
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 15px 20px;
+    box-sizing: border-box;
+    display: block !important;
+}
+
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content .speech_bubble {
+    display: inline-block;
+    padding: 5px 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-all;
+    max-width: 80%;
+    position: relative;
+}
+
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content .me_box {
+    text-align: right;
+    margin-bottom: 14px;
+}
+
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content .me_box .speech_bubble {
+    background: #CEEAD3;
+    border-radius: 10px 10px 0 10px;
+    color: #333;
+}
+
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content .you_box {
+    text-align: left;
+    margin-bottom: 14px;
+}
+
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content .you_box .student_name {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 4px;
+    color: #666;
+}
+
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content .you_box .speech_bubble {
+    background: #E9EAEF;
+    border-radius: 10px 10px 10px 0;
+    color: #333;
+}
+
+.project_wrap .content_section .content_left .left_bottom_article .chat_box.chat_start .send_box .form_box {
+    display: block !important;
     width: 100%;
-    display: table;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    border-radius: 8px;
-    background: #fff;
+    padding: 0 10px;
+    position: relative;
 }
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .form_box {width: 100%;padding: 0 10px;display: none;}
 
 .project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .form_box input {
     width: calc(100% - 30px);
+    height: 36px;
     line-height: 36px;
-    border: none;
-    color: #878787;
-    float: left;
     border: 1px solid #E6E6E6;
     border-radius: 12px;
     padding: 0 10px;
+    color: #878787;
+    float: left;
+    outline: none;
+    box-sizing: border-box;
 }
 
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .form_box button {padding: 0;background: none;float: right;}
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .form_box button.send_btn {
+    width: 30px;
+    height: 36px;
+    padding: 0;
+    background: none;
+    border: none;
+    float: right;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .form_box button img {
-    transform: translateY(8px);
+.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .form_box button.send_btn img {
     width: 22px;
+    transform: translateY(2px);
+    display: block;
 }
-
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content {
-    margin-top: 10px;
-    overflow-y: auto;
-    -ms-overflow-style: none;
-    display: none;
-}
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content::-webkit-scrollbar {display: none;}
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content > div {margin-bottom: 14px;}
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content .me_box {text-align: right;}
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content .me_box .speech_bubble {
-    max-width: 80%;
-    padding: 3px 8px;
-    border-radius: 10px 10px 0 10px;
-    text-align: left;
-    display: inline-block;
-    background: #CEEAD3;
-}
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content .you_box .student_name {margin-bottom: 2px;font-size: 12px;}
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .chat_content .you_box .speech_bubble {
-    max-width: 80%;
-    padding: 3px 8px;
-    border-radius: 10px 10px 10px 0;
-    display: inline-block;
-    background: #E9EAEF;
-}
-
-/* 채팅창 활성화 */
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .chat_activate_btn {
-    width: 100%;
-    color: #fff;
-    border-radius: 8px;
-    background: #1E869F;
-}
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box .send_box .chat_activate_btn:hover {background: #207b91;}
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box.chat_start .send_box .chat_activate_btn {display: none;}
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box.chat_start .send_box .form_box {display: table;}
-
-.project_wrap .content_section .content_left .left_bottom_article .chat_box.chat_start .chat_content {display: block;}
 
 /* -------------------------------------------------------content_right------------------------------------------------------- */
 .project_wrap .content_section .content_right {flex: 1;height: calc(100% - 80px);float: right;margin-left:368px;margin-top:80px;}

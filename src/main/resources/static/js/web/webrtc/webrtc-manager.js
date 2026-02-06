@@ -958,7 +958,14 @@ class ManagerClassroom {
                     let listHTML = '';
                     if (data.rows.length > 0) {
                         data.rows.forEach(row => {
-                            listHTML += `<tr><td>${row.userName}</td><td>${row.gradeName}</td><td>${row.startTime}</td><td>${row.endTime}</td></tr>`;
+                            listHTML += `
+                                <tr onclick="${endYn === 'Y' ? `fn_selectListTodoUserIntro('${row.sbUserId}', '${row.userName}')` : 'javascript:void(0)'}">
+                                    <td>${row.userName}</td>
+                                    <td>${row.gradeName}</td>
+                                    <td>${row.startTime}</td>
+                                    <td>${row.endTime}</td>
+                                </tr>
+                            `;
                         });
                         $('#classUserRelationListModal1').empty().html(listHTML).trigger('create');
                     } else {

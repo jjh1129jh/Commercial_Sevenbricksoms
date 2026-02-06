@@ -83,6 +83,8 @@
 .out_student .modal-dialog .modal-content .modal-body .table_box table thead tr th { padding:0 10px; text-align:center; line-height:40px; position:sticky; top:0; background:#F9F9F9; }
 .out_student .modal-dialog .modal-content .modal-body .table_box table thead tr th:first-child { border-radius:5px 0 0 5px; }
 .out_student .modal-dialog .modal-content .modal-body .table_box table thead tr th:last-child { border-radius:0 5px 5px 0; }
+.out_student .modal-dialog .modal-content .modal-body .table_box table tbody tr { cursor: pointer; }
+.out_student .modal-dialog .modal-content .modal-body .table_box table tbody tr:hover { background-color: #e5e7eb; }
 .out_student .modal-dialog .modal-content .modal-body .table_box table tbody tr td { padding:0 10px; text-align:center; line-height:40px; border-bottom:1px solid #F9F9F9; }
 .out_student .modal-dialog .modal-content .modal-body .table_box table tbody tr td:last-child { color:#e72e2e; }
 

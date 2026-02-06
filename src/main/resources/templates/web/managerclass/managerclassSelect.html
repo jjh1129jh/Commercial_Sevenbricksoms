@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/css/web/managerHeader_style.css?v1.2">
 <link rel="stylesheet" href="/css/web/managerclass/managerclassSelect.css?v1.2">
 <link rel="stylesheet" href="/css/web/managerclass/managerclassSelect_style.css?v1.8">
-<link rel="stylesheet" href="/css/web/managerclass/managerclassSelectModal.css?v2.0">
+<link rel="stylesheet" href="/css/web/managerclass/managerclassSelectModal.css?v2.1">
 <link rel="stylesheet" href="/css/web/managerclass/managerclassSelectModal_style.css?v1.0">
 <link rel="stylesheet" href="/js/web/bootstrap-datetimepicker/bootstrap-datetimepicker.css">
 </th:block>
@@ -232,12 +232,13 @@
                         </div>
                     </div>
 
-                    <div class="todo-grid px-2 mb-3 font-bold text-slate-400 text-[11px] uppercase tracking-wider text-center border-b pb-2">
+                    <div class="todo-grid grid grid-cols-[40px_60px_80px_70px_90px_90px_1fr] gap-2 mb-3 font-bold text-slate-400 text-[11px] uppercase tracking-wider text-center border-b pb-2 px-[13px]">
                         <div>순서</div>
                         <div>출처</div>
                         <div>과목</div>
                         <div>여부</div>
-                        <div>완료시간</div>
+                        <div>완료시점</div>
+                        <div>완료</div>
                         <div>목표</div>
                     </div>
 
@@ -597,38 +598,37 @@
                                 }
 
                                 if (totalSeconds === 0) {
-                                    displayTime = '0초';
+                                    displayTime = '';
                                 }
 
                                 $item.append(`
-                                <div class="todo-card shadow-sm ${isDoStudyTimer ? 'highlight' : ''}">
-                                    <div class="todo-grid text-slate-700">
-                                        <div class="col-minor font-bold text-slate-400">${i+1}</div>
-                                        <div class="col-minor font-bold src-${data.rows[i].planOriginRemark}">${data.rows[i].planOriginName}</div>
-                                        <div class="col-minor font-bold sub-${data.rows[i].planSubjectRemark}">${data.rows[i].planSubjectName}</div>
-                                        <div class="text-center">
-                                            ${isDoStudyTimer
-                                                ? '<span class="label-badge label-progress">진행중</span>'
-                                                : isDone
-                                                    ? '<span class="bg-green-100 text-green-600 px-2 py-0.5 rounded text-[11px] font-bold">완료</span>'
-                                                    : '<span class="bg-slate-100 text-slate-400 px-2 py-0.5 rounded text-[11px] font-bold">미완료</span>'
-                                            }
+                                    <div class="todo-card ${isDoStudyTimer ? 'highlight' : ''} shadow-sm p-3 bg-white rounded-xl border border-slate-100">
+                                        <div class="todo-grid grid grid-cols-[40px_60px_80px_70px_90px_90px_1fr] gap-2 text-slate-700 items-center text-center text-[13px]">
+                                            <div class="font-bold text-slate-400">${i+1}</div>
+                                            <div class="font-bold src-${data.rows[i].planOriginRemark}">${data.rows[i].planOriginName}</div>
+                                            <div class="font-bold sub-${data.rows[i].planSubjectRemark}">${data.rows[i].planSubjectName}</div>
+                                            <div>
+                                                ${isDoStudyTimer
+                                                    ? '<span class="label-badge label-progress">진행중</span>'
+                                                    : isDone
+                                                        ? '<span class="bg-green-100 text-green-600 px-2 py-0.5 rounded text-[11px] font-bold">완료</span>'
+                                                        : '<span class="bg-slate-100 text-slate-400 px-2 py-0.5 rounded text-[11px] font-bold">미완료</span>'
+                                                }
+                                            </div>
+                                            <div class="time-text text-slate-500">${data.rows[i].completedDate || ''}</div>
+                                            <div class="time-text text-slate-500">${data.rows[i].completedType === 'P' ? 'PLAN 만들기' : displayTime}</div>
+                                            <div class="text-amber-600 font-bold truncate">${data.rows[i].expectedTime}분</div>
                                         </div>
-                                        <div class="time-text">
-                                            ${data.rows[i].completedType === 'P' ? 'PLAN 만들기' : displayTime}
+                                        <div class="detail-panel">
+                                            <span class="detail-title">교재 및 학습범위</span>
+                                            <div class="flex items-center gap-2">
+                                                ${isReview ? `<span class="label-badge label-review">${data.rows[i].parentPlanDate} 복습</span>` : ''}
+                                                ${isRepeat ? '<span class="label-badge label-repeat">반복</span>' : ''}
+                                                <span class="detail-content truncate">${data.rows[i].contentName} : ${data.rows[i].studyRange}</span>
+                                            </div>
                                         </div>
-                                        <div class="text-center text-amber-600 font-bold data-text">${data.rows[i].expectedTime}분</div>
                                     </div>
-                                    <div class="detail-panel">
-                                        <span class="detail-title">교재 및 학습범위</span>
-                                        <div class="flex items-center gap-2">
-                                            ${isReview ? `<span class="label-badge label-review">${data.rows[i].parentPlanDate} 복습</span>` : ''}
-                                            ${isRepeat ? '<span class="label-badge label-repeat">반복</span>' : ''}
-                                            <span class="detail-content truncate">${data.rows[i].contentName} : ${data.rows[i].studyRange}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            `);
+                                `);
                             }
                         }
 

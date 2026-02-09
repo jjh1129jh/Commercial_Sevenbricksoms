@@ -485,6 +485,8 @@ h1, h2, h3, h4, h5, h6 {
     pointer-events: none;
 }
 
+.project_wrap .content_section .content_left .left_top_article .not_approve .waiting_info .waiting_btn{display: none;}
+
 .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_btn.active {
     background: linear-gradient(260deg, #915B41 51.64%, #FFDECE 161.28%);
     mix-blend-mode: unset;

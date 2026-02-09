@@ -303,6 +303,37 @@ info = ㅇㅇ 하겠습니까?
 .network_check .modal-dialog .modal-content .modal-footer .button_box .deactivate:hover {transform: translateY(-3px);box-shadow: 0 8px 20px #3A3A3A40;}
 .network_check .modal-dialog .modal-content .modal-footer .button_box .activate:hover {transform: translateY(-3px);box-shadow: 0 8px 20px rgba(242, 179, 61, 0.4);}
 
+/* 수업을 종료 하시겠습니까? */
+.study_end_info.fade .modal-dialog {width:360px;height:380px; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); transition: all 0.2s ease-in-out 0s; z-index:1; background:none; margin:unset;}
+.study_end_info .modal-dialog .modal-content {width:100%;height:100%; padding:40px; border:none; border-radius:20px;display: flex;flex-direction: column;justify-content: space-between;gap:30px;}
+.study_end_info .modal-dialog .modal-content .modal-body {padding: unset;display: flex;flex-direction: column;align-items: center;}
+.study_end_info .modal-dialog .modal-content .modal-body .img {width: 64px;height: 64px;aspect-ratio: 1/1;}
+.study_end_info .modal-dialog .modal-content .modal-body .title {margin:10px 0;color: #3A3A3A;text-align: center;font-size: 24px;font-weight: 600;line-height: 160%; letter-spacing: -0.24px;}
+.study_end_info .modal-dialog .modal-content .modal-body .notice {text-align: center;color: #686868;font-size: 16px;font-weight: 400;line-height: 160%;letter-spacing: -0.16px;}
+.study_end_info .modal-dialog .modal-content .modal-body .notice > .user_name,
+.study_end_info .modal-dialog .modal-content .modal-body .notice > span{font-weight: 600;}
+.study_end_info .modal-dialog .modal-content .modal-footer {text-align: unset; padding: unset; border:0; }
+.study_end_info .modal-dialog .modal-content .modal-footer .button_box {display: flex;align-items: center;justify-content: space-between;}
+.study_end_info .modal-dialog .modal-content .modal-footer .button_box button.no_btn {width:130px;height:60px;border-radius: 12px;background: #DDD;color: #FFF;font-size: 18px;font-weight: 600;line-height: 100%; /* 18px */}
+.study_end_info .modal-dialog .modal-content .modal-footer .button_box button.no_btn:hover {background:linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%), linear-gradient(195deg, #D9D9D9 29.92%, #E2E2E2 109.75%)}
+.study_end_info .modal-dialog .modal-content .modal-footer .button_box button.yes_btn {width:130px;height:60px;border-radius: 12px;background: linear-gradient(195deg, #F2B819 29.92%, #F9CF5B 109.75%);color: #FFF;font-size: 18px;font-weight: 600;line-height: 100%; /* 18px */}
+.study_end_info .modal-dialog .modal-content .modal-footer .button_box button.yes_btn:hover {background:linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%), linear-gradient(195deg, #F2B819 29.92%, #F9CF5B 109.75%);}
+
+/* 수업이 종료되었습니다. */
+.study_end.fade .modal-dialog {width:426px;height:353px; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); transition: all 0.2s ease-in-out 0s; z-index:1; background:none; margin:unset;}
+.study_end .modal-dialog .modal-content {width:100%;height:100%; padding:40px; border:none; border-radius:20px;display: flex;flex-direction: column;justify-content: space-between;gap:30px;}
+.study_end .modal-dialog .modal-content .modal-body {padding: unset;display: flex;flex-direction: column;align-items: center;}
+.study_end .modal-dialog .modal-content .modal-body .img {width: 64px;height: 64px;aspect-ratio: 1/1;}
+.study_end .modal-dialog .modal-content .modal-body .title {margin:10px 0;color: #3A3A3A;text-align: center;font-size: 24px;font-weight: 600;line-height: 160%; letter-spacing: -0.24px;}
+.study_end .modal-dialog .modal-content .modal-body .notice {text-align: center;color: #686868;font-size: 16px;font-weight: 400;line-height: 160%;letter-spacing: -0.16px;}
+.study_end .modal-dialog .modal-content .modal-body .notice > .user_name,
+.study_end .modal-dialog .modal-content .modal-body .notice > span{font-weight: 600;}
+.study_end .modal-dialog .modal-content .modal-footer {text-align: unset; padding: unset; border:0; }
+.study_end .modal-dialog .modal-content .modal-footer .button_box {display: flex;align-items: center;justify-content: space-between;}
+.study_end .modal-dialog .modal-content .modal-footer .button_box button.no_btn {width:162px;height:60px;border-radius: 12px;background: #DDD;color: #FFF;font-size: 18px;font-weight: 600;line-height: 100%; /* 18px */}
+.study_end .modal-dialog .modal-content .modal-footer .button_box button.no_btn:hover {background:linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%), linear-gradient(195deg, #D9D9D9 29.92%, #E2E2E2 109.75%)}
+.study_end .modal-dialog .modal-content .modal-footer .button_box button.yes_btn {width:162px;height:60px;border-radius: 12px;background: linear-gradient(195deg, #F2B819 29.92%, #F9CF5B 109.75%);color: #FFF;font-size: 18px;font-weight: 600;line-height: 100%; /* 18px */}
+.study_end .modal-dialog .modal-content .modal-footer .button_box button.yes_btn:hover {background:linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%), linear-gradient(195deg, #F2B819 29.92%, #F9CF5B 109.75%);}
 
 /* ------------------------------------------------------------------------------------------------------------------------------------------------------------ */
 

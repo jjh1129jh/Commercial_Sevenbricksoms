@@ -81,6 +81,10 @@ h1, h2, h3, h4, h5, h6 {
     padding: 0 12px;
 }
 
+.project_wrap .content_section .content_left .left_top_article .mypage .today_study.waiting{ /*대기상태에서는 안보이게*/
+    display: none;
+}
+
 .project_wrap .content_section .content_left .left_top_article .mypage .today_study > p{
     color: #3A3A3A;
     font-weight: 400;
@@ -317,8 +321,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .project_wrap .content_section .content_left .left_top_article .waiting_info{
     width: 100%;
-    height: 422px;
-    padding:54px 34px 36px;
+    padding:54px 34px 30px;
     background: url("../../../image/mask_bg_1.png");
     background-repeat: no-repeat;
     background-size: cover;
@@ -360,7 +363,44 @@ h1, h2, h3, h4, h5, h6 {
     letter-spacing: -0.2px;
     margin-top:14px;
 }
+
+/* 0209 상담 받기전 not_approve, ripe 상태 추가 */
+
+.project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_top .not_approve, /* 승인상태에서 미승인 오브젝트 안보이게 */
+.project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_top .ripe, /* 승인상태에서 코칭시간 오브젝트 안보이게 */
+.project_wrap .content_section .content_left .left_top_article .not_approve .waiting_info .waiting_top .approve, /* 미승인상태에서 승인 오브젝트 안보이게 */
+.project_wrap .content_section .content_left .left_top_article .ripe .waiting_info .waiting_top .not_approve, /* 코칭시간상태에서 미승인 오브젝트 안보이게 */
+.project_wrap .content_section .content_left .left_top_article .ripe .waiting_info .waiting_top .approve  {display: none;} /* 코칭시간상태에서 승인 오브젝트 안보이게 */
+
+/* 승인되지 않은 상태에서 미승인 관련 오브젝트를 보이게 함 */
+.project_wrap .content_section .content_left .left_top_article .not_approve .waiting_info .waiting_top .not_approve {display: block;}
+/* 쌤하고 코칭시간에서 코칭시간 관련 오브젝트를 보이게함 */
+.project_wrap .content_section .content_left .left_top_article .ripe .waiting_info .waiting_top .ripe {display: block;}
+/* 쌤하고 코칭시간에서 점 6개 안보이게 함 */
+.project_wrap .content_section .content_left .left_top_article .ripe .waiting_info .waiting_top .top_img > span{display: none;}
+
+.project_wrap .content_section .content_left .left_top_article .ripe .waiting_info { /* 코칭시간 전용 배경 적용 */
+    background: url("../../../image/mask_bg_4.png");
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.project_wrap .content_section .content_left .left_top_article .ripe .waiting_info h3.ripe{ /* 코칭시간 폰트 색상 적용 */
+    color:#F2B819;
+}
+
+.project_wrap .content_section .content_left .left_top_article .ripe .waiting_info .waiting_bottom ul li{ /* 해당 하지않는 코칭시간 흐리게 */
+    opacity: 0.2;
+}
+
+.project_wrap .content_section .content_left .left_top_article .ripe .waiting_info .waiting_bottom ul li.active{ /* 해당하는 코칭시간 active */
+    opacity: 1;
+}
+
+/* 0209 상담 받기전 not_approve, ripe 상태 추가 */
+
 .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom {
+    margin-top:48px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -428,6 +468,54 @@ h1, h2, h3, h4, h5, h6 {
     line-height: 100%;
 }
 
+.project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_btn {
+    margin-top:20px;
+    display: flex;
+    width: 100%;
+    min-height: 61px;
+    padding: 12px;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    border-radius: 12px;
+    opacity: 0.4;
+    background: linear-gradient(260deg, #915B41 51.64%, #FFDECE 161.28%);
+    mix-blend-mode: luminosity;
+    box-shadow: 0 2px 7.6px 0 rgba(0, 0, 0, 0.05);
+    pointer-events: none;
+}
+
+.project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_btn.active {
+    background: linear-gradient(260deg, #915B41 51.64%, #FFDECE 161.28%);
+    mix-blend-mode: unset;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_btn.active:hover {
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%), linear-gradient(260deg, #915B41 51.64%, #FFDECE 161.28%);
+}
+
+.project_wrap .content_section .content_left .left_top_article .ripe .waiting_info .waiting_btn.active {
+    background: linear-gradient(195deg, #F2B819 29.92%, #F9CF5B 109.75%), #F2B819;
+}
+
+.project_wrap .content_section .content_left .left_top_article .ripe .waiting_info .waiting_btn.active:hover {
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.30) 100%), linear-gradient(195deg, #F2B819 29.92%, #F9CF5B 109.75%), #F2B819;
+}
+
+.project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_btn img{
+    width:22px;
+}
+
+.project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_btn span{
+    color: #FFF;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 100%; /* 16px */
+    letter-spacing: -0.16px;
+}
+
 
 .project_wrap .content_section .content_left .left_top_article .today_message{
     margin-top:22px;
@@ -436,7 +524,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .project_wrap .content_section .content_left .left_top_article .today_message .message_box{
     width:100%;
-    min-height: 224px;
+    min-height: 216px;
     max-height: 234px;
     display: none;
     padding:0 32px;
@@ -6876,6 +6964,7 @@ body.dragging * {
     /* 좌측 영역 */
     .project_wrap .content_section .content_left .left_top_article .today_message .message_box{min-height: 200px;}
     .project_wrap .content_section .content_left .left_top_article .today_message .message_box .message_h4 {font-size: 18px;}
+    .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom {margin-top:24px;}
     /* WEEK 주간스케줄 */
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info{min-width:210px;}
     .project_wrap .content_section .content_right article .tab-content .week .table_box .schedule_info .weekly_total{padding: 25px 20px 30px;}
@@ -6929,13 +7018,14 @@ body.dragging * {
     .project_wrap .content_section .content_left .left_top_article .screen_box .user {font-size: 12px;}
     .project_wrap .content_section .content_left .left_top_article .screen_box.manager.active::after {border: 5px solid #915B41;}
     .project_wrap .content_section .content_left .left_top_article .screen_box.student.active::after {border: 5px solid #F2B819;}
-    .project_wrap .content_section .content_left .left_top_article .waiting_info {height: 320px;padding: 24px;}
+    .project_wrap .content_section .content_left .left_top_article .waiting_info {padding: 24px;}
     .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_top > h3 {font-size: 18px;margin-top: 10px;}
     .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > p{font-size: 14px;}
     .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > ul {margin-top: 10px;}
     .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > ul > .operating {height: 34px;}
     .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > ul > .operating .promise_time {font-size: 14px;}
-    .project_wrap .content_section .content_left .left_top_article .today_message .message_box {min-height: 180px;padding: 0 24px;}
+    .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_btn {min-height: 50px;}
+    .project_wrap .content_section .content_left .left_top_article .today_message .message_box {min-height: 160px;padding: 0 24px;}
     .project_wrap .content_section .content_left .left_top_article .today_message .message_box.active {gap: 8px;}
     .project_wrap .content_section .content_left .left_top_article .today_message .message_box .message_h4 {font-size: 16px;}
     .project_wrap .content_section .content_left .left_bottom_article {padding: 24px;}
@@ -7049,7 +7139,8 @@ body.dragging * {
     .project_wrap .content_section .content_left .left_top_article .screen_box.manager .connection_fail.active {gap: 6px;}
     .project_wrap .content_section .content_left .left_top_article .screen_box.manager .connection_waiting.active {gap: 6px;}
     .project_wrap .content_section .content_left .left_top_article .waiting_area {margin-top: 16px;}
-    .project_wrap .content_section .content_left .left_top_article .waiting_info {height: 296px;padding: 22px;}
+    .project_wrap .content_section .content_left .left_top_article .waiting_info {padding: 22px;}
+    .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_top .top_img > img {width:32px;}
     .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_top > h3 {font-size: 16px;margin-top: 6px;}
     .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > ul > .operating > div {padding:3px 10px;}
     .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > ul > .operating > div img {width: 12px;}
@@ -7057,6 +7148,7 @@ body.dragging * {
     .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > ul > .operating2 > div > p {font-size: 12px;}
     .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > ul > .operating3 > div > p {font-size: 12px;}
     .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_bottom > ul > .operating .promise_time {font-size: 12px;}
+    .project_wrap .content_section .content_left .left_top_article .waiting_info .waiting_btn span {font-size: 14px;}
     .project_wrap .content_section .content_left .left_top_article .today_message {margin-top: 16px;}
     .project_wrap .content_section .content_left .left_top_article .today_message .message_box {padding: 0 22px;}
     .project_wrap .content_section .content_left .left_top_article .today_message .message_box .message_h4 {font-size: 15px;}

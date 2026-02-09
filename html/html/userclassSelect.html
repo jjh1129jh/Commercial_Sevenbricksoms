@@ -1040,7 +1040,7 @@
                     <div class="mypage">
                         <span id="classSubTitle"><b>박세븐</b>의 학습방</span>
                         <p class="user" id="classTitle">쌤하고 학습방 이름</p>
-                        <div class="today_study">
+                        <div class="today_study waiting">  <!--대기시간일때는 waiting 클래스 부여-->
                             <p>오늘 학습 시간</p>
                             <div class="today_study_check">
                                 <div class="dot"></div>
@@ -1088,24 +1088,31 @@
                             <p class="p2">나의 화면 공유 중지하기</p>
                         </button>  <!--퍼블 acitve 클래스 CSS있음 갈색배경-->
                     </div>
-                    <div class="waiting_area active"> <!-- 퍼블 대기상태 div 추가 대기상태일때 active 클래스 부여 *수업때는 active제거 후 .screen_box_area에 active 클래스 부여-->
+                    <div class="waiting_area active ripe"> 
+                        <!-- 대기상태일때 active 클래스 부여 *수업때는 active제거 후 .screen_box_area에 active 클래스 부여-->
+                        <!-- 상담 미완료 상태일때 not-approve 클래스 추가, 상담 입장시간일때 ripe 클래스 추가 -->
                         <div class="waiting_info">
                             <div class="waiting_top">
                                 <div class="top_img">
-                                    <img src="../image/icon_waiting_0.svg" alt="상담준비중">
+                                    <img class="approve" src="../image/icon_waiting_0.svg" alt="상담준비중">
+                                    <img class="not_approve" src="../image/icon_waiting_0.svg" alt="상담준비중">
+                                    <img class="ripe" src="../image/icon_solar_star.svg" alt="코칭시간">
                                     <span></span><span></span><span></span>
                                     <span></span><span></span><span></span>
                                 </div>
-                                <h3>선생님이<br>상담을 준비 중이에요.</h3>
+                                <h3 class="approve">선생님이<br>상담을 준비 중이에요.</h3>
+                                <h3 class="not_approve">쌤하고는 상담 완료 후 <br>이용 가능해요.</h3>
+                                <h3 class="ripe">쌤하고 코칭시간이에요<br>지금 당장 입장해주세요!</h3>
                             </div>
                             <div class="waiting_bottom">
                                 <p>쌤하고 운영시간</p>
                                 <ul>
                                     <li class="operating operating1"><div><img src="../image/icon_waiting_1.png" alt="오전"><p>오전</p></div><p class="promise_time">09:30 - 12:30</p></li> <!--방학때는 .operating1 제거-->
-                                    <li class="operating operating2"><div><img src="../image/icon_waiting_2.png" alt="오후"><p>오후</p></div><p class="promise_time">14:00 - 17:00</p></li>
+                                    <li class="operating operating2 active"><div><img src="../image/icon_waiting_2.png" alt="오후"><p>오후</p></div><p class="promise_time">14:00 - 17:00</p></li>
                                     <li class="operating operating3"><div><img src="../image/icon_waiting_3.png" alt="저녁"><p>저녁</p></div><p class="promise_time">19:00 - 22:00</p></li>
                                 </ul>
                             </div>
+                            <button class="waiting_btn active"><img src="../image/studyStart.svg" alt="입장하기"><span>쌤하고 입장하기</span></button>
 
                         </div>
                         <div class="today_message">

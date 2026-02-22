@@ -5663,6 +5663,7 @@ line-height: 160%;
     font-size: 24px;  /* 12px → 24px */
 }
 #pageRegistration .registration_btm > .tab_modify > .list_erea .top_line {
+    width:6px;
     left:30px;  /* 15px → 30px */
     height:calc(24px + 64px);  /* calc(12px + 32px) → calc(24px + 64px) */
 }

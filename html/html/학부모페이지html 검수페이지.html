@@ -34,6 +34,7 @@
 
         /* 전환 토글 버튼 */
         #viewToggleBtn {
+            display: none;
             width: 50%; padding: 15px; background-color: #007bff;
             color: white; font-weight: bold; border-radius: 10px;
             font-size: 16px; box-shadow: 0 4px #0056b3;
@@ -131,7 +132,7 @@
             const container = $(".iframe-container");
 
             if (currentView === "pc") {
-                container.css({"width": "350px", "height": "700px", "border": "10px solid #333", "border-radius": "20px"});
+                container.css({"width": "350px", "height": "700px", "border": "6px solid #333"});
                 $(this).text("PC화면 전환").attr("data-view", "mobile").css("background-color", "#28a745");
             } else {
                 container.css({"width": "100%", "height": "100%", "border": "none", "border-radius": "0"});

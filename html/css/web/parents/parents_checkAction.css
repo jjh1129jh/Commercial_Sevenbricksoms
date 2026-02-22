@@ -92,6 +92,9 @@
     display: flex;
     align-items: center;
 }
+.flatpickr-innerContainer {
+    overflow: unset;
+}
 .checkaction_section2 .flatpickr-current-month span.cur-month {
     position: relative;
 }

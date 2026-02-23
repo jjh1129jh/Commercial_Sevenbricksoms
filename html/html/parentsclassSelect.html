@@ -86,49 +86,6 @@
     <!-- 모달 슬라이더 -->
     <link rel="stylesheet" href="../css/web/parents/parents_modalPage.css?v1.0">
 
-    <!-- 검수 페이지용 삭제예정 -->
-    <script>
-$(document).ready(function() {
-        const params = new URLSearchParams(window.location.search);
-        const showId = params.get('show');
-
-        // 매개변수(showId)가 있을 때만 실행
-        if (showId) {
-            // 1. 초기화: 특정 영역 내의 active만 정밀하게 타격 (전체 .active 제거 X)
-            // 메인 페이지 영역, 모달 박스, 슬라이더, 일반 모달 페이지 내의 active만 지웁니다.
-            const targets = [
-                "#pageHome", "#pageWeek", "#pageTodayPlan", "#pageCheckAction", "#pageMypage",
-                "#modalBox", "#modalSlider", "#modalPage"
-            ];
-            
-            // 모든 메인 콘텐츠와 모달 레이어에서 active 제거
-            $(targets.join(", ")).removeClass("active");
-            // 각 레이어 내부의 자식 요소들도 active 제거
-            $("#modalBox, #modalSlider, #modalPage").find("> div, > section, > article").removeClass("active");
-
-            // 2. 전달받은 ID 요소 활성화
-            const $targetEl = $("#" + showId);
-            if ($targetEl.length > 0) {
-                $targetEl.addClass("active");
-
-                // 3. 부모 레이어 조건별 자동 활성화 (계층 구조 복구)
-                if (showId.includes('modal_Search')) {
-                    // 일반 작은 모달 창
-                    $("#modalBox").addClass("active");
-                } 
-                else if (showId.includes('pageEnter') || showId === 'pageTodayPlanUp' || showId === 'pageDetailedReview' || showId === 'pageEditPassword' || showId === 'pageCertificationError' || showId === 'pageCollectionRequest') {
-                    // 슬라이드 형태 모달
-                    $("#modalSlider").addClass("active");
-                } 
-                else if (showId.startsWith('page') && !['pageHome','pageWeek','pageTodayPlan','pageCheckAction','pageMypage'].includes(showId)) {
-                    // 전체 화면 덮는 모달 페이지
-                    $("#modalPage").addClass("active");
-                }
-            }
-        }
-    });
-    </script>
-
     <!-- 퍼블 필수 함수 달력 -->
     <script>
     //달력 api
@@ -718,13 +675,79 @@ $(document).ready(function() {
     }
 
 
+    function bottomNav() {
+        $("#pageHome").removeClass("active")
+        $("#pageWeek").removeClass("active")
+        $("#pageTodayPlan").removeClass("active")
+        $("#pageCheckAction").removeClass("active")
+        $("#pageMypage").removeClass("active")
+    }
+
+    // 검수 페이지용 삭제예정
+    function mainPage_close() {
+      $("#pageHome").removeClass("active")
+      $("#pageWeek").removeClass("active")
+      $("#pageTodayPlan").removeClass("active")
+      $("#pageCheckAction").removeClass("active")
+      $("#pageMypage").removeClass("active")
+    }
+    function modalAll_close() {
+      modalWindow_close()
+      modalSlider_close()
+      modalPage_close()
+    }
+    function modalWindow_close() {
+      $("#modalBox").removeClass("active")
+      $("#modal_Search_Error1").removeClass("active")
+      $("#modal_Search_Error2").removeClass("active")
+      $("#modal_Search_Error3").removeClass("active")
+    }
+    function modalSlider_close() {
+      $("#modalSlider").removeClass("active")
+      $("#pageEnterSchedule1").removeClass("active")
+      $("#pageEnterSchedule2").removeClass("active")
+      $("#pageTodayPlanUp").removeClass("active")
+      $("#pageDetailedReview").removeClass("active")
+      $("#pageEditPassword").removeClass("active")
+      $("#pageCertificationError").removeClass("active")
+      $("#pageCollectionRequest").removeClass("active")
+    }
+    function modalPage_close() {
+      $("#modalPage").removeClass("active")
+      $("#pageLogin").removeClass("active")
+      $("#pageFindPassword").removeClass("active")
+      $("#pageCertification").removeClass("active")
+      $("#pageTC").removeClass("active")
+      $("#pageJoin1").removeClass("active")
+      $("#pageJoin2").removeClass("active")
+      $("#pageJoin3").removeClass("active")
+      $("#pageJoin4").removeClass("active")
+      $("#pageAlarm").removeClass("active")
+      $("#pageRegistration").removeClass("active")
+      $("#pageChangePassword").removeClass("active")
+      $("#pageEditinfoStudent").removeClass("active")
+      $("#pageEditinfoParents").removeClass("active")
+      $("#pageCenter").removeClass("active")
+      $("#pageCenterDetail").removeClass("active")
+      $("#pagePaymentHistory").removeClass("active")
+      $("#pageInquiry").removeClass("active")
+      $("#pageInfo").removeClass("active")
+    }
+    // 검수 페이지용 삭제예정
+
 
     $(document).ready(function(){
+        // 검수 페이지용 삭제예정
+        $('.sample_dropdown .dropdown-list ul li button').on('click', function() {
+            $(this).addClass('on').siblings().removeClass('on');
+        });
+        // 검수 페이지용 삭제예정
+        
         // $("#pageHome").addClass("active")
         // $("#pageWeek").addClass("active")
         // $("#pageTodayPlan").addClass("active")
         // $("#pageCheckAction").addClass("active")
-        // $("#pageMypage").addClass("active")
+        $("#pageMypage").addClass("active")
         // $("#modalBox").addClass("active")
         // $("#modal_Search_Error1").addClass("active")
         // $("#modal_Search_Error2").addClass("active")
@@ -1195,6 +1218,54 @@ $(document).ready(function() {
 
 <body>
     <div id="project_wrap">
+        <!-- 검수 페이지용 삭제예정 -->
+        <div class="dropdown sample_dropdown" onclick="dropdownToggle(this)">
+          <button class="dropdown-btn">
+            <p class="sample_name">검수용 버튼</p>
+          </button>
+          <div class="dropdown-list">
+                <ul>
+                  <li>
+                    <button onclick="mainPage_close(); modalAll_close()">모든 페이지 닫기</button>
+                    <button onclick="mainPage_close(); $('#pageHome').addClass('active')">메인페이지 - 홈화면</button>
+                    <button onclick="mainPage_close(); $('#pageWeek').addClass('active')">메인페이지 - 주간스케줄</button>
+                    <button onclick="mainPage_close(); $('#pageTodayPlan').addClass('active')">메인페이지 - 오늘플랜</button>
+                    <button onclick="mainPage_close(); $('#pageCheckAction').addClass('active')">메인페이지 - 체크앤액션</button>
+                    <button onclick="mainPage_close(); $('#pageMypage').addClass('active')">메인페이지 - 마이페이지</button>
+                    <button onclick="modalAll_close(); $('#modalBox').addClass('active'); $('#modal_Search_Error1').addClass('active')">모달 창 - 회원정보를 찾을 수 없습니다1</button>
+                    <button onclick="modalAll_close(); $('#modalBox').addClass('active'); $('#modal_Search_Error2').addClass('active')">모달 창 - 회원정보를 찾을 수 없습니다2</button>
+                    <button onclick="modalAll_close(); $('#modalBox').addClass('active'); $('#modal_Search_Error3').addClass('active')">모달 창 - 회원정보를 찾을 수 없습니다3</button>
+                    <button onclick="modalAll_close(); $('#modalSlider').addClass('active'); $('#pageEnterSchedule1').addClass('active')">모달 슬라이드 - 스케줄 입력1</button>
+                    <button onclick="modalAll_close(); $('#modalSlider').addClass('active'); $('#pageEnterSchedule2').addClass('active')">모달 슬라이드 - 스케줄 입력2</button>
+                    <button onclick="modalAll_close(); $('#modalSlider').addClass('active'); $('#pageTodayPlanUp').addClass('active')">모달 슬라이드 - 오늘의 PLAN 등록하기</button>
+                    <button onclick="modalAll_close(); $('#modalSlider').addClass('active'); $('#pageDetailedReview').addClass('active')">모달 슬라이드 - 오늘의 PLAN 상세리뷰</button>
+                    <button onclick="modalAll_close(); $('#modalSlider').addClass('active'); $('#pageEditPassword').addClass('active')">모달 슬라이드 - 비밀번호 재설정</button>
+                    <button onclick="modalAll_close(); $('#modalSlider').addClass('active'); $('#pageCertificationError').addClass('active')">모달 슬라이드 - 인증번호가 오지 않나요?</button>
+                    <button onclick="modalAll_close(); $('#modalSlider').addClass('active'); $('#pageCollectionRequest').addClass('active')">모달 슬라이드 - 서비스 이용약관 및 개인정보 수집</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageLogin').addClass('active')">모달 페이지 - 로그인</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageFindPassword').addClass('active')">모달 페이지 - 비밀번호 찾기</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageCertification').addClass('active')">모달 페이지 - 인증번호 입력</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageTC').addClass('active')">모달 페이지 - 약관동의</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageJoin1').addClass('active')">모달 페이지 - 회원가입1</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageJoin2').addClass('active')">모달 페이지 - 회원가입2</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageJoin3').addClass('active')">모달 페이지 - 회원가입3</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageJoin4').addClass('active')">모달 페이지 - 회원가입4</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageAlarm').addClass('active')">모달 페이지 - 알림게시판</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageRegistration').addClass('active')">모달 페이지 - 반복 PLAN 등록하기, 수정하기</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageChangePassword').addClass('active')">모달 페이지 - 비밀번호 변경</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageEditinfoStudent').addClass('active')">모달 페이지 - 자녀 정보 수정</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageEditinfoParents').addClass('active')">모달 페이지 - 정보수정</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageCenter').addClass('active')">모달 페이지 - 고객센터</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageCenterDetail').addClass('active')">모달 페이지 - 고객센터 공지사항 클릭 페이지</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pagePaymentHistory').addClass('active')">모달 페이지 - 이용권 결제 내역</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageInquiry').addClass('active')">모달 페이지 - 1:1 문의</button>
+                    <button onclick="modalAll_close(); $('#modalPage').addClass('active'); $('#pageInfo').addClass('active')">모달 페이지 - 공지사항 및 이용안내</button>
+                  </li>
+                </ul>
+            <div></div>
+          </div>
+        </div>
+        <!-- 검수 페이지용 삭제예정 -->
         <div id="modalBox">
             <!-- 회원정보를 찾을 수 없습니다1 -->
             <section id="modal_Search_Error1">
@@ -1783,8 +1854,8 @@ $(document).ready(function() {
                 <div class="registration_top">
                     <h4 class="registration_title">반복 PLAN 등록하기</h4>
                     <div class="registration_btn_box">
-                        <button class="tab_btn tab_btn1" onclick="registrationTabChange(this)">등록하기</button>
-                        <button class="tab_btn tab_btn2 active" onclick="registrationTabChange(this)">수정하기</button>
+                        <button class="tab_btn tab_btn1 active" onclick="registrationTabChange(this)">등록하기</button>
+                        <button class="tab_btn tab_btn2 " onclick="registrationTabChange(this)">수정하기</button>
                     </div>
                 </div>
                 <div class="registration_btm">
@@ -2532,7 +2603,6 @@ $(document).ready(function() {
         <header id="headerSection">
             <div class="header_area">
                 <a href="" class="header_left top_logo"><img src="../image/top_logo.svg" alt="상단 로고"></a>
-
                 <div class="header_right">
                     <div class="dropdown top_dropdown" onclick="dropdownToggle(this)">
                       <button class="dropdown-btn">
@@ -4191,11 +4261,11 @@ $(document).ready(function() {
 
         <footer id="footerSection">
             <ul id="nav">
-                <li class="nav1"><span></span><p>홈</p></li>
-                <li class="nav2"><span></span><p>스케줄</p></li>
-                <li class="nav3"><span></span><p>오늘 할일</p></li>
-                <li class="nav4"><span></span><p>리포트</p></li>
-                <li class="nav5"><span></span><p>마이페이지</p></li>
+                <li class="nav1" onclick="bottomNav();$('#pageHome').addClass('active')"><span></span><p>홈</p></li>
+                <li class="nav2" onclick="bottomNav();$('#pageWeek').addClass('active')"><span></span><p>스케줄</p></li>
+                <li class="nav3" onclick="bottomNav();$('#pageTodayPlan').addClass('active')"><span></span><p>오늘 할일</p></li>
+                <li class="nav4" onclick="bottomNav();$('#pageCheckAction').addClass('active')"><span></span><p>리포트</p></li>
+                <li class="nav5" onclick="bottomNav();$('#pageMypage').addClass('active')"><span></span><p>마이페이지</p></li>
             </ul>
         </footer>
     </div>

@@ -687,12 +687,15 @@ $(document).ready(function () {
         }
     }
 
-    function bottomNav() {
+    function bottomNav(e) {
         $("#pageHome").removeClass("active")
         $("#pageWeek").removeClass("active")
         $("#pageTodayPlan").removeClass("active")
         $("#pageCheckAction").removeClass("active")
         $("#pageMypage").removeClass("active")
+        $("#nav li").removeClass("active")
+        $(e).addClass("active")
+        
     }
 
     // 검수 페이지용 삭제예정
@@ -757,9 +760,9 @@ $(document).ready(function () {
         });
         // 검수 페이지용 삭제예정
 
-        // $("#pageHome").addClass("active")
+        $("#pageHome").addClass("active")
         // $("#pageWeek").addClass("active")
-        $("#pageTodayPlan").addClass("active")
+        // $("#pageTodayPlan").addClass("active")
         // $("#pageCheckAction").addClass("active")
         // $("#pageMypage").addClass("active")
         // $("#modalBox").addClass("active")
@@ -800,15 +803,39 @@ $(document).ready(function () {
         pageAlarmCheck()
         pageCenterCheck()
         var $slider = $('.card-slider');
-            var slideCount = $slider.children().length;
+        var isSlickInitialized = false;
+        var slideCount = $slider.children().length;
+
+        function initSlickSlider() {
+            if (isSlickInitialized) return;
+                
+        
 
         $slider.slick({
-            dots: slideCount > 1, // 카드가 1개보다 많을 때만 도트 표시
+                dots: slideCount > 1,
             infinite: true,
             speed: 300,
             slidesToShow: 1,
-            arrows: false, // 좌우 화살표 숨김
-            draggable: true // 마우스/터치 드래그 활성화
+                arrows: false,
+                draggable: true
+            });
+            
+            isSlickInitialized = true;
+        }
+
+        $slider.slick({
+            dots: slideCount > 1,
+            infinite: true,
+            speed: 300,
+            slidesToShow: 1,
+            arrows: false,
+            draggable: true
+        });
+        
+        $slider.on('init', function() {
+            requestAnimationFrame(function() {
+                $slider.slick('setPosition');
+            });
         });
 
         $('.otp-input').on('input', function() {
@@ -818,12 +845,21 @@ $(document).ready(function () {
             }
         });
       
-        $('.otp-input').on('keydown', function(e) {
-          // 백스페이스를 눌렀을 때
-          if (e.key === 'Backspace' && this.value.length === 0) {
-            // 현재 칸이 비어있다면 이전 칸으로 이동
-            $(this).prev('.otp-input').focus();
-          }
+        $('.otp-input').on('keydown', function (e) {
+            // 백스페이스를 눌렀을 때
+            if (e.key === 'Backspace' && this.value.length === 0) {
+                // 현재 칸이 비어있다면 이전 칸으로 이동
+                $(this).prev('.otp-input').focus();
+            }
+        });
+
+        $('.nav5').on('click', function () {
+            bottomNav(this);
+            $('#pageMypage').addClass('active');
+            // 마이페이지가 활성화된 후 Slick 초기화
+            setTimeout(function () {
+                initSlickSlider();
+            }, 50);
         });
 
         function initTabRadios() {
@@ -4354,11 +4390,11 @@ $(document).ready(function () {
 
         <footer id="footerSection">
             <ul id="nav">
-                <li class="nav1" onclick="bottomNav();$('#pageHome').addClass('active')"><span></span><p>홈</p></li>
-                <li class="nav2" onclick="bottomNav();$('#pageWeek').addClass('active')"><span></span><p>스케줄</p></li>
-                <li class="nav3" onclick="bottomNav();$('#pageTodayPlan').addClass('active')"><span></span><p>오늘 할일</p></li>
-                <li class="nav4" onclick="bottomNav();$('#pageCheckAction').addClass('active')"><span></span><p>리포트</p></li>
-                <li class="nav5" onclick="bottomNav();$('#pageMypage').addClass('active')"><span></span><p>마이페이지</p></li>
+                <li class="nav1 active" onclick="bottomNav(this);$('#pageHome').addClass('active')"><span></span><p>홈</p></li>
+                <li class="nav2" onclick="bottomNav(this);$('#pageWeek').addClass('active')"><span></span><p>스케줄</p></li>
+                <li class="nav3" onclick="bottomNav(this);$('#pageTodayPlan').addClass('active')"><span></span><p>오늘 할일</p></li>
+                <li class="nav4" onclick="bottomNav(this);$('#pageCheckAction').addClass('active')"><span></span><p>리포트</p></li>
+                <li class="nav5"><span></span><p>마이페이지</p></li>
             </ul>
         </footer>
     </div>

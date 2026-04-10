@@ -464,12 +464,12 @@
                 success: function(data) {
                     if(data.msgCode=='0'){
                         if("Y" == data.serviceCheck){
-                            initWebRTCUser({
+                           /* initWebRTCUser({
                                 chatClassId: '[[${param.chatClassId}]]',
                                 chatClassDetailId: '[[${param.chatClassDetailId}]]',
                                 screenYn: '[[${screenYn}]]',
                                 sbUserId: '[[${sbUserId}]]'
-                            });
+                            });*/
 
                             fn_init();
                         }else{

@@ -158,9 +158,24 @@
           },
 
           onDayCreate: function (dObj, dStr, fp, dayElem) {
-            if (dayElem.dateObj.toDateString() === new Date().toDateString()) {
-              dayElem.classList.add("today-highlight");
-            }
+              const today = new Date();
+              today.setHours(0, 0, 0, 0);
+              
+              const cellDate = dayElem.dateObj;
+              cellDate.setHours(0, 0, 0, 0);
+              
+              if (cellDate <= today) {
+                  dayElem.classList.add("past-today-border");
+              }
+              
+              if (dayElem.dateObj.toDateString() === new Date().toDateString()) {
+                  dayElem.classList.add("today-highlight");
+              }
+              
+              const progressValue = Math.floor(Math.random() * 101);
+              dayElem.setAttribute('data-progress', progressValue);
+              
+              dayElem.setAttribute('aria-label', dayElem.textContent);
           }
         });
 
@@ -232,9 +247,6 @@
       );
 
     });
-
-
-
     </script>
     <!-- 퍼블 필수 함수 삭제X -->
 
